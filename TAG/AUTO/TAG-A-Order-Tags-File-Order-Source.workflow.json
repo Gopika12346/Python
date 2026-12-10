@@ -1,0 +1,130 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy",
+        "label" : "Deploy"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add_file",
+        "label" : "Add_file"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "15"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Order-Tag",
+        "label" : "Check-Order-Tag"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Remove_file",
+        "label" : "Remove_file"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$tag_name != '\"Order-A-Tag-FileOrder\"'",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Check-Order-Tag Job failed",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Deploy" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\\"${js7ControllerId}\\\"],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/TAG/TAG-Order-Tags-File-Order-Source\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n       {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/TAG/TAG-Order-Tags-File-Order-Source\\\",\\n          \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n         }\\n       }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add_file" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\ncd /var/sos-berlin.com/js7/agent/var_4445/files\nmkdir file_order_source_tags\ncd ./file_order_source_tags\ntouch Completed_order.txt",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Order-Tag" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"TAG-Order-Tags-File-Order-Source\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 1\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"tag_name\\\",\\n    \\\"path\\\": \\\".history[0].tags[0]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Remove_file" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\ncd /var/sos-berlin.com/js7/agent/var_4445/files\nrm -r file_order_source_tags",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

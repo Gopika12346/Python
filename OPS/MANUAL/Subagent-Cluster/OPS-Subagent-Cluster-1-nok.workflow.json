@@ -1,0 +1,138 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "subagent_cluster" : {
+        "type" : "String",
+        "default" : "\"subagent_cluster_1\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "ForkList",
+    "agentName" : "agent_cluster",
+    "subagentClusterIdExpr" : "$subagent_cluster",
+    "subagentIdVariable" : "js7ForkListSubagentId",
+    "workflow" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job1",
+        "label" : "job1"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job2",
+        "label" : "job2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job3",
+        "label" : "job3"
+      } ],
+      "result" : {
+        "job1_hostname" : "$job1_hostname",
+        "job1_subagent" : "$job1_subagent",
+        "job2_hostname" : "$job2_hostname",
+        "job2_subagent" : "$job2_subagent",
+        "job3_hostname" : "$job3_hostname",
+        "job3_subagent" : "$job3_subagent"
+      }
+    },
+    "joinIfFailed" : false
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "check-agent",
+    "label" : "check-agent"
+  } ],
+  "jobs" : {
+    "job1" : {
+      "agentName" : "agent_cluster",
+      "subagentClusterIdExpr" : "$subagent_cluster",
+      "withSubagentClusterIdExpr" : true,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"SUBAGENT_CLUSTER = $SUBAGENT_CLUSTER\"\necho \"JS7_FORKLIST_SUBAGENT_ID = $JS7_FORKLIST_SUBAGENT_ID\"\necho \"hostname = ${HOSTNAME}\"\n\necho \"job1_hostname=${HOSTNAME}\" >> $JS7_RETURN_VALUES\necho \"job1_subagent=${JS7_FORKLIST_SUBAGENT_ID}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "SUBAGENT_CLUSTER" : "$subagent_cluster",
+          "JS7_FORKLIST_SUBAGENT_ID" : "$js7ForkListSubagentId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "job2" : {
+      "agentName" : "agent_cluster",
+      "subagentClusterIdExpr" : "$subagent_cluster",
+      "withSubagentClusterIdExpr" : true,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"SUBAGENT_CLUSTER = $SUBAGENT_CLUSTER\"\necho \"JS7_FORKLIST_SUBAGENT_ID = $JS7_FORKLIST_SUBAGENT_ID\"\necho \"hostname = ${HOSTNAME}\"\n\necho \"job2_hostname=${HOSTNAME}\" >> $JS7_RETURN_VALUES\necho \"job2_subagent=${JS7_FORKLIST_SUBAGENT_ID}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "SUBAGENT_CLUSTER" : "$subagent_cluster",
+          "JS7_FORKLIST_SUBAGENT_ID" : "$js7ForkListSubagentId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "job3" : {
+      "agentName" : "agent_cluster",
+      "subagentClusterIdExpr" : "$subagent_cluster",
+      "withSubagentClusterIdExpr" : true,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"SUBAGENT_CLUSTER = $SUBAGENT_CLUSTER\"\necho \"JS7_FORKLIST_SUBAGENT_ID = $JS7_FORKLIST_SUBAGENT_ID\"\necho \"hostname = ${HOSTNAME}\"\n\necho \"job3_hostname=${HOSTNAME}\" >> $JS7_RETURN_VALUES\necho \"job3_subagent=${JS7_FORKLIST_SUBAGENT_ID}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "SUBAGENT_CLUSTER" : "$subagent_cluster",
+          "JS7_FORKLIST_SUBAGENT_ID" : "$js7ForkListSubagentId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-agent" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"SUBAGENT_CLUSTER = $SUBAGENT_CLUSTER\"\necho \"JS7_RETURN_VALUES = $JS7_RETURN_VALUES\"\ncat $JS7_RETURN_VALUES\necho \"--------------------\"\n\nif [ \"${JOB1_HOSTNAME}\" = \"${JOB2_HOSTNAME}\" ] || [ \"${JOB1_HOSTNAME}\" = \"${JOB3_HOSTNAME}\" ] || [ \"${JOB2_HOSTNAME}\" = \"${JOB3_HOSTNAME}\" ]\nthen\n     echo \"Test Case passed: same hostname was used: 1) ${JOB1_HOSTNAME}, 2) ${JOB1_HOSTNAME}, 3) ${JOB3_HOSTNAME}\"\nelse\n     1>&2 echo \"Test Case failed: different hostnames were used: 1) ${JOB1_HOSTNAME}, 2) ${JOB1_HOSTNAME}, 3) ${JOB3_HOSTNAME}\"\nfi\n\nif [ \"${JOB1_SUBAGENT}\" = \"${JOB2_SUBAGENT}\" ] || [ \"${JOB1_SUBAGENT}\" = \"${JOB3_SUBAGENT}\" ] || [ \"${JOB2_SUBAGENT}\" = \"${JOB3_SUBAGENT}\" ]\nthen\n     echo \"Test Case passed: same Subagent ID was used: 1) ${JOB1_SUBAGENT}, 2) ${JOB1_SUBAGENT}, 3) ${JOB3_SUBAGENT}\"\nelse\n     1>&2 echo \"Test Case failed: different Subagent IDs were used: 1) ${JOB1_SUBAGENT}, 2) ${JOB1_SUBAGENT}, 3) ${JOB3_SUBAGENT}\"\nfi\n",
+        "env" : {
+          "SUBAGENT_CLUSTER" : "$subagent_cluster",
+          "JOB1_HOSTNAME" : "$job1_hostname(0)",
+          "JOB1_SUBAGENT" : "$job1_subagent(0)",
+          "JOB2_HOSTNAME" : "$job2_hostname(0)",
+          "JOB2_SUBAGENT" : "$job2_subagent(0)",
+          "JOB3_HOSTNAME" : "$job3_hostname(0)",
+          "JOB3_SUBAGENT" : "$job3_subagent(0)"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

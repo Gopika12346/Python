@@ -1,0 +1,11 @@
+{
+  "TYPE" : "FileWatch",
+  "version" : "1.9.2",
+  "workflowName" : "FEAT-OrderPriorities-FileWatch",
+  "agentName" : "LinuxAgent",
+  "directoryExpr" : "\"/tmp\"",
+  "pattern" : ".*\\.OrderPriorities\\.txt$",
+  "timeZone" : "Europe/Berlin",
+  "delay" : 2,
+  "priority" : 0
+}

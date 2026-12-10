@@ -1,0 +1,377 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "var_folder" : {
+        "type" : "String",
+        "default" : "\"/Test/VAR\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Store-Renamed",
+        "label" : "Store-Renamed"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Read-Renamed",
+        "label" : "Read-Renamed"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toBoolean($renamed_names_ok) == false",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "'Renamed workflow: stored names ' ++ ${renamed_names} ++ ' - expected [[\"map1-renamed\"], [\"entry1-renamed\", \"entry2-renamed\", \"entry3-renamed\"]]'",
+            "outcome" : {
+              "returnCode" : 1
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-Renamed",
+        "label" : "Deploy-Renamed"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Renamed-Deployed",
+            "label" : "Check-Renamed-Deployed"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($wf_deployed) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Workflow VAR-Rename-Map-variables not IN_SYNC with the Controller, state ' ++ ${wf_sync_state}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 5 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Order",
+        "label" : "Add-Order"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-History",
+            "label" : "Check-History"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_state != 'SUCCESSFUL' || toBoolean($args_ok) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order ' ++ ${order_id} ++ ' state ' ++ ${order_state} ++ ', argument names ' ++ ${arg_names} ++ ' - expected [[\"map1-renamed\"], [\"entry1-renamed\", \"entry2-renamed\", \"entry3-renamed\"]], arguments ' ++ ${order_args}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 5 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Store-Original",
+        "label" : "Store-Original"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Read-Original",
+        "label" : "Read-Original"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toBoolean($original_names_ok) == false",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "'Reverted workflow: stored names ' ++ ${original_names} ++ ' - expected [[\"map1\"], [\"entry1\", \"entry2\", \"entry3\"]]'",
+            "outcome" : {
+              "returnCode" : 1
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-Original",
+        "label" : "Deploy-Original"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Original-Deployed",
+            "label" : "Check-Original-Deployed"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($wf_deployed) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Workflow VAR-Rename-Map-variables not IN_SYNC with the Controller, state ' ++ ${wf_sync_state}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 5 ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Testcase failed - see the Fail message above in the order log",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Store-Renamed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"#!/bin/bash \\\\n echo Rename-list-variables-job\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {\\n        \\\"parameters\\\": {\\n          \\\"map1-renamed\\\": {\\n            \\\"type\\\": \\\"Map\\\",\\n            \\\"listParameters\\\": {\\n              \\\"entry1-renamed\\\": {\\n                \\\"type\\\": \\\"String\\\",\\n                \\\"default\\\": \\\"value1\\\"\\n              },\\n              \\\"entry2-renamed\\\": {\\n                \\\"type\\\": \\\"Number\\\",\\n                \\\"default\\\": 12\\n              },\\n              \\\"entry3-renamed\\\": {\\n                \\\"type\\\": \\\"Boolean\\\",\\n                \\\"default\\\": false\\n              }\\n            }\\n          }\\n        },\\n        \\\"allowUndeclared\\\": false\\n      },\\n      \\\"jobResourceNames\\\": [],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"${var_folder}/VAR-Rename-Map-variables\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Read-Renamed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/read/configuration\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"${var_folder}/VAR-Rename-Map-variables\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"renamed_names\\\",\\n    \\\"path\\\": \\\"(.configuration.orderPreparation.parameters // {} | [keys, ([.[] | .listParameters // {} | keys] | add // [])])\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"renamed_names_ok\\\",\\n    \\\"path\\\": \\\"(.configuration.orderPreparation.parameters // {} | [keys, ([.[] | .listParameters // {} | keys] | add // [])]) == [[\\\\\\\"map1-renamed\\\\\\\"], [\\\\\\\"entry1-renamed\\\\\\\", \\\\\\\"entry2-renamed\\\\\\\", \\\\\\\"entry3-renamed\\\\\\\"]]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-Renamed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-Rename-Map-Variables: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/VAR-Rename-Map-variables\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Renamed-Deployed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/VAR-Rename-Map-variables\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_deployed\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select((.path | split(\\\\\\\"/\\\\\\\") | last) == \\\\\\\"VAR-Rename-Map-variables\\\\\\\" and .state._text == \\\\\\\"IN_SYNC\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_sync_state\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | ((.state._text // .state // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-Rename-Map-Variables: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"VAR-Rename-Map-variables\\\",\\n        \\\"orderName\\\": \\\"\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"priority\\\": 0,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"map1-renamed\\\": {\\n            \\\"entry1-renamed\\\": \\\"value1\\\",\\n            \\\"entry2-renamed\\\": 12,\\n            \\\"entry3-renamed\\\": false\\n          }\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-History" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"VAR-Rename-Map-variables\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 20\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_state\\\",\\n    \\\"path\\\": \\\"[.history[]? | select(.orderId == \\\\\\\"${order_id}\\\\\\\")][0].state._text // \\\\\\\"n/a\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"arg_names\\\",\\n    \\\"path\\\": \\\"[([.history[]? | select(.orderId == \\\\\\\"${order_id}\\\\\\\")][0].arguments // {} | keys), ([.history[]? | select(.orderId == \\\\\\\"${order_id}\\\\\\\")][0].arguments[\\\\\\\"map1-renamed\\\\\\\"] // {} | keys)]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_args\\\",\\n    \\\"path\\\": \\\"[.history[]? | select(.orderId == \\\\\\\"${order_id}\\\\\\\")][0].arguments\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"args_ok\\\",\\n    \\\"path\\\": \\\"[([.history[]? | select(.orderId == \\\\\\\"${order_id}\\\\\\\")][0].arguments // {} | keys), ([.history[]? | select(.orderId == \\\\\\\"${order_id}\\\\\\\")][0].arguments[\\\\\\\"map1-renamed\\\\\\\"] // {} | keys)] == [[\\\\\\\"map1-renamed\\\\\\\"], [\\\\\\\"entry1-renamed\\\\\\\", \\\\\\\"entry2-renamed\\\\\\\", \\\\\\\"entry3-renamed\\\\\\\"]]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Original" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"#!/bin/bash\\\\n echo Rename-list-variables-job\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {\\n        \\\"parameters\\\": {\\n          \\\"map1\\\": {\\n            \\\"type\\\": \\\"Map\\\",\\n            \\\"listParameters\\\": {\\n              \\\"entry1\\\": {\\n                \\\"type\\\": \\\"String\\\",\\n                \\\"default\\\": \\\"value1\\\"\\n              },\\n              \\\"entry2\\\": {\\n                \\\"type\\\": \\\"Number\\\",\\n                \\\"default\\\": 12\\n              },\\n              \\\"entry3\\\": {\\n                \\\"type\\\": \\\"Boolean\\\",\\n                \\\"default\\\": false\\n              }\\n            }\\n          }\\n        },\\n        \\\"allowUndeclared\\\": false\\n      },\\n      \\\"jobResourceNames\\\": [],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"${var_folder}/VAR-Rename-Map-variables\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Read-Original" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/read/configuration\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"${var_folder}/VAR-Rename-Map-variables\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"original_names\\\",\\n    \\\"path\\\": \\\"(.configuration.orderPreparation.parameters // {} | [keys, ([.[] | .listParameters // {} | keys] | add // [])])\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"original_names_ok\\\",\\n    \\\"path\\\": \\\"(.configuration.orderPreparation.parameters // {} | [keys, ([.[] | .listParameters // {} | keys] | add // [])]) == [[\\\\\\\"map1\\\\\\\"], [\\\\\\\"entry1\\\\\\\", \\\\\\\"entry2\\\\\\\", \\\\\\\"entry3\\\\\\\"]]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-Original" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-Rename-Map-Variables: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/VAR-Rename-Map-variables\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Original-Deployed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/VAR-Rename-Map-variables\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_deployed\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select((.path | split(\\\\\\\"/\\\\\\\") | last) == \\\\\\\"VAR-Rename-Map-variables\\\\\\\" and .state._text == \\\\\\\"IN_SYNC\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_sync_state\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | ((.state._text // .state // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

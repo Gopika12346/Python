@@ -1,0 +1,10 @@
+{
+  "TYPE" : "FileWatch",
+  "version" : "1.9.2",
+  "workflowName" : "Dummy-2-CONF",
+  "agentName" : "primaryAgent",
+  "directoryExpr" : "\"test\"",
+  "timeZone" : "Europe/Berlin",
+  "delay" : 2,
+  "priority" : 0
+}

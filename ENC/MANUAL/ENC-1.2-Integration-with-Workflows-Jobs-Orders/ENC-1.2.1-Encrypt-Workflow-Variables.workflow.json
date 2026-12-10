@@ -1,0 +1,51 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "encrypted_var" : {
+        "type" : "String",
+        "default" : "\"mysecret\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Encrypt-Workflow-Variables",
+        "label" : "Encrypt-Workflow-Variables"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Encrypt-Workflow-Variables" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"your encrypted code is : $ENCRYPTED_VAR\"",
+        "env" : {
+          "ENCRYPTED_VAR" : "$encrypted_var"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

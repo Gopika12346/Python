@@ -1,0 +1,126 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "CanWriteJob (negative): verify a read-only file is rejected",
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "setup",
+        "label" : "setup"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "can-write",
+            "label" : "can-write"
+          }, {
+            "TYPE" : "Finish",
+            "message" : "CanWriteJob should have rejected a chmod 444 file but reported writable",
+            "unsuccessful" : true
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "confirm-expected-failure",
+            "label" : "confirm-expected-failure"
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup_safety"
+      }, {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "setup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nmkdir -p ./incoming/canwrite-readonly\necho content > ./incoming/canwrite-readonly/f1.txt\nchmod 444 ./incoming/canwrite-readonly/f1.txt\nls -l ./incoming/canwrite-readonly/f1.txt\n# If the Agent runs as root, chmod 444 will not prevent writes; mark skip.\nif [ \"$(id -u)\" = \"0\" ]; then\n  echo 'WARNING: Agent is running as root; chmod 444 is not enforced. This negative test may give a false pass.' >&2\nfi\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Create read-only file",
+      "isNotRestartable" : false
+    },
+    "can-write" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.file.CanWriteJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "source_file" : "\"./incoming/canwrite-readonly/f1.txt\"",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "CanWriteJob: expected to fail on read-only file",
+      "documentationName" : "CanWriteJob",
+      "isNotRestartable" : false
+    },
+    "confirm-expected-failure" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\necho '[expected-failure] CanWriteJob correctly reported the read-only file as not writable.'\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Confirm expected failure path was taken",
+      "isNotRestartable" : false
+    },
+    "cleanup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nchmod -R u+w ./incoming/canwrite-readonly 2>/dev/null || true\ncase './incoming/canwrite-readonly' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-readonly' ;; esac\nexit 0\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Restore permissions and remove test directory",
+      "isNotRestartable" : false
+    }
+  }
+}

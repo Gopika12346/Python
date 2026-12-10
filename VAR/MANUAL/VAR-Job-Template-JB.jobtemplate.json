@@ -1,0 +1,38 @@
+{
+  "version" : "1.9.2",
+  "executable" : {
+    "TYPE" : "ShellScriptExecutable",
+    "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Value of String type Variable Var_S\"= $Var_S\necho \"Value of Number type Variable Var_N\"= $Var_N\necho \"Value of Boolean type Variable Var_B\"= $Var_B\n",
+    "env" : {
+      "Var_S" : "$Var_S",
+      "Var_N" : "$Var_N",
+      "Var_B" : "$Var_B"
+    },
+    "v1Compatible" : false
+  },
+  "skipIfNoAdmissionForOrderDay" : false,
+  "killAtEndOfAdmissionPeriod" : false,
+  "parallelism" : 1,
+  "graceTimeout" : 1,
+  "failOnErrWritten" : false,
+  "warnOnErrWritten" : false,
+  "arguments" : {
+    "Var_S" : {
+      "type" : "String",
+      "default" : "\"Some value\"",
+      "required" : true
+    },
+    "Var_N" : {
+      "type" : "Number",
+      "default" : 100,
+      "required" : true
+    },
+    "Var_B" : {
+      "type" : "Boolean",
+      "default" : true,
+      "required" : true
+    }
+  },
+  "jobResourceNames" : [ "Default" ],
+  "isNotRestartable" : false
+}

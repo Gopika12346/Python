@@ -1,0 +1,329 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "GIT-JobResource" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'GIT-PULL-FROM-LOCAL'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-Resources-Values",
+            "label" : "Get-Resources-Values"
+          }, {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Get-Clone-ROLLOUT",
+                "label" : "Get-Clone-ROLLOUT"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Get-Clone-ROLLOUT-Exist",
+                "label" : "Get-Clone-ROLLOUT-Exist"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Delete-All-From-ROLLOUT-1",
+                "label" : "Delete-All-From-ROLLOUT-1"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Get-Clone-ROLLOUT-1",
+                "label" : "Get-Clone-ROLLOUT-1"
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-Pull-ROLLOUT-Objects",
+            "label" : "Get-Pull-ROLLOUT-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store_Object",
+            "label" : "Store_Object"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Git-Add-ROLLOUT-Objects",
+            "label" : "Git-Add-ROLLOUT-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Git-Commit-ROLLOUT-Objects",
+            "label" : "Git-Commit-ROLLOUT-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Git-Push-ROLLOUT-Objects",
+            "label" : "Git-Push-ROLLOUT-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Git-Push-Status",
+            "label" : "Git-Push-Status"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-All-From-ROLLOUT",
+            "label" : "Delete-All-From-ROLLOUT"
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true,
+        "label" : "Push is not completed"
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Get-Resources-Values" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Clone_Git_Repository=$Clone_Git_Repository\" >> $JS7_RETURN_VALUES\necho \"InventoryPath=$InventoryPath\" >> $JS7_RETURN_VALUES\necho \"controllerId=$controllerId\" >> $JS7_RETURN_VALUES\necho \"InventoryDeployPath=$InventoryDeployPath\" >> $JS7_RETURN_VALUES\ncurrent_date=$(date +\"%d-%m-%Y\")\necho \"DATE=$current_date\" >> $JS7_RETURN_VALUES\n\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Get-Clone-ROLLOUT-Exist" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho  \"Clone' already exists and is not an empty directory.\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-All-From-ROLLOUT-1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"$InventoryDeployPath\\\",\\n          \\\"objectType\\\": \\\"FOLDER\\\",\\n          \\\"recursive\\\": true\\n        }\\n      }\\n    ],\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-Clone-ROLLOUT-1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/clone\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"remoteUrl\\\": \\\"$Clone_Git_Repository\\\",\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"clone_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Get-Clone-ROLLOUT" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/clone\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"remoteUrl\\\": \\\"$Clone_Git_Repository\\\",\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"clone_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Get-Pull-ROLLOUT-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/pull\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"category\\\": \\\"ROLLOUT\\\",\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"pull_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store_Object" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"$controllerId\\\",\\n    \\\"withoutInvalid\\\": true,\\n    \\\"local\\\": {\\n      \\\"releasedConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Job-Template-JS7\\\",\\n            \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n          }\\n        }\\n      ]\\n    },\\n    \\\"rollout\\\": {\\n      \\\"releasedConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Job-Template-JS7\\\",\\n            \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Git-Add-ROLLOUT-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"add_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Git-Commit-ROLLOUT-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/commit\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"category\\\": \\\"ROLLOUT\\\",\\n    \\\"message\\\": \\\"$DATE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"commit_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"stdout_massage\\\",\\n    \\\"path\\\": \\\".stdOut\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"commit_message\\\",\\n    \\\"path\\\": \\\".stdOut\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Git-Push-ROLLOUT-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/push\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"push_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"Push_message\\\",\\n    \\\"path\\\": \\\".stdErr\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Git-Push-Status" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Git Commit Status : $commit_status\"\necho \"Git Commit Message : $stdout_massage\"\necho $commit_message\necho \"Git Push Message : $push_message\"\n",
+        "env" : {
+          "push_message" : "\"push_message\"",
+          "commit_message" : "$commit_message",
+          "stdout_massage" : "$stdout_massage"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-All-From-ROLLOUT" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"$InventoryDeployPath\\\",\\n          \\\"objectType\\\": \\\"FOLDER\\\",\\n          \\\"recursive\\\": true\\n        }\\n      }\\n    ],\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

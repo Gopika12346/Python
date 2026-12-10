@@ -1,0 +1,181 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "Workflow_var" : {
+        "type" : "String",
+        "default" : "\"some value\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Declare_Variable_Job1",
+        "label" : "Declare_Variable_Job1"
+      }, {
+        "TYPE" : "Fork",
+        "branches" : [ {
+          "id" : "branch1",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Execute.Named",
+              "jobName" : "Declare_Variable_Job2",
+              "label" : "Declare_Variable_Job2"
+            }, {
+              "TYPE" : "Execute.Named",
+              "jobName" : "Display_Variable_Job2",
+              "label" : "Display_Variable_Job2"
+            } ]
+          }
+        }, {
+          "id" : "branch2",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Execute.Named",
+              "jobName" : "Declare_Variable_Job3",
+              "label" : "Declare_Variable_Job3"
+            }, {
+              "TYPE" : "Execute.Named",
+              "jobName" : "Display_Variable_Job3",
+              "label" : "Display_Variable_Job3"
+            } ]
+          }
+        } ],
+        "joinIfFailed" : false
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_Variable_Job4",
+        "label" : "Display_Variable_Job4"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Declare_Variable_Job1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Value of Workflow Variable=$Workflow_var\"\n\nset dynamic_var1=\"dynamic Value1\"\necho value=$dynamic_var1\n\n\necho dynamic_var1=$dynamic_var1 >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "Workflow_var" : "$Workflow_var"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Declare_Variable_Job2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Value of Declared Variable=$Declared_var\"\n\nset dynamic_var2=\"dynamic Value2\"\necho value=$dynamic_var2\n\n\necho dynamic_var2=$dynamic_var2 >> $JS7_RETURN_VALUES",
+        "env" : {
+          "Declared_var" : "$dynamic_var1"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_Variable_Job2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Value of Declared Variable=$Declared_var\"\n\n",
+        "env" : {
+          "Declared_var" : "$dynamic_var2"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Declare_Variable_Job3" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Value of Workflow Variable=$Workflow_var\"\n\nset dynamic_var3=\"dynamic Value3\"\necho value=$dynamic_var3\n\n\necho dynamic_var3=$dynamic_var3 >> $JS7_RETURN_VALUES",
+        "env" : {
+          "Workflow_var" : "$Workflow_var"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_Variable_Job3" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Value of Declared Variable=$Declared_var\"",
+        "env" : {
+          "Declared_var" : "$dynamic_var3"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_Variable_Job4" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "echo Workflow_Name=$JS7_WORKFLOW_LABEL\n\necho \"Value of Declared Variable=$Declared_var\"",
+        "env" : {
+          "Declared_var" : "$dynamic_var1"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

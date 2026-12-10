@@ -1,0 +1,748 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "title" : "JOC-2340 - combined Workflow and WorkflowJob notification filtering",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-sel",
+        "label" : "Deploy-sel"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-order-sel",
+        "label" : "Add-order-sel"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "25"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-sel",
+        "label" : "Check-sel"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$n_total_sel != 1 || $n_error_sel != 1 || $n_success_sel != 0 || $err_job_sel != 'test_1'",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "JOC-2340-Dummy-Selected-Job-Failure: unexpected notifications",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Cancel-sel",
+        "label" : "Cancel-sel"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-unsel",
+        "label" : "Deploy-unsel"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-order-unsel",
+        "label" : "Add-order-unsel"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "25"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-unsel",
+        "label" : "Check-unsel"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$n_total_unsel != 2 || $n_error_unsel != 1 || $n_success_unsel != 1 || $err_job_unsel != 'test_2'",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "JOC-2340-Dummy-Unselected-Job-Failure: unexpected notifications",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Cancel-unsel",
+        "label" : "Cancel-unsel"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-fail",
+        "label" : "Deploy-fail"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-order-fail",
+        "label" : "Add-order-fail"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "25"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-fail",
+        "label" : "Check-fail"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$n_total_fail != 2 || $n_error_fail != 1 || $n_success_fail != 1 || $n_msg_fail != 1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "JOC-2340-Dummy-Fail-Instruction: unexpected notifications",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Cancel-fail",
+        "label" : "Cancel-fail"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-catch",
+        "label" : "Deploy-catch"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-order-catch",
+        "label" : "Add-order-catch"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "25"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-catch",
+        "label" : "Check-catch"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$n_total_catch != 2 || $n_error_catch != 1 || $n_success_catch != 1 || $n_msg_catch != 1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "JOC-2340-Dummy-Catch-Finish: unexpected notifications",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Cancel-catch",
+        "label" : "Cancel-catch"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-nofail",
+        "label" : "Deploy-nofail"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-order-nofail",
+        "label" : "Add-order-nofail"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "25"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-nofail",
+        "label" : "Check-nofail"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$n_total_nofail != 2 || $n_error_nofail != 0 || $n_success_nofail != 2",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "JOC-2340-Dummy-No-Failure: unexpected notifications",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Cancel-nofail",
+        "label" : "Cancel-nofail"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-nomatch",
+        "label" : "Deploy-nomatch"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-order-nomatch",
+        "label" : "Add-order-nomatch"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "25"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-nomatch",
+        "label" : "Check-nomatch"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$n_total_nomatch != 1 || $n_error_nomatch != 0 || $n_success_nomatch != 1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "JOC-2340-Dummy-No-Matching-Job: unexpected notifications",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Cancel-nomatch",
+        "label" : "Cancel-nomatch"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "JOC-2340 test case failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Deploy-sel" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Selected-Job-Failure\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-order-sel" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Selected-Job-Failure\\\",\\n        \\\"orderName\\\": \\\"JOC2340-sel\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id_sel\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"added_at_sel\\\",\\n    \\\"path\\\": \\\".deliveryDate || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-sel" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/monitoring/notifications\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 100,\\n    \\\"types\\\": [\\n      \\\"SUCCESS\\\",\\n      \\\"ERROR\\\",\\n      \\\"WARNING\\\"\\n    ],\\n    \\\"dateFrom\\\": \\\"${added_at_sel}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"n_total_sel\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Selected-Job-Failure\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_error_sel\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Selected-Job-Failure\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_success_sel\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Selected-Job-Failure\\\\\\\") | select(.type == \\\\\\\"SUCCESS\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"err_job_sel\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Selected-Job-Failure\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") | .job.job ] | first || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Cancel-sel" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id_sel}\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-unsel" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Unselected-Job-Failure\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-order-unsel" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Unselected-Job-Failure\\\",\\n        \\\"orderName\\\": \\\"JOC2340-unsel\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id_unsel\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"added_at_unsel\\\",\\n    \\\"path\\\": \\\".deliveryDate || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-unsel" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/monitoring/notifications\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 100,\\n    \\\"types\\\": [\\n      \\\"SUCCESS\\\",\\n      \\\"ERROR\\\",\\n      \\\"WARNING\\\"\\n    ],\\n    \\\"dateFrom\\\": \\\"${added_at_unsel}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"n_total_unsel\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Unselected-Job-Failure\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_error_unsel\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Unselected-Job-Failure\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_success_unsel\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Unselected-Job-Failure\\\\\\\") | select(.type == \\\\\\\"SUCCESS\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"err_job_unsel\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Unselected-Job-Failure\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") | .job.job ] | first || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Cancel-unsel" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id_unsel}\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-fail" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Fail-Instruction\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-order-fail" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Fail-Instruction\\\",\\n        \\\"orderName\\\": \\\"JOC2340-fail\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id_fail\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"added_at_fail\\\",\\n    \\\"path\\\": \\\".deliveryDate || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-fail" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/monitoring/notifications\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 100,\\n    \\\"types\\\": [\\n      \\\"SUCCESS\\\",\\n      \\\"ERROR\\\",\\n      \\\"WARNING\\\"\\n    ],\\n    \\\"dateFrom\\\": \\\"${added_at_fail}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"n_total_fail\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Fail-Instruction\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_error_fail\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Fail-Instruction\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_success_fail\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Fail-Instruction\\\\\\\") | select(.type == \\\\\\\"SUCCESS\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_msg_fail\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Fail-Instruction\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") | select(.message | test(\\\\\\\"\\\\\\\\\\\\\\\\[Fail\\\\\\\")) ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Cancel-fail" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id_fail}\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-catch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-order-catch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\",\\n        \\\"orderName\\\": \\\"JOC2340-catch\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id_catch\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"added_at_catch\\\",\\n    \\\"path\\\": \\\".deliveryDate || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-catch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/monitoring/notifications\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 100,\\n    \\\"types\\\": [\\n      \\\"SUCCESS\\\",\\n      \\\"ERROR\\\",\\n      \\\"WARNING\\\"\\n    ],\\n    \\\"dateFrom\\\": \\\"${added_at_catch}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"n_total_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_error_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_success_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") | select(.type == \\\\\\\"SUCCESS\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_msg_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") | select(.message | test(\\\\\\\"\\\\\\\\\\\\\\\\[Finish\\\\\\\")) ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Cancel-catch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id_catch}\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-nofail" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Failure\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-order-nofail" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Failure\\\",\\n        \\\"orderName\\\": \\\"JOC2340-nofail\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id_nofail\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"added_at_nofail\\\",\\n    \\\"path\\\": \\\".deliveryDate || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-nofail" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/monitoring/notifications\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 100,\\n    \\\"types\\\": [\\n      \\\"SUCCESS\\\",\\n      \\\"ERROR\\\",\\n      \\\"WARNING\\\"\\n    ],\\n    \\\"dateFrom\\\": \\\"${added_at_nofail}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"n_total_nofail\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Failure\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_error_nofail\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Failure\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_success_nofail\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Failure\\\\\\\") | select(.type == \\\\\\\"SUCCESS\\\\\\\") ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Cancel-nofail" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id_nofail}\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-nomatch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Matching-Job\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-order-nomatch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Matching-Job\\\",\\n        \\\"orderName\\\": \\\"JOC2340-nomatch\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id_nomatch\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"added_at_nomatch\\\",\\n    \\\"path\\\": \\\".deliveryDate || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-nomatch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/monitoring/notifications\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 100,\\n    \\\"types\\\": [\\n      \\\"SUCCESS\\\",\\n      \\\"ERROR\\\",\\n      \\\"WARNING\\\"\\n    ],\\n    \\\"dateFrom\\\": \\\"${added_at_nomatch}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"n_total_nomatch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Matching-Job\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_error_nomatch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Matching-Job\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_success_nomatch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Matching-Job\\\\\\\") | select(.type == \\\\\\\"SUCCESS\\\\\\\") ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Cancel-nomatch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id_nomatch}\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

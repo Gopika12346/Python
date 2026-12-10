@@ -1,0 +1,41 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "checkDailyPlanOrders",
+        "label" : "checkDailyPlanOrders"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "checkDailyPlanOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$env:JS7_WORKFLOW_NAME\n$version = $env:JS7_WORKFLOW_NAME.Split('-')[-1]\nWrite-Output $version\n\n$dateFrom = (Get-Date).ToString(\"yyyy-MM-dd\")\n$dateTo = (Get-Date).AddMonths(1).ToString(\"yyyy-MM-dd\")\n$today = (Get-Date).Date\n\n$orders = Get-JS7DailyPlanOrder -DateTo (Get-Date).AddDays(30) -WorkflowPath \"$env:DPL_FOLDER/dummy_workflows/DPL-Dummy_$version\"\n\nif (-not $orders) {\n    Write-Host \"No orders found. Exiting script with code 0.\"\n    exit 0\n}\n\n# Convert all order dates to [datetime] and get only the date part\n$orderDates = $orders | ForEach-Object { ([datetime]$_.plannedStartTime).Date }\n$orderDates = $orderDates | Where-Object { $_.Date -ne $today }\nWrite-Output \"OrderDates:\"\nWrite-Output $orderDates | ForEach-Object { Write-Output \"$(Get-Date $_.Date -Format 'u') $($_.DayOfWeek)\" }\n\n# 2. Check whether all the dates from multiple frequencies are added or not\n\n$calendarDates1 = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/dummy_workflows/DPL-Dummy1_1.3.3 -DateTo (Get-Date).AddDays(30)\n\n$calendarDates2 = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/dummy_workflows/DPL-Dummy2_1.3.3 -DateTo (Get-Date).AddDays(30)\n\n$calendarDates3 = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/dummy_workflows/DPL-Dummy3_1.3.3 -DateTo (Get-Date).AddDays(30)\n\n$calendarDates4 = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/dummy_workflows/DPL-Dummy4_1.3.3 -DateTo (Get-Date).AddDays(30)\n\n$combinedCalendarDatesString = @($calendarDates1 + \" \" + $calendarDates2 + \" \" + $calendarDates3 + \" \" + $calendarDates4) | \n    Select-Object -Unique | \n    Sort-Object\n\n$combinedCalendarDates = $combinedCalendarDatesString.Split(' ') | ForEach-Object { if ($_) { [datetime]::Parse($_) } }\n\n$combinedCalendarDates = $combinedCalendarDates | Where-Object { $_.Date -ne $today }\n\n$missingFromCalendarDates = $orderDates | Where-Object { $_ -notin $combinedCalendarDates }\nWrite-Output \"MissingFromCalendarDates:\"\n$missingFromCalendarDates | ForEach-Object { Write-Output \"$(Get-Date $_.Date -Format 'u') $($_.DayOfWeek)\" }\n\n# Find calendar values not in orderDates and less than or equal to max orderDate\n$missingCalendarDates = $combinedCalendarDates | Where-Object {($_.Date -notin $orderDates.Date)}\nWrite-Output \"MissingCalendarDates:\"\n$missingCalendarDates | ForEach-Object { Write-Output \"$(Get-Date $_.Date -Format 'u') $($_.DayOfWeek)\" }\n\nDisconnect-JS7\n\nif ($missingFromCalendarDates.Count -eq 0 -and $missingCalendarDates.Count -eq 0) {\n    Write-Output \"Test Passed.\"    \n} else {\n    throw \"Test Failed: Either orderDates are missing from calendarDates, the calendar is incomplete, or calendar data is inconsistent.\"\n}",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

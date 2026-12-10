@@ -1,0 +1,193 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'IAM-1.3.4'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-JOC-Identity-Service",
+            "label" : "Create-JOC-Identity-Service"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Roles-JOC-Identity-Service",
+            "label" : "Create-Roles-JOC-Identity-Serv"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Grant-Permissions-Roles-JOC-Identity-Service",
+            "label" : "Grant-Permissions-Roles-JOC-Identity-Service"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Account-JOC-Identity-Service",
+            "label" : "Create-Account"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Login-Account-JOC-Identity-Service",
+            "label" : "1.3.5.1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Account-JOC-Identity-Service",
+            "label" : "Delete-Account"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Roles-JOC-Identity-Service",
+            "label" : "Delete-Roles-JOC-Identity-Service"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-JOC-Identity-Service",
+            "label" : "Remove_generated_service"
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      }, {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "IAM-1.3.5" ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "IAM-1.3.5" ]
+      }, {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Create-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_JOC\"\n\ntry {\n    Set-JS7IAMService -Service $serviceName -Type 'JOC' -SingleFactorPassword -Ordering 2\n    Write-Host \"Service '$serviceName' created successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create service: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-Roles-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_JOC\"\n$CreateRole = \"1.3.5-role\"\n\ntry {\n    Set-JS7IAMRole -Service $serviceName -Role $CreateRole \n    Write-Host \"Role: $CreateRole has been created.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create role: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$role = Get-JS7IAMRole -Service $serviceName \n\nif ($role.roleName -contains $CreateRole) {\n    Write-Host \"'Role:$CreateRole' has been created successfully.\"\n} else {\n    Write-Warning \"Role'$CreateRole' was not found.\"\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Grant-Permissions-Roles-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_JOC\"\n$role = \"1.3.5-role\"\n$permission = @('sos:products')\n\ntry {\n    Set-JS7IAMPermission -Service $serviceName -Role $role -Permission $permission\n    Write-Host \"Assign Permission=> $permission to Role=> $role.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to assign permissiosns to role: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$permissions = Get-JS7IAMPermission -Service $serviceName -Role $role\n\n$missingPermissions = $permission | Where-Object { $permissions.permissions.permissionPath -notcontains $_ }\n\nif ($missingPermissions.Count -eq 0) {\n    Write-Host \"All assigned permissions are successfully set.\" -ForegroundColor Green\n} else {\n    Write-Warning \"The following permissions were not assigned: $($missingPermissions -join ', ')\"\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-Account-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_JOC\"\n$accountName = \"joc-2-0-primary\"\n$roleName = \"1.3.5-role\"\n$securePassword = ConvertTo-SecureString 'password' -AsPlainText -Force\n\ntry {\n    Set-JS7IAMAccount -Service $serviceName -Account $accountName -Role $roleName -Password $securePassword\n    Write-Host \"Account '$accountName' created and assigned role '$roleName' in service '$serviceName'.\" -ForegroundColor Green\n}\ncatch {\n    Write-Host \"Failed to create account: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$accounts = Get-JS7IAMAccount -Service $serviceName\n\nif ($accounts.accountName -contains $accountName) {\n    Write-Host \"Account '$accountName' successfully created in service '$serviceName'.\" -ForegroundColor Green\n} else {\n    Write-Host \"Account '$accountName' was NOT created in service '$serviceName'.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Login-Account-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/usr/bin/env pwsh\n\nImport-Module JS7\n\n# Create a secure PSCredential object\n$credential = New-Object System.Management.Automation.PSCredential (\n    'joc-2-0-primary',\n    ('password' | ConvertTo-SecureString -AsPlainText -Force)\n)\n\n$JS7_Connect_Arguments = @{}\n$JS7_Connect_Arguments.add('Url', \"$env:JS7_JOC_URL\")\n$JS7_Connect_Arguments.add('Id', \"$env:JS7_CONTROLLER_ID\")\n$JS7_Connect_Arguments.add('Credential', $credential)\n\ntry {\n    Connect-JS7 @JS7_Connect_Arguments -ErrorAction Stop\n    Write-Host \"✅ Successfully logged in\"\n}\ncatch {\n    Write-Host \"❌ Login failed: $($_.Exception.Message)\"\n}\nfinally {\n    Disconnect-JS7 -ErrorAction SilentlyContinue\n}",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Account-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_JOC\"\n$accountName = \"joc-2-0-primary\"\n\ntry {\n    Remove-JS7IAMAccount -Service $serviceName -Account $accountName\n    Write-Host \"Account '$accountName' has been deleted from service '$serviceName'.\" -ForegroundColor Green\n}\ncatch {\n    Write-Host \"Failed to delete account: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Roles-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_JOC\"\n$roleName = \"1.3.5-role\"\n\n$role = Get-JS7IAMRole -service $serviceName\nif (-not ($role.roleName -contains $roleName)) {\n    Write-Host \"Role '$roleName' does not exist.\" -ForegroundColor Yellow\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n    Remove-JS7IAMRole -service $serviceName -Role $roleName\n    Write-Host \"Role '$roleName' has been removed successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove role '$roleName': $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_JOC\"\n$old_service = Get-JS7IAMService -Service $serviceName\n\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n     Remove-JS7IAMService -Service $old_service.identityServiceName\n    Write-Host \"$serviceName Service has been Removed\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

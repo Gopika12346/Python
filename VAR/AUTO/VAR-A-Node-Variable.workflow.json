@@ -1,0 +1,311 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "script" : {
+        "type" : "String",
+        "default" : "'#!/bin/bash\\necho var1 - \\\"${var1}\\\"\\necho var2 - \\\"${var2}\\\"'"
+      },
+      "var1" : {
+        "type" : "String",
+        "default" : "'\\\"${var1}\\\"'"
+      },
+      "var2" : {
+        "type" : "String",
+        "default" : "'\\\"${var2}\\\"'"
+      },
+      "var_folder" : {
+        "type" : "String",
+        "default" : "\"/Test/VAR\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Configure",
+        "label" : "Configure"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-Workflow",
+        "label" : "Deploy-Workflow"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Workflow-Deployed",
+            "label" : "Check-Workflow-Deployed"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($wf_deployed) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Workflow VAR-Node-Variable not IN_SYNC with the Controller, state ' ++ ${wf_sync_state}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 5 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Order",
+        "label" : "Add-Order"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-History",
+            "label" : "Get-History"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($history_found) != 1 || $order_state != 'SUCCESSFUL'",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order ' ++ ${order_id} ++ ' in history [' ++ ${history_found} ++ '], state ' ++ ${order_state} ++ ' - expected 1, SUCCESSFUL'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 5 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Get-Task-Id",
+        "label" : "Get-Task-Id"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Log-Download",
+        "label" : "Log-Download"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Get-Values",
+        "label" : "Get-Values"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$var1_log != 'var1_value' || $var2_log != 'var2_value'",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "'Job output with node arguments: var1=' ++ ${var1_log} ++ ' var2=' ++ ${var2_log} ++ ' - expected var1_value, var2_value'",
+            "outcome" : {
+              "returnCode" : 1
+            },
+            "uncatchable" : false
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Testcase failed - see the Fail message above in the order log",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Configure" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"defaultArguments\\\": {\\n            \\\"var1\\\": \\\"\\\\\\\"var1_value\\\\\\\"\\\",\\n            \\\"var2\\\": \\\"\\\\\\\"var2_value\\\\\\\"\\\"\\n          },\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"$script\\\",\\n            \\\"env\\\": {\\n              \\\"var1\\\": \\\"${var1}\\\",\\n              \\\"var2\\\": \\\"${var2}\\\"\\n            },\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {},\\n      \\\"jobResourceNames\\\": [],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"${var_folder}/VAR-Node-Variable\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"state\\\",\\n    \\\"path\\\": \\\".state\\\"\\n  }\\n]\"",
+          "script" : "$script",
+          "var1" : "$var1",
+          "var2" : "$var2"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-Workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-Node-Variable: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/VAR-Node-Variable\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Workflow-Deployed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/VAR-Node-Variable\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_deployed\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select((.path | split(\\\\\\\"/\\\\\\\") | last) == \\\\\\\"VAR-Node-Variable\\\\\\\" and .state._text == \\\\\\\"IN_SYNC\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_sync_state\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | ((.state._text // .state // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-Node-Variable: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"VAR-Node-Variable\\\",\\n        \\\"orderName\\\": \\\"\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"priority\\\": 0,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-History" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"VAR-Node-Variable\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 20\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"history_found\\\",\\n    \\\"path\\\": \\\"[.history[]? | select(.orderId == \\\\\\\"${order_id}\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_state\\\",\\n    \\\"path\\\": \\\"[.history[]? | select(.orderId == \\\\\\\"${order_id}\\\\\\\")][0].state._text // \\\\\\\"n/a\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"history_id\\\",\\n    \\\"path\\\": \\\"[.history[]? | select(.orderId == \\\\\\\"${order_id}\\\\\\\")][0].historyId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-Task-Id" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/log\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${history_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"task_id\\\",\\n    \\\"path\\\": \\\"[.logEvents[]? | select(.taskId != null)][0].taskId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Log-Download" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/task/log/download\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"taskId\\\": ${task_id}\\n  }\\n}\"",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-Values" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# File path\nFILE=\"$LOG_FILE\"   # file written by Log-Download (return variable js7ApiExecutorOutfile)\n\nif [ -f \"$FILE\" ]; then\n  echo \"File found. Extracting values...\"\n  echo \"--------------------------------\"\n  cat \"$FILE\"\n  echo \"--------------------------------\"\n\n  # Extract values in the format: key - value\n  var1_log=$(grep \"\\[STDOUT\\]\" -A5 \"$FILE\" | awk -F' - ' '/var1/{print $2}')\n  var2_log=$(grep \"\\[STDOUT\\]\" -A5 \"$FILE\" | awk -F' - ' '/var2/{print $2}')\n\n  echo \"--------------------------------\"\n  echo \"var1 = $var1_log\"\n  echo \"var2 = $var2_log\"\n  echo \"--------------------------------\"\n  \necho \"var1_log=$var1_log\" >> $JS7_RETURN_VALUES\necho \"var2_log=$var2_log\" >> $JS7_RETURN_VALUES\n\n# Delete the file\nrm -f \"$FILE\"\n\n# Verify deletion\nif [ ! -f \"$FILE\" ]; then\necho \"File successfully deleted.\"\nelse\necho \"File could not be deleted.\"\nfi\n\nelse\n  echo \"File not found: $FILE\"\n  exit 1\nfi",
+        "env" : {
+          "LOG_FILE" : "$js7ApiExecutorOutfile"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

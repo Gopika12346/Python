@@ -1,0 +1,60 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "VAR-Jobresource-Workflow-JB-check", "Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_JB_ENV_WF1_Job",
+        "label" : "Display_JB_ENV_WF1_Job"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_JB_ENV_WF2_Job",
+        "label" : "Display_JB_ENV_WF2_Job"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Display_JB_ENV_WF1_Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Connect_JS7_SI \n\n$Workflow_Name= $ENV:JS7_WORKFLOW_LABEL\nWrite-Host \"Workflow_Name = \"$Workflow_Name\n$Job_Name= $ENV:JS7_JOB_NAME\nWrite-Host \"Job_Name = \"$Job_Name\n\nWrite-Host \"Workflow_Name = \"$Workflow_Name\n\nWrite-Host \"Value of argument_WF= \"$ENV:ARGUMENT_WF",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_JB_ENV_WF2_Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Connect_JS7_SI \n\n$Workflow_Name= $ENV:JS7_WORKFLOW_LABEL\nWrite-Host \"Workflow_Name = \"$Workflow_Name\n$Job_Name= $ENV:JS7_JOB_NAME\nWrite-Host \"Job_Name = \"$Job_Name\n\nWrite-Host \"Workflow_Name = \"$Workflow_Name\n\nWrite-Host \"Value of argument_WF= \"$ENV:ARGUMENT_WF",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

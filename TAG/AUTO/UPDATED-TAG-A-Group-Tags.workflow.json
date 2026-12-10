@@ -1,0 +1,734 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Pre-Delete-Group",
+            "label" : "Pre-Delete-Group"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ ]
+        }
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Pre-Delete-Group-Renamed",
+            "label" : "Pre-Delete-Group-Renamed"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ ]
+        }
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Pre-Delete-Workflow-Tag",
+            "label" : "Pre-Delete-Workflow-Tag"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ ]
+        }
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Pre-Delete-Job-Tag",
+            "label" : "Pre-Delete-Job-Tag"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Read-Original-Workflow-Tags",
+        "label" : "Read-Original-Workflow-Tags"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Job-Tag",
+        "label" : "Add-Job-Tag"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Job-Tag",
+        "label" : "Check-Job-Tag"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($job_tag_count) != 1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Testcase failed\n\nJob tag Group_tag_job not found after /tags/job/add (count: $job_tag_count)",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Workflow-Tag",
+        "label" : "Add-Workflow-Tag"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Workflow-Tag",
+        "label" : "Check-Workflow-Tag"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($wf_tag_count) != 1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Testcase failed\n\nWorkflow tag Group_tag_workflow not assigned to TAG-Group-Tags (count: $wf_tag_count)",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Group",
+        "label" : "Add-Group"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Group-Added",
+        "label" : "Check-Group-Added"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($group_count) != 1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Testcase failed\n\nGroup GroupTags not found after /tags/groups/add (count: $group_count)",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Assign-Tags-To-Group",
+        "label" : "Assign-Tags-To-Group"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Read-Group",
+        "label" : "Read-Group"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($group_tag_count) != 2 || toNumber($group_member_count) != 2",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Testcase failed\n\nGroup GroupTags membership wrong - tags: $group_tag_count, expected members found: $group_member_count",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Rename-Group",
+        "label" : "Rename-Group"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Group-Renamed",
+        "label" : "Check-Group-Renamed"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($renamed_group_count) != 1 || toNumber($old_group_count) != 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Testcase failed\n\nGroup rename failed - new name count: $renamed_group_count, old name count: $old_group_count",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Read-Renamed-Group",
+        "label" : "Read-Renamed-Group"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($renamed_member_count) != 2",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Testcase failed\n\nTags lost from group after rename (members found: $renamed_member_count)",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Delete-Group",
+        "label" : "Delete-Group"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Restore-Workflow-Tags",
+        "label" : "Restore-Workflow-Tags"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Delete-Workflow-Tag",
+        "label" : "Delete-Workflow-Tag"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Delete-Job-Tag",
+        "label" : "Delete-Job-Tag"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Revert-Groups",
+        "label" : "Check-Revert-Groups"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Revert-Tags",
+        "label" : "Check-Revert-Tags"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Revert-Job-Tags",
+        "label" : "Check-Revert-Job-Tags"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Revert-Workflow",
+        "label" : "Check-Revert-Workflow"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($left_group_count) != 0 || toNumber($left_wf_tag_count) != 0 || toNumber($left_job_tag_count) != 0 || $wf_tags_after != $wf_tags_orig_sorted",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Testcase failed\n\nRevert incomplete - group: $left_group_count, workflow tag: $left_wf_tag_count, job tag: $left_job_tag_count\nworkflow tags before: $wf_tags_orig_sorted\nworkflow tags after: $wf_tags_after",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Testcase failed - test data kept for analysis, removed by the next run's Pre-* jobs",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Pre-Delete-Group" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\\\\\"endpoint\\\\\\\": \\\\\\\"/tags/groups/delete\\\\\\\",\\n  \\\\\\\"method\\\\\\\": \\\\\\\"POST\\\\\\\",\\n  \\\\\\\"headers\\\\\\\": [],\\n  \\\\\\\"body\\\\\\\": {\\n    \\\\\\\"auditLog\\\\\\\": {\\n      \\\\\\\"comment\\\\\\\": \\\\\\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\\\\\"\\n    },\\n    \\\\\\\"groups\\\\\\\": [\\n      \\\\\\\"GroupTags\\\\\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Pre-Delete-Group-Renamed" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\\\\\"endpoint\\\\\\\": \\\\\\\"/tags/groups/delete\\\\\\\",\\n  \\\\\\\"method\\\\\\\": \\\\\\\"POST\\\\\\\",\\n  \\\\\\\"headers\\\\\\\": [],\\n  \\\\\\\"body\\\\\\\": {\\n    \\\\\\\"auditLog\\\\\\\": {\\n      \\\\\\\"comment\\\\\\\": \\\\\\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\\\\\"\\n    },\\n    \\\\\\\"groups\\\\\\\": [\\n      \\\\\\\"GroupTags_renamed\\\\\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Pre-Delete-Workflow-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\\\\\"endpoint\\\\\\\": \\\\\\\"/tags/delete\\\\\\\",\\n  \\\\\\\"method\\\\\\\": \\\\\\\"POST\\\\\\\",\\n  \\\\\\\"headers\\\\\\\": [],\\n  \\\\\\\"body\\\\\\\": {\\n    \\\\\\\"auditLog\\\\\\\": {\\n      \\\\\\\"comment\\\\\\\": \\\\\\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\\\\\"\\n    },\\n    \\\\\\\"tags\\\\\\\": [\\n      \\\\\\\"Group_tag_workflow\\\\\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Pre-Delete-Job-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\\\\\"endpoint\\\\\\\": \\\\\\\"/tags/job/delete\\\\\\\",\\n  \\\\\\\"method\\\\\\\": \\\\\\\"POST\\\\\\\",\\n  \\\\\\\"headers\\\\\\\": [],\\n  \\\\\\\"body\\\\\\\": {\\n    \\\\\\\"auditLog\\\\\\\": {\\n      \\\\\\\"comment\\\\\\\": \\\\\\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\\\\\"\\n    },\\n    \\\\\\\"tags\\\\\\\": [\\n      \\\\\\\"Group_tag_job\\\\\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Read-Original-Workflow-Tags" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\\\\\"endpoint\\\\\\\": \\\\\\\"/inventory/workflow/tags\\\\\\\",\\n  \\\\\\\"method\\\\\\\": \\\\\\\"POST\\\\\\\",\\n  \\\\\\\"headers\\\\\\\": [],\\n  \\\\\\\"body\\\\\\\": {\\n    \\\\\\\"path\\\\\\\": \\\\\\\"TAG-Group-Tags\\\\\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\\\\\"name\\\\\\\": \\\\\\\"wf_tags_orig\\\\\\\",\\n    \\\\\\\"path\\\\\\\": \\\\\\\".tags - [\\\\\\\\\\\\\\\"Group_tag_workflow\\\\\\\\\\\\\\\"]\\\\\\\"\\n  },\\n  {\\n    \\\\\\\"name\\\\\\\": \\\\\\\"wf_tags_orig_sorted\\\\\\\",\\n    \\\\\\\"path\\\\\\\": \\\\\\\".tags - [\\\\\\\\\\\\\\\"Group_tag_workflow\\\\\\\\\\\\\\\"] | sort\\\\\\\"\\n  },\\n  {\\n    \\\\\\\"name\\\\\\\": \\\\\\\"wf_tags_test\\\\\\\",\\n    \\\\\\\"path\\\\\\\": \\\\\\\"(.tags - [\\\\\\\\\\\\\\\"Group_tag_workflow\\\\\\\\\\\\\\\"]) + [\\\\\\\\\\\\\\\"Group_tag_workflow\\\\\\\\\\\\\\\"]\\\\\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Job-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\\\\\"endpoint\\\\\\\": \\\\\\\"/tags/job/add\\\\\\\",\\n  \\\\\\\"method\\\\\\\": \\\\\\\"POST\\\\\\\",\\n  \\\\\\\"headers\\\\\\\": [],\\n  \\\\\\\"body\\\\\\\": {\\n    \\\\\\\"auditLog\\\\\\\": {\\n      \\\\\\\"comment\\\\\\\": \\\\\\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\\\\\"\\n    },\\n    \\\\\\\"tags\\\\\\\": [\\n      \\\\\\\"Group_tag_job\\\\\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Job-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/job\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {}\n}\"",
+          "return_variable" : "\"[\n  {\n    \\\"name\\\": \\\"job_tag_count\\\",\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"Group_tag_job\\\\\\\")] | length\\\"\n  }\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Workflow-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {\n    \\\"auditLog\\\": {\n      \\\"comment\\\": \\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\"\n    },\n    \\\"path\\\": \\\"TAG-Group-Tags\\\",\n    \\\"tags\\\": ${wf_tags_test}\n  }\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Workflow-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {\n    \\\"path\\\": \\\"TAG-Group-Tags\\\"\n  }\n}\"",
+          "return_variable" : "\"[\n  {\n    \\\"name\\\": \\\"wf_tag_count\\\",\n    \\\"path\\\": \\\"[.tags[] | select(. == \\\\\\\"Group_tag_workflow\\\\\\\")] | length\\\"\n  }\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Group" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/groups/add\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {\n    \\\"auditLog\\\": {\n      \\\"comment\\\": \\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\"\n    },\n    \\\"groups\\\": [\n      \\\"GroupTags\\\"\n    ]\n  }\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Group-Added" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/groups\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {}\n}\"",
+          "return_variable" : "\"[\n  {\n    \\\"name\\\": \\\"group_count\\\",\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"GroupTags\\\\\\\")] | length\\\"\n  }\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Assign-Tags-To-Group" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/group/store\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {\n    \\\"auditLog\\\": {\n      \\\"comment\\\": \\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\"\n    },\n    \\\"group\\\": \\\"GroupTags\\\",\n    \\\"tags\\\": [\n      \\\"Group_tag_workflow\\\",\n      \\\"Group_tag_job\\\"\n    ]\n  }\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Read-Group" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/group/read\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {\n    \\\"group\\\": \\\"GroupTags\\\"\n  }\n}\"",
+          "return_variable" : "\"[\n  {\n    \\\"name\\\": \\\"group_tag_count\\\",\n    \\\"path\\\": \\\".tags | length\\\"\n  },\n  {\n    \\\"name\\\": \\\"group_member_count\\\",\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"Group_tag_workflow\\\\\\\" or . == \\\\\\\"Group_tag_job\\\\\\\")] | unique | length\\\"\n  }\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Rename-Group" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/group/rename\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {\n    \\\"auditLog\\\": {\n      \\\"comment\\\": \\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\"\n    },\n    \\\"name\\\": \\\"GroupTags\\\",\n    \\\"newName\\\": \\\"GroupTags_renamed\\\"\n  }\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Group-Renamed" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/groups\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {}\n}\"",
+          "return_variable" : "\"[\n  {\n    \\\"name\\\": \\\"renamed_group_count\\\",\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"GroupTags_renamed\\\\\\\")] | length\\\"\n  },\n  {\n    \\\"name\\\": \\\"old_group_count\\\",\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"GroupTags\\\\\\\")] | length\\\"\n  }\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Read-Renamed-Group" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/group/read\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {\n    \\\"group\\\": \\\"GroupTags_renamed\\\"\n  }\n}\"",
+          "return_variable" : "\"[\n  {\n    \\\"name\\\": \\\"renamed_member_count\\\",\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"Group_tag_workflow\\\\\\\" or . == \\\\\\\"Group_tag_job\\\\\\\")] | unique | length\\\"\n  }\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Group" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\\\\\"endpoint\\\\\\\": \\\\\\\"/tags/groups/delete\\\\\\\",\\n  \\\\\\\"method\\\\\\\": \\\\\\\"POST\\\\\\\",\\n  \\\\\\\"headers\\\\\\\": [],\\n  \\\\\\\"body\\\\\\\": {\\n    \\\\\\\"auditLog\\\\\\\": {\\n      \\\\\\\"comment\\\\\\\": \\\\\\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\\\\\"\\n    },\\n    \\\\\\\"groups\\\\\\\": [\\n      \\\\\\\"GroupTags_renamed\\\\\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Restore-Workflow-Tags" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\\\\\"endpoint\\\\\\\": \\\\\\\"/inventory/workflow/tags/store\\\\\\\",\\n  \\\\\\\"method\\\\\\\": \\\\\\\"POST\\\\\\\",\\n  \\\\\\\"headers\\\\\\\": [],\\n  \\\\\\\"body\\\\\\\": {\\n    \\\\\\\"auditLog\\\\\\\": {\\n      \\\\\\\"comment\\\\\\\": \\\\\\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\\\\\"\\n    },\\n    \\\\\\\"path\\\\\\\": \\\\\\\"TAG-Group-Tags\\\\\\\",\\n    \\\\\\\"tags\\\\\\\": ${wf_tags_orig}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Workflow-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/delete\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {\n    \\\"auditLog\\\": {\n      \\\"comment\\\": \\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\"\n    },\n    \\\"tags\\\": [\n      \\\"Group_tag_workflow\\\"\n    ]\n  }\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Job-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/job/delete\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {\n    \\\"auditLog\\\": {\n      \\\"comment\\\": \\\"TAG-A-Group-Tags: ${js7WorkflowPath}\\\"\n    },\n    \\\"tags\\\": [\n      \\\"Group_tag_job\\\"\n    ]\n  }\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Revert-Groups" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/groups\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {}\n}\"",
+          "return_variable" : "\"[\n  {\n    \\\"name\\\": \\\"left_group_count\\\",\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"GroupTags_renamed\\\\\\\")] | length\\\"\n  }\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Revert-Tags" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {}\n}\"",
+          "return_variable" : "\"[\n  {\n    \\\"name\\\": \\\"left_wf_tag_count\\\",\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"Group_tag_workflow\\\\\\\")] | length\\\"\n  }\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Revert-Job-Tags" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\n  \\\"endpoint\\\": \\\"/tags/job\\\",\n  \\\"method\\\": \\\"POST\\\",\n  \\\"headers\\\": [],\n  \\\"body\\\": {}\n}\"",
+          "return_variable" : "\"[\n  {\n    \\\"name\\\": \\\"left_job_tag_count\\\",\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"Group_tag_job\\\\\\\")] | length\\\"\n  }\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Revert-Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\\\\\"endpoint\\\\\\\": \\\\\\\"/inventory/workflow/tags\\\\\\\",\\n  \\\\\\\"method\\\\\\\": \\\\\\\"POST\\\\\\\",\\n  \\\\\\\"headers\\\\\\\": [],\\n  \\\\\\\"body\\\\\\\": {\\n    \\\\\\\"path\\\\\\\": \\\\\\\"TAG-Group-Tags\\\\\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\\\\\"name\\\\\\\": \\\\\\\"wf_tags_after\\\\\\\",\\n    \\\\\\\"path\\\\\\\": \\\\\\\".tags | sort\\\\\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

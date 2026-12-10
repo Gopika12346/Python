@@ -1,0 +1,20 @@
+{
+  "version" : "1.9.2",
+  "executable" : {
+    "TYPE" : "ShellScriptExecutable",
+    "script" : "#!/bin/bash\n\nset -e\n\nprivate_key_path=/tmp/enc-${ORDER_ID}-agent.key\ncertificate_path=/tmp/enc-${ORDER_ID}-agent.crt\ncertificate_signing_request_path=/tmp/enc-${ORDER_ID}-agent.csr\n\n# create Private Key\nopenssl ecparam -name secp384r1 -genkey -noout -out $private_key_path\n \n# create Certificate Signing Request\nopenssl req -new -sha512 -nodes -key $private_key_path -out $certificate_signing_request_path -subj \"/C=DE/ST=Berlin/L=Berlin/O=SOS/OU=IT/CN=Agent\"\n \n# create Certificate\nopenssl x509 -req -sha512 -days 1825 -signkey $private_key_path -in $certificate_signing_request_path -out $certificate_path -extfile <(printf \"keyUsage=critical,keyEncipherment,keyAgreement\\n\")\n\nprivate_key=$(cat $private_key_path | base64 | tr -d '\\n')\ncertificate=$(cat $certificate_path | base64 | tr -d '\\n')\n\necho \"private key: $private_key_path\"\necho $private_key\n\necho \"certfiicate: $certificate_path\"\necho $certificate\n\necho \"private_key=${private_key}\" >> $JS7_RETURN_VALUES\necho \"certificate=${certificate}\" >> $JS7_RETURN_VALUES\n\necho \"private_key_path=${private_key_path}\" >> $JS7_RETURN_VALUES\necho \"certificate_path=${certificate_path}\" >> $JS7_RETURN_VALUES\n",
+    "env" : {
+      "ORDER_ID" : "$js7OrderId"
+    },
+    "v1Compatible" : false
+  },
+  "skipIfNoAdmissionForOrderDay" : false,
+  "killAtEndOfAdmissionPeriod" : false,
+  "parallelism" : 100,
+  "graceTimeout" : 1,
+  "failOnErrWritten" : false,
+  "warnOnErrWritten" : false,
+  "arguments" : { },
+  "hash" : "df5365c422f3ce4bd41cf2145ef79ad5fbbb8b7f41269a8c0cd2b9c62845a86a",
+  "isNotRestartable" : false
+}

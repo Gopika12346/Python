@@ -1,0 +1,10 @@
+{
+  "TYPE" : "FileWatch",
+  "version" : "1.9.2",
+  "workflowName" : "WFL-Search-Workflow",
+  "agentName" : "primaryAgent",
+  "directoryExpr" : "\"WFL-Search-File-Order-Source\"",
+  "timeZone" : "Europe/Berlin",
+  "delay" : 2,
+  "priority" : 0
+}

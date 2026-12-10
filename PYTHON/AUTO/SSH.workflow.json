@@ -1,0 +1,222 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Kolkata",
+  "jobResourceNames" : [ "iam_joc", "agent_register" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "ssh_start_copy_1",
+    "label" : "ssh_start_copy_1"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "ssh_stop_copy_1",
+    "label" : "ssh_stop_copy_1"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_permissions",
+    "label" : "get_permissions"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_permissions",
+    "label" : "remove_permissions"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "ssh_start",
+    "label" : "ssh_start"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "ssh_stop",
+    "label" : "ssh_stop"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "set_workflow_version_as_current",
+    "label" : "set_workflow_version_as_current"
+  } ],
+  "jobs" : {
+    "ssh_start_copy_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.ssh.SSHJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "host" : "\"172.17.0.1\"",
+          "auth_method" : "jobResourceVariable('add_order_jobresource', 'auth_method')",
+          "user" : "jobResourceVariable('add_order_jobresource', 'docker_host_user')",
+          "password" : "jobResourceVariable('add_order_jobresource', 'docker_host_password')",
+          "command" : "jobResourceVariable('add_order_jobresource', 'docker_start')",
+          "command_delimiter" : "jobResourceVariable('add_order_jobresource', 'command_delimiter')",
+          "ignore_error" : "true",
+          "ignore_stderr" : "true"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "add_order" ],
+      "title" : "Execute commands or executable scripts by use of an SSH connection on a remote server.",
+      "documentationName" : "SSHJob",
+      "isNotRestartable" : false
+    },
+    "ssh_stop_copy_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.ssh.SSHJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "host" : "\"172.17.0.1\"",
+          "auth_method" : "jobResourceVariable('add_order_jobresource','auth_method')",
+          "user" : "jobResourceVariable('add_order_jobresource', 'docker_host_user')",
+          "password" : "jobResourceVariable('add_order_jobresource', 'docker_host_password')",
+          "command_delimiter" : "jobResourceVariable('add_order_jobresource', 'command_delimiter')",
+          "ignore_error" : "true",
+          "ignore_stderr" : "true",
+          "command" : "jobResourceVariable('add_order_jobresource', 'docker_stop')"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "add_order" ],
+      "title" : "Execute commands or executable scripts by use of an SSH connection on a remote server.",
+      "documentationName" : "SSHJob",
+      "isNotRestartable" : false
+    },
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nsource /opt/python3/venv/bin/activate\nrelease=$(curl -s -k -L 'https://github.com/sos-berlin/js7-client-python/releases/latest' | grep py3-none-any.whl | head -1 | sed -E -n 's/.*js7_client_python-(.*)-py3-none-any.whl.*/\\1/p')\ncurl -s -k -L \"https://github.com/sos-berlin/js7-client-python/releases/download/v${release}/js7_client_python-${release}-py3-none-any.whl\" -o /tmp/js7_client_python-${release}-py3-none-any.whl\npip install /tmp/js7_client_python-${release}-py3-none-any.whl\npip install requests",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_permissions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude\n\ndef serialize_permissions(perms):\n    return \",\".join(f\"{path}:{flag}\" for path, flag in perms)\n\nidentity_service_name = os.environ.get(\"NEW_IDENTITY_SERVICE_NAME\")\nrole_name = os.environ.get(\"NEW_ROLE_NAME\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\nwithout_excluded = os.environ.get(\"WITHOUT_EXCLUDED\", \"False\").lower() == \"true\"\n\nok = client.iam.manage.get_permissions(\n    identity_service_name=identity_service_name,\n    role_name=role_name,\n    controller_id=controller_id,\n    without_excluded=without_excluded\n)\nprint(ok)\n\nreturn_values_file = os.environ.get(\"JS7_RETURN_VALUES\")\nif return_values_file:\n    with open(return_values_file, \"w\", encoding=\"utf-8\") as f:\n        f.write(f\"UPDATED_PERMISSIONS={serialize_permissions(ok)}\\n\")",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_permissions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\nfrom typing import List, Tuple\n##!include agent_register_scriptinclude\n\ndef parse_permissions(s: str) -> List[Tuple[str, bool]]:\n    if not s:\n        return []\n    result = []\n    for item in s.split(\",\"):\n        path, _, flag = item.rpartition(\":\")\n        result.append((path, flag.strip().lower() == \"true\"))\n    return result\n\nidentity_service_name = os.environ.get(\"NEW_IDENTITY_SERVICE_NAME\")\nrole_name = os.environ.get(\"NEW_ROLE_NAME\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\n\nnew_permissions: List[Tuple[str, bool]] = parse_permissions(os.environ.get(\"UPDATED_PERMISSIONS\", \"\"))\npermission_paths = [path for path, flag in new_permissions]\n\nok = client.iam.manage.remove_permissions(\n    identity_service_name=identity_service_name,\n    role_name=role_name,\n    controller_id=controller_id,\n    permission_paths=permission_paths\n)\nprint(ok)",
+        "env" : {
+          "UPDATED_PERMISSIONS" : "$UPDATED_PERMISSIONS"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "ssh_start" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.ssh.SSHJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "host" : "\"172.17.0.1\"",
+          "auth_method" : "jobResourceVariable('agent_register_jobresource', 'auth_method')",
+          "user" : "jobResourceVariable('agent_register_jobresource', 'docker_host_user')",
+          "password" : "jobResourceVariable('agent_register_jobresource', 'docker_host_password')",
+          "command" : "jobResourceVariable('agent_register_jobresource', 'command_start')",
+          "command_delimiter" : "jobResourceVariable('agent_register_jobresource', 'command_delimiter')",
+          "ignore_error" : "true",
+          "ignore_stderr" : "true"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "agent_register" ],
+      "title" : "Execute commands or executable scripts by use of an SSH connection on a remote server.",
+      "documentationName" : "SSHJob",
+      "isNotRestartable" : false
+    },
+    "ssh_stop" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.ssh.SSHJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "host" : "\"172.17.0.1\"",
+          "auth_method" : "jobResourceVariable('agent_register_jobresource', 'auth_method')",
+          "user" : "jobResourceVariable('agent_register_jobresource', 'docker_host_user')",
+          "password" : "jobResourceVariable('agent_register_jobresource', 'docker_host_password')",
+          "command" : "jobResourceVariable('agent_register_jobresource', 'command_stop')",
+          "command_delimiter" : "jobResourceVariable('agent_register_jobresource', 'command_delimiter')"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "agent_register" ],
+      "title" : "Execute commands or executable scripts by use of an SSH connection on a remote server.",
+      "documentationName" : "SSHJob",
+      "isNotRestartable" : false
+    },
+    "set_workflow_version_as_current" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport os\nimport js7\n##!include agent_register_scriptinclude \nresult = client.workflow.manage.set_workflow_version_as_current(\n        controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n        workflow_path=os.environ.get(\"WORKFLOW_PATH\"),\n  workflow_version_id=os.environ.get(\"WORKFLOW_VERSION_ID\")\n    )\n\nprint(\"Result:\", result)",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

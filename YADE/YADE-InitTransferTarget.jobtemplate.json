@@ -1,0 +1,29 @@
+{
+  "version" : "1.9.2",
+  "executable" : {
+    "TYPE" : "ShellScriptExecutable",
+    "script" : "#!/bin/bash\n\nset -e\n\nsetVariable()\n{\n  if [ -z \"$1\" ] || [ \"$1\" = \"*\" ]\n  then \n    echo \"$2=\" >> $JS7_RETURN_VALUES\n  else\n    echo \"setting variable: $2=$1\"\n    echo \"$2=$1\" >> $JS7_RETURN_VALUES\n  fi\n}\n\nsetVariable \"${transfer_source_dir}\"                  source_dir\nsetVariable \"${transfer_source_file_path}\"            source_file_path\nsetVariable \"${transfer_source_file_spec}\"            source_file_spec\nsetVariable \"${transfer_source_file_list}\"            source_file_list\nsetVariable \"${transfer_source_excluded_directories}\" source_excluded_directories\nsetVariable \"${transfer_source_recursive}\"            source_recursive\nsetVariable \"${transfer_target_dir}\"                  target_dir\n",
+    "env" : {
+      "transfer_profile" : "$transfer_profile",
+      "transfer_host" : "$transfer_host",
+      "transfer_source_dir" : "$transfer_reverse.source_dir",
+      "transfer_source_file_path" : "$transfer_reverse.source_file_path",
+      "transfer_source_file_spec" : "$transfer_reverse.source_file_spec",
+      "transfer_source_file_list" : "$transfer_reverse.source_file_list",
+      "transfer_source_excluded_directories" : "$transfer_reverse.source_excluded_directories",
+      "transfer_source_recursive" : "$transfer_reverse.source_recursive",
+      "transfer_target_dir" : "$transfer_reverse.target_dir"
+    },
+    "v1Compatible" : false
+  },
+  "skipIfNoAdmissionForOrderDay" : false,
+  "killAtEndOfAdmissionPeriod" : false,
+  "parallelism" : 100,
+  "graceTimeout" : 1,
+  "failOnErrWritten" : true,
+  "warnOnErrWritten" : false,
+  "arguments" : { },
+  "title" : "Initialize variables for processing on target",
+  "hash" : "293162b817c296d453691d886fc23f2b98196f6ce14bdeba7a8855caf8375a6f",
+  "isNotRestartable" : false
+}

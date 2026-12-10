@@ -1,0 +1,89 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "checks processing of JSON in return variables",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-json",
+        "label" : "get-json"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$from_json_string != \"some-string\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"return variable from_json_string expected [some-string], found: ${from_json_string}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$from_json_number.toNumber != 42",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"return variable from_json_number expected [42], found: ${from_json_number}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$from_json_array != \"my-name myValue\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"return variable from_json_array expected [my-name myValue], found: ${from_json_array}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Test case failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "get-json" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "returnCodeMeaning" : {
+          "warning" : "0"
+        },
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/joc/license\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n    {\\n        \\\"_comment\\\": \\\"populate return variable from JSON string\\\",\\n        \\\"name\\\": \\\"from_json_string\\\",\\n        \\\"path\\\": \\\"< json: --from-json={\\\\\\\"myString\\\\\\\":\\\\\\\"some-string\\\\\\\"} || .myString || -r\\\"\\n\\n    },\\n    {\\n        \\\"_comment\\\": \\\"populate return variable from JSON number\\\",\\n        \\\"name\\\": \\\"from_json_number\\\",\\n        \\\"path\\\": \\\"< json: --from-json={\\\\\\\"myNumber\\\\\\\":42} || .myNumber\\\"\\n\\n    },\\n    {\\n        \\\"_comment\\\": \\\"populate return variable from JSON array\\\",\\n        \\\"name\\\": \\\"from_json_array\\\",\\n        \\\"path\\\": \\\"< json: --from-json={\\\\\\\"myArray\\\\\\\":[{\\\\\\\"name\\\\\\\":\\\\\\\"my-name\\\\\\\"},{\\\\\\\"value\\\\\\\":\\\\\\\"myValue\\\\\\\"}]} || .myArray | map(values[]) | join(\\\\\\\" \\\\\\\") || -r\\\"\\n    }\\n]\"",
+          "log_level" : "\"info\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

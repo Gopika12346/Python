@@ -1,0 +1,88 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "validity_days" : {
+        "type" : "Number",
+        "default" : "60"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "check-license",
+        "label" : "check-license"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode == 2 || $returnCode == 3",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "send-mail",
+            "label" : "send-mail"
+          }, {
+            "TYPE" : "Finish",
+            "message" : "'license expiring'",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "check-license" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.checklicense.CheckLicenseJob",
+        "internalType" : "JITL"
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "CHK-AuthenticationSettings" ],
+      "title" : "Check the actual license stare ",
+      "documentationName" : "CheckLicenseJob",
+      "isNotRestartable" : false
+    },
+    "send-mail" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.mail.MailJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "to" : "\"info@sos-berlin.com\"",
+          "subject" : "$subject",
+          "body" : "$body"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "Default", "eMailDefault" ],
+      "isNotRestartable" : false
+    }
+  }
+}

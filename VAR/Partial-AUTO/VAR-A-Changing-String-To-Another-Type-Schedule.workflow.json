@@ -1,0 +1,202 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "VAR-JobResource" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-Workflow",
+        "label" : "Deploy-Workflow"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Release_Schedule",
+        "label" : "Release_Schedule"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Changing_the_var_type",
+        "label" : "Changing_the_var_type"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-Workflow",
+        "label" : "Deploy-Workflow_1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Release_Schedule",
+            "label" : "Release_Schedule_1"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "job",
+            "label" : "job"
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Revert_changes_schedule",
+        "label" : "Revert_changes_schedule"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Revert_changes_workflow",
+        "label" : "Revert_changes_workflow"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Deploy-Workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/VAR/VAR-Changing-String-To-Another-Type-Schedule\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_workflow\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Release_Schedule" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"/Test/VAR/VAR-Changing-String-To-Another-Type-Schedule\\\"\\n      }\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_release\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Changing_the_var_type" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"echo job\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {\\n        \\\"parameters\\\": {\\n          \\\"String_to_Number\\\": {\\n            \\\"type\\\": \\\"Number\\\",\\n            \\\"default1\\\": \\\"\\\\\\\"\\\\\\\"\\\"\\n          },\\n          \\\"String_to_Boolean\\\": {\\n            \\\"type\\\": \\\"Boolean\\\",\\n            \\\"default\\\": false,\\n            \\\"default1\\\": \\\"\\\\\\\"\\\\\\\"\\\"\\n          },\\n          \\\"String_to_Final\\\": {\\n            \\\"default1\\\": \\\"\\\\\\\"\\\\\\\"\\\",\\n            \\\"final\\\": \\\"\\\"\\n          }\\n        },\\n        \\\"allowUndeclared\\\": false\\n      },\\n      \\\"jobResourceNames\\\": [],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"/Test/VAR/VAR-Changing-String-To-Another-Type-Schedule\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"state_workflow\\\",\\n    \\\"path\\\": \\\".state\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"state_changed_var_type\\\",\\n    \\\"path\\\": \\\".state\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "echo \"Schedule is not valid\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Revert_changes_schedule" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"workflowNames\\\": [\\n        \\\"VAR-Changing-String-To-Another-Type-Schedule\\\"\\n      ],\\n      \\\"submitOrderToControllerWhenPlanned\\\": true,\\n      \\\"planOrderAutomatically\\\": true,\\n      \\\"calendars\\\": [\\n        {\\n          \\\"calendarName\\\": \\\"VAR-Calendar\\\",\\n          \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n          \\\"periods\\\": [\\n            {\\n              \\\"singleStart\\\": \\\"00:00:00\\\",\\n              \\\"whenHoliday\\\": \\\"SUPPRESS\\\"\\n            }\\n          ]\\n        }\\n      ],\\n      \\\"orderParameterisations\\\": [\\n        {\\n          \\\"orderName\\\": \\\"\\\",\\n          \\\"variables\\\": {},\\n          \\\"positions\\\": {},\\n          \\\"tags\\\": [],\\n          \\\"priority\\\": 0\\n        }\\n      ]\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"/Test/VAR/VAR-Changing-String-To-Another-Type-Schedule\\\",\\n    \\\"objectType\\\": \\\"SCHEDULE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"state_workflow\\\",\\n    \\\"path\\\": \\\".state\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Revert_changes_workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"echo job\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {\\n        \\\"parameters\\\": {\\n          \\\"String_to_Number\\\": {\\n            \\\"type\\\": \\\"String\\\",\\n            \\\"default\\\": \\\"\\\\\\\"val_number\\\\\\\"\\\"\\n          },\\n          \\\"String_to_Boolean\\\": {\\n            \\\"type\\\": \\\"String\\\",\\n            \\\"default\\\": \\\"\\\\\\\"val_boolean\\\\\\\"\\\"\\n          },\\n          \\\"String_to_Final\\\": {\\n            \\\"type\\\": \\\"String\\\",\\n            \\\"default\\\": \\\"\\\\\\\"val_final\\\\\\\"\\\"\\n          },\\n          \\\"String_to_List\\\": {\\n            \\\"type\\\": \\\"String\\\",\\n            \\\"default\\\": \\\"\\\\\\\"val_list\\\\\\\"\\\"\\n          },\\n          \\\"String_to_Map\\\": {\\n            \\\"type\\\": \\\"String\\\",\\n            \\\"default\\\": \\\"\\\\\\\"val_map\\\\\\\"\\\"\\n          }\\n        },\\n        \\\"allowUndeclared\\\": false\\n      },\\n      \\\"jobResourceNames\\\": [],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"/Test/VAR/VAR-Changing-String-To-Another-Type-Schedule\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"state_workflow\\\",\\n    \\\"path\\\": \\\".state\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "var_G" : {
+        "type" : "Number",
+        "default" : "1100"
+      },
+      "var_S" : {
+        "type" : "Number",
+        "default" : "77"
+      },
+      "var_Eq" : {
+        "type" : "String",
+        "default" : "\"valueEq\""
+      },
+      "var_NotEq" : {
+        "type" : "String",
+        "default" : "\"valueNotEq\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_var_isGreater_job",
+        "label" : "Display_var_isGreater_job"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_var_isSmaller_job",
+        "label" : "Display_var_isSmaller_job"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_var_equal_job",
+        "label" : "Display_var_equal_job"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_var_not_equal_job",
+        "label" : "Display_var_not_equal_job"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Display_var_isGreater_job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\necho \"$var_G is Greater than 199 = $isGreater_T\"\necho \"$var_S is Greater than 199 = $isGreater_F\"",
+        "env" : {
+          "isGreater_T" : "$var_G  >= 199",
+          "var_G" : "$var_G",
+          "var_S" : "$var_S",
+          "isGreater_F" : "$var_S  >= 199"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_var_isSmaller_job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\necho \"$var_S is Smaller than 199 = $isSmaller_T\"\necho \"$var_G is Smaller than 199 = $isSmaller_F\"",
+        "env" : {
+          "isSmaller_T" : "$var_S  <= 199",
+          "var_S" : "$var_S",
+          "var_G" : "$var_G",
+          "isSmaller_F" : "$var_G  <= 199"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_var_equal_job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\necho \"$var_Eq is equal to valueEq = $isEqual_T\"\necho \"$var_NotEq is equal to valueEq = $isEqual_F\"",
+        "env" : {
+          "isEqual_T" : "$var_Eq == \"valueEq\"",
+          "var_Eq" : "$var_Eq",
+          "var_NotEq" : "$var_NotEq",
+          "isEqual_F" : "$var_NotEq == \"valueEq\""
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_var_not_equal_job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\necho \"$var_NotEq is not equal to valueEq = $isNotEqual_T\"\necho \"$var_Eq is not equal to valueEq = $isNotEqual_F\"",
+        "env" : {
+          "isNotEqual_T" : "$var_NotEq != \"valueEq\"",
+          "var_NotEq" : "$var_NotEq",
+          "var_Eq" : "$var_Eq",
+          "isNotEqual_F" : "$var_Eq != \"valueEq\""
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

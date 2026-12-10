@@ -1,0 +1,302 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-workflow",
+        "label" : "Deploy-workflow"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "add-order",
+        "label" : "add-order"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Changing_configuration",
+        "label" : "Changing_configuration"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "20"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-workflow",
+        "label" : "Deploy-workflow_1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "20"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Get-commit-id",
+        "label" : "Get-commit-id"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "120"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Transfer_order",
+        "label" : "Transfer_order"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "20"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "resume-orders",
+        "label" : "resume-orders"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "20"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check_history",
+        "label" : "Check_history"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$order_state != '\"FINISHED\"' ||$order_id_transfer != $order_ids",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Let run failed",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Revert_changes",
+        "label" : "Changing_configuration_copy_1"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-workflow_copy_2",
+        "label" : "Deploy-workflow_copy_2"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Revert_changes",
+        "label" : "Revert_changes_copy_1"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-workflow_copy_1",
+        "label" : "Deploy-workflow_copy_1"
+      }, {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Revert_changes" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"#!/bin/bash\\\\nexit 1\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {},\\n      \\\"jobResourceNames\\\": [],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"/Test/WFL/WFL-Transfer-Orders\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-workflow_copy_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/WFL-Transfer-Orders\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deploy-workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/WFL-Transfer-Orders\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "add-order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/WFL/WFL-Transfer-Orders\\\",\\n        \\\"orderName\\\": \\\"transfer_orders\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds[0]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Changing_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"#!/bin/bash\\\\nexit 0\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {},\\n      \\\"jobResourceNames\\\": [],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"/Test/WFL/WFL-Transfer-Orders\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-commit-id" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/WFL/WFL-Transfer-Orders\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"commit_id\\\",\\n    \\\"path\\\": \\\"[.deployable.deployablesVersions[] | select(.commitId != null)][1].commitId\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Transfer_order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/transition\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"/Test/WFL/WFL-Transfer-Orders\\\",\\n      \\\"versionId\\\": ${commit_id}\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_transfer\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "resume-orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      ${order_ids}\\n    ],\\n    \\\"position\\\": [\\n      0\\n    ],\\n    \\\"force\\\": false,\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[   \\n  {\\n    \\\"name\\\": \\\"ok_resume\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check_history" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Transfer-Orders\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 1\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id_transfer\\\",\\n    \\\"path\\\": \\\".history[0].orderId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_state\\\",\\n    \\\"path\\\": \\\".history[0].orderState._text\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deploy-workflow_copy_2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/WFL-Transfer-Orders\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

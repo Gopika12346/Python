@@ -1,0 +1,46 @@
+{
+  "version" : "1.9.2",
+  "executable" : {
+    "TYPE" : "ShellScriptExecutable",
+    "script" : "Testing",
+    "env" : {
+      "var" : "\"testing\""
+    },
+    "v1Compatible" : false
+  },
+  "admissionTimeScheme" : {
+    "restrictedSchemes" : [ {
+      "restriction" : {
+        "TYPE" : "MonthRestriction",
+        "months" : [ 8 ]
+      },
+      "periods" : [ {
+        "TYPE" : "WeekdayPeriod",
+        "secondOfWeek" : 169200,
+        "duration" : 86400
+      } ]
+    } ]
+  },
+  "skipIfNoAdmissionForOrderDay" : false,
+  "killAtEndOfAdmissionPeriod" : false,
+  "parallelism" : 10,
+  "graceTimeout" : 1,
+  "failOnErrWritten" : false,
+  "warnOnErrWritten" : false,
+  "arguments" : {
+    "var" : {
+      "type" : "String",
+      "default" : "\"testing\"",
+      "required" : false
+    }
+  },
+  "jobResourceNames" : [ "jobr" ],
+  "title" : "This is a jobtemplate",
+  "notification" : {
+    "types" : [ "WARNING", "SUCCESS" ],
+    "mail" : {
+      "to" : "hellogopika@gmail.com"
+    }
+  },
+  "isNotRestartable" : false
+}

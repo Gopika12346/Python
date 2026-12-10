@@ -1,0 +1,483 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Modify order start times by 12 hours",
+  "orderPreparation" : {
+    "parameters" : {
+      "days_in_future" : {
+        "type" : "String",
+        "default" : "70"
+      },
+      "workflow_folder" : {
+        "type" : "String",
+        "default" : "\"/Test/CLI/AUTO/DailyPlan-StartTimes\""
+      },
+      "start_time_offset" : {
+        "type" : "String",
+        "default" : "43200"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "init",
+        "label" : "init"
+      }, {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-submitted-order",
+            "label" : "get-submitted-order-init"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_ids != \"\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "cancel-order",
+                "label" : "cancel-order-init"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "3"
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-planned-order",
+            "label" : "get-planned-order-init"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_ids != \"\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "delete-order",
+                "label" : "delete-order-init"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "3"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "delete-submission",
+                "label" : "delete-submission-init"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "3"
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "generate-order",
+            "label" : "generate-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-order-generated",
+            "label" : "get-order-generated"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "submit-order",
+            "label" : "submit-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-order-submitted",
+            "label" : "get-order-submitted"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "modify-order-start-time",
+            "label" : "modify-order-start-time"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-order-modified-start-time",
+            "label" : "get-order-modified-start-time"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "create-projection",
+            "label" : "create-projection"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "30"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-projection-modified",
+            "label" : "get-projection-modified"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "reset-order-start-time",
+            "label" : "reset-order-start-time"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-order-reset-start-time",
+            "label" : "get-order-reset-start-time"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "cancel-order",
+            "label" : "cancel-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete-order",
+            "label" : "delete-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete-submission",
+            "label" : "delete-submission"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "CLI-DailyPlan"
+        } ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "init" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\ndaily_plan_date=\"$(date --date=\"+${DAYS_IN_FUTURE} days\" +'%Y-%m-%d')\"\necho \"daily_plan_date: $daily_plan_date\"\necho \"daily_plan_date=${daily_plan_date}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAYS_IN_FUTURE" : "$days_in_future"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-submitted-order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\norders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --state=SUBMITTED | jq '.')\necho \"orders: $orders\"\n\norder_ids=$(echo \"${orders}\" | jq -r '[.[] | .orderId] | join(\",\")')\necho \"order ids: $order_ids\"\n\necho \"order_ids=$order_ids\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "cancel-order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# cancel orders for daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh cancel-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-planned-order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\norders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --state=PLANNED | jq '.')\necho \"orders: $orders\"\n\norder_ids=$(echo \"${orders}\" | jq -r '[.[] | .orderId] | join(\",\")')\necho \"order ids: $order_ids\"\n\necho \"order_ids=$order_ids\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete-order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# delete orders from daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh delete-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete-submission" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# delete submissions for daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh delete-submission \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "generate-order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# generate orders for daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh generate-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --workflow-folder=\"${WORKFLOW_FOLDER}\" --recursive --non-auto-plan\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date",
+          "WORKFLOW_FOLDER" : "$workflow_folder"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "Test-Default" ],
+      "isNotRestartable" : false
+    },
+    "get-order-generated" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\norders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" | jq '.')\necho \"orders: $orders\"\n\nnum_of_orders=$(echo \"${orders}\" | jq -r '. | length')\necho \"num_of_orders: $num_of_orders\"\n\norder_ids=$(echo \"${orders}\" | jq -r '[.[] | .orderId] | join(\",\")')\necho \"order ids: $order_ids\"\n\nstatus=$(echo \"${orders}\" | jq -r '[.[] | .state._text] | unique | join(\",\")')\necho \"order status: $status\"\n\nif [ ! \"${status}\" = \"PLANNED\" ]\nthen\n    >&2 echo \"ERROR: erder status does not match, expected: PLANNED, found: ${status}\"\n    exit 1\nfi\n\necho \"order_ids=$order_ids\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "submit-order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# submit order for daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh submit-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --order-id=\"${ORDER_IDS}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date",
+          "ORDER_IDS" : "$order_ids"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-submitted" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\norders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --order-id=\"${ORDER_IDS}\" | jq '.')\necho \"orders: $orders\"\n\nstatus=$(echo \"${orders}\" | jq -r '[.[] | .state._text] | unique | join(\",\")')\necho \"order status: $status\"\n\nif [ ! \"${status}\" = \"SUBMITTED\" ]\nthen\n    >&2 echo \"ERROR: erder status does not match, expected: SUBMITTED, found: ${status}\"\n    exit 1\nfi\n\necho \"original_orders=$(echo ${orders} | base64 -w 0)\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date",
+          "ORDER_IDS" : "$order_ids"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "modify-order-start-time" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\nmappings=$($CLI_SCRIPT_HOME/operate-daily-plan.sh modify-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --order-id=\"${ORDER_IDS}\" --scheduled-for=\"cur-${START_TIME_OFFSET}\" --stick-to-plan)\n\nfailed_order_ids=$(echo \"$mappings\" | jq -r \"[map_values( select( startswith(\\\"#${DAILY_PLAN_DATE}\\\") | not ) ) | to_entries[] | .value] | join(\\\",\\\")\")\n\nif [ -n \"${failed_order_ids}\" ]\nthen\n  >&2 echo \"ERROR: new order ids do not match daily plan date ${DAILY_PLAN_DATE}, found: ${failed_order_ids}\"\n  exit 1\nfi\n\norder_ids=$(echo \"$mappings\" | jq -r  \"[map_values(.) | to_entries[] | .value] | join(\\\",\\\")\")\norder_mappings=$(echo \"$mappings\" | jq -r 'map_values(.) | to_entries | map( (.key + \":\" + .value)) | join(\",\")')\n\necho \"old order ids: ${ORDER_IDS}\"\necho \"new order ids: ${order_ids}\"\necho \"order mappings: ${order_mappings}\"\n\necho \"order_ids=${order_ids}\" >> $JS7_RETURN_VALUES\necho \"order_mappings=${order_mappings}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date",
+          "ORDER_IDS" : "$order_ids",
+          "START_TIME_OFFSET" : "$start_time_offset"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-modified-start-time" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\nORDERS=$(echo \"${ORDERS}\" | base64 -d)\norders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --order-id=\"${ORDER_IDS}\" | jq '.')\necho \"orders: $orders\"\n\nset -- \"$(echo \"${ORDER_MAPPINGS}\" | sed -r 's/[,]+/ /g')\"\nfor i in $@; do\n    IFS=':' read -ra var <<< \"$i\"\n    old_order_id=\"${var[0]}\"\n    new_order_id=\"${var[1]}\"\n    \n    old_start_time=$(echo \"${ORDERS}\" | jq -r \".[] | select(.orderId == \\\"${old_order_id}\\\") | .plannedStartTime\")\n    new_start_time=$(echo \"${orders}\" | jq -r \".[] | select(.orderId == \\\"${new_order_id}\\\") | .plannedStartTime\")\n\n    old_timestamp=$(date --date=\"${old_start_time}\" +'%s')\n    new_timestamp=$(date --date=\"${new_start_time}\" +'%s')\n\n    if [ \"$((old_timestamp - new_timestamp))\" -ne \"${START_TIME_OFFSET}\" ]\n    then\n        >&2 echo \"ERROR: order start time does not match offset [${START_TIME_OFFSET}], original order id [${old_order_id}] with start time [${old_start_time}], modified order id [${new_order_id}] with start times [${new_start_time}]\"\n        exit 1\n    fi\ndone\n\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date",
+          "ORDERS" : "$original_orders",
+          "ORDER_IDS" : "$order_ids",
+          "ORDER_MAPPINGS" : "$order_mappings",
+          "START_TIME_OFFSET" : "$start_time_offset"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "create-projection" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# create projections\n$CLI_SCRIPT_HOME/operate-daily-plan.sh create-pro \"${request_options[@]}\" \n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-projection-modified" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\ndays_in_future=30\ndays_covered=$(( days_in_future + 1 ))\n\ndaily_plan_end_date=\"$(date --date=\"${DAILY_PLAN_DATE} +${days_in_future} days\" +'%Y-%m-%d')\"\necho \"daily plan date range begin: ${DAILY_PLAN_DATE}\"\necho \"daily plan date range end  : ${daily_plan_end_date}\"\n\nstart_times=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-pro-date \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --date-to=\"${daily_plan_end_date}\" --workflow-folder=\"${WORKFLOW_FOLDER}\" | jq '.')\necho \"projected start times: $start_times\"\n\nnum_of_start_times=$(echo \"${start_times}\" | jq '[.[] | length] | add')\necho \"number of start times: $num_of_start_times\"\n\nif [ \"${num_of_start_times}\" -ne \"${days_covered}\" ]\nthen\n    >&2 echo \"ERROR: projected erder start times do not match expectation: ${days_covered}, found: ${num_of_start_times}\"\n    exit 1\nfi\n",
+        "env" : {
+          "WORKFLOW_FOLDER" : "$workflow_folder",
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "reset-order-start-time" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\nmappings=$($CLI_SCRIPT_HOME/operate-daily-plan.sh modify-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --order-id=\"${ORDER_IDS}\" --scheduled-for=\"cur+${START_TIME_OFFSET}\" --stick-to-plan)\necho \"mappings: $mappings\"\n\nfailed_order_ids=$(echo \"$mappings\" | jq -r \"[map_values( select( startswith(\\\"#${DAILY_PLAN_DATE}\\\") | not ) ) | to_entries[] | .value] | join(\\\",\\\")\")\n\nif [ -n \"${failed_order_ids}\" ]\nthen\n  >&2 echo \"ERROR: new order ids do not match daily plan date ${DAILY_PLAN_DATE}, found: ${failed_order_ids}\"\n  exit 1\nfi\n\norder_ids=$(echo \"$mappings\" | jq -r  \"[map_values(.) | to_entries[] | .value] | join(\\\",\\\")\")\norder_mappings=$(echo \"$mappings\" | jq -r 'map_values(.) | to_entries | map( (.key + \":\" + .value)) | join(\",\")')\n\necho \"old order ids: ${ORDER_IDS}\"\necho \"new order ids: ${order_ids}\"\necho \"order mappings: ${order_mappings}\"\n\necho \"order_ids=${order_ids}\" >> $JS7_RETURN_VALUES\necho \"order_mappings=${order_mappings}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date",
+          "ORDER_IDS" : "$order_ids",
+          "START_TIME_OFFSET" : "$start_time_offset"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-reset-start-time" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\nORDERS=$(echo \"${ORDERS}\" | base64 -d)\norder=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --order-id=\"${ORDER_IDS}\" | jq '.')\necho \"orders: $orders\"\n\nset -- \"$(echo \"${ORDER_MAPPINGS}\" | sed -r 's/[,]+/ /g')\"\nfor i in $@; do\n    IFS=':' read -ra var <<< \"$i\"\n    old_order_id=\"${var[0]}\"\n    new_order_id=\"${var[1]}\"\n    \n    old_start_time=$(echo \"${ORDERS}\" | jq -r \".[] | select(.orderId == \\\"${old_order_id}\\\") | .plannedStartTime\")\n    new_start_time=$(echo \"${orders}\" | jq -r \".[] | select(.orderId == \\\"${new_order_id}\\\") | .plannedStartTime\")\n\n    old_timestamp=$(date --date=\"${old_start_time}\" +'%s')\n    new_timestamp=$(date --date=\"${new_start_time}\" +'%s')\n\n    if [ \"${old_timestamp}\" -ne \"${new_timestamp}\" ]\n    then\n        >&2 echo \"ERROR: order start times not equal, original order id [${old_order_id}] with start time [${old_start_time}], modified order id [${new_order_id}] with start time [${new_start_time}]\"\n        exit 1\n    fi\ndone\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date",
+          "ORDER_IDS" : "$order_ids",
+          "ORDERS" : "$original_orders",
+          "ORDER_MAPPINGS" : "$order_mappings",
+          "START_TIME_OFFSET" : "$start_time_offset"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

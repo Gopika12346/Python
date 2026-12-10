@@ -1,0 +1,211 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "workflow_methods" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_workflow_versions",
+    "label" : "job"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "suspend_workflows",
+    "label" : "suspend_workflows"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "resume_workflow",
+    "label" : "resume_workflow"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "skip_job_instructions",
+    "label" : "skip_job_instructions"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "stop_job_instructions",
+    "label" : "stop_job_instructions"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "unskip_job_instructions",
+    "label" : "unskip_job_instructions"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "unstop_job_instructions",
+    "label" : "unstop_job_instructions"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n##!include installPythonModules ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_workflow_versions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport os\nimport js7\n##!include agent_register_scriptinclude \nimport os\n\nresult=client.workflow.manage.get_workflow_versions(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    workflow_path=os.environ.get(\"WORKFLOW_PATH\"),\n    exclude_current_version=os.environ.get(\"EXCLUDE_CURRENT_VERSION\").lower()\n)\n\nprint(\"Workflow Versions:\", result)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "suspend_workflows" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport os\nimport js7\n\n##!include agent_register_scriptinclude\n\nworkflow_paths = [os.environ.get(\"WORKFLOW_PATHS\")]\n\nok = client.workflow.operate.suspend_workflows(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    workflow_paths=workflow_paths\n)\n\nprint(\"Suspend Workflow:\", ok)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "resume_workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport os\nimport js7\n##!include agent_register_scriptinclude \nok=client.workflow.operate.resume_workflow(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    workflow_paths=[os.environ.get(\"WORKFLOW_PATH\")]\n)\nprint(\"Resume Workflow:\", ok)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "skip_job_instructions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\n\n##!include agent_register_scriptinclude\n\nlabels_raw = os.environ.get(\"LABELS\", \"\")\nlabels = [label.strip() for label in labels_raw.split(\",\") if label.strip()]\n\nok = client.workflow.operate.skip_job_instructions(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    workflow_path=os.environ.get(\"WORKFLOW_PATH\"),\n    labels=labels\n)\n\nprint(\"Skip Job Instructions:\", ok)\n\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "stop_job_instructions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport os\nimport js7\n##!include agent_register_scriptinclude \nlabels_raw = os.environ.get(\"LABELS\", \"\")\nlabels = [label.strip() for label in labels_raw.split(\",\") if label.strip()]\n\nresult = client.workflow.operate.stop_job_instructions(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    workflow_path=os.environ.get(\"WORKFLOW_PATH\"),\n    labels=labels\n)\n\nprint(\"Stop Job Instructions:\", result)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "unskip_job_instructions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport os\nimport js7\n\n##!include agent_register_scriptinclude\n\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\n\nlabels_raw = os.environ.get(\"LABELS\", \"\")\nlabels = [label.strip() for label in labels_raw.split(\",\") if label.strip()]\n\nok = client.workflow.operate.unskip_job_instructions(\n    controller_id=controller_id,\n    workflow_path=workflow_path,\n    labels=labels\n)\n\nprint(\"Unskip Job Instructions:\", ok)\n\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "unstop_job_instructions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\n\nexec \"$python_bin\" <<'PYEOF'\nimport os\nimport js7\n\n##!include agent_register_scriptinclude\n\nlabels_raw = os.environ.get(\"LABELS\", \"\")\nlabels = [label.strip() for label in labels_raw.split(\",\") if label.strip()]\n\nresult = client.workflow.operate.unstop_job_instructions(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    workflow_path=os.environ.get(\"WORKFLOW_PATH\"),\n    labels=labels\n)\n\nprint(\"Unstop Job Instructions:\", result)\n\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

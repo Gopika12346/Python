@@ -1,0 +1,89 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "copySchedule",
+            "label" : "copySchedule"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "checkSchedule",
+            "label" : "checkSchedule"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "removeSchedule",
+            "label" : "removeSchedule"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "DPL-2.1.3.6"
+        } ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "copySchedule" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$body = @\"\n{\n    `\"shallowCopy`\": false,\n    `\"newPath`\": `\"$env:DPL_FOLDER/dummy_workflows/DPL-Dummy_2.1.3.7`\",\n    `\"objectType`\": `\"SCHEDULE`\",\n    `\"path`\": `\"$env:DPL_FOLDER/dummy_workflows/DPL-Dummy_2.1.3.6`\",\n    `\"auditLog`\": {}\n}\n\"@\n\n$bodyObject = $body | ConvertFrom-Json\n\n$response = Invoke-JS7ApiRequest -Path '/inventory/copy' -Body $bodyObject\n\nPublish-JS7ReleasableItem -Path $env:DPL_FOLDER/dummy_workflows/DPL-Dummy_2.1.3.7 -Type 'SCHEDULE'\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "checkSchedule" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\nGet-JS7InventoryItem -Path $env:DPL_FOLDER/dummy_workflows/DPL-Dummy_2.1.3.7 -Type SCHEDULE\nif ($?) {\n    Disconnect-JS7\n} else {\n    Disconnect-JS7\n    exit 9\n}",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "removeSchedule" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\nRemove-JS7InventoryItem -Path $env:DPL_FOLDER/dummy_workflows/DPL-Dummy_2.1.3.7 -Type 'SCHEDULE'\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

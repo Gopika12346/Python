@@ -1,0 +1,608 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "1.2.4.1.2.1",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ExpectNotices",
+        "noticeBoardNames" : "'DEP-Referenced-Workflow-Object' && 'DEP-Referenced-FileOrderSources-Object' && 'DEP-Referencing-Object-Job-resource' && 'DEP-Referencing-Object-Notice-Boards' && 'DEP-Referencing-Object-Resource_locks' && 'DEP-Referenced-schedule-Object' && 'DEP-Referenced-calendar-Object'",
+        "whenNotAnnounced" : "Wait"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "check-release-schedule",
+        "label" : "check-release-schedule"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$release_state.toBoolean == true",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-DEP-W1",
+            "label" : "Deployable-DEP-W1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-check-DEP-W2",
+            "label" : "Deployable-check-DEP-W2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-DEP-W3_FileOrderSource",
+            "label" : "Deployable-DEP-W3_FileOrderSource"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-DEP-JobResource2",
+            "label" : "Deployable-DEP-JobResource2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-DEP-JobResource_workflow",
+            "label" : "Deployable-DEP-JobResource_workflow"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-DEP-NoticeBoard1",
+            "label" : "Deployable-DEP-NoticeBoard1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-DEP-NoticeBoard2",
+            "label" : "Deployable-DEP-NoticeBoard2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-DEP-ResourceLock1",
+            "label" : "Deployable-DEP-ResourceLock1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-DEP-ResourceLock2",
+            "label" : "Deployable-DEP-ResourceLock2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-DEP-FileOrderSource",
+            "label" : "Deployable-DEP-FileOrderSource"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "5",
+            "label" : "sleep_for_5"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Recall-Objects",
+            "label" : "Recall-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Revoke-All-Objects",
+            "label" : "Revoke-All-Objects"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10",
+            "label" : "sleep_for_10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "check-releasable-refrenced-then",
+            "label" : "check-releasable-refrenced-the"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$release_state.toBoolean == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies-then",
+                "label" : "Check-Dependencies-then"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-then",
+                "label" : "Match-Dependenies-then"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            },
+            "label" : "Nested-If-After-Revoke"
+          } ]
+        },
+        "else" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "release-dependencies-for-deploy",
+            "label" : "release-dependencies-for-deploy"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "deploy-configs",
+            "label" : "deploy-configs"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Recall-schedule",
+            "label" : "Recall-schedule"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10",
+            "label" : "sleep_for_10s"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "check-releasable-refrenced-else",
+            "label" : "check-releasable-refrenced-els"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$release_state.toBoolean == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies-Else",
+                "label" : "Check-Dependencies-Else"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-Else",
+                "label" : "Match-Dependenies-Else"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            },
+            "label" : "Nested-If-Else-Check"
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "check-release-schedule" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Schedule1\\\",\\n    \\\"objectType\\\": \\\"SCHEDULE\\\",\\n    \\\"controllerId\\\": \\\"$js7ControllerId\\\"\\n}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"schedule_name\\\",\\n    \\\"path\\\": \\\".releasable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"release_state\\\",\\n    \\\"path\\\": \\\".releasable.released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"schedule_versionDate\\\",\\n    \\\"path\\\": \\\".releasable?.releasableVersions?[0]?.versionDate // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-DEP-W1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W1\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-W1_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-W1_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-W1_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-check-DEP-W2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W2\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-W2_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP_W2_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-W2_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-DEP-W3_FileOrderSource" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W3_FileOrderSource\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-W3_FileOrderSource_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-W3_FileOrderSource_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-W3_FileOrderSource_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-DEP-JobResource2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobResource2\\\",\\n    \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-JobResource2_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-JobResource2_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-JobResource2_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-DEP-JobResource_workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobResource_workflow\\\",\\n    \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-JobResource_workflow_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-JobResource_workflow_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-JobResource_workflow_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-DEP-NoticeBoard1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-NoticeBoard1\\\",\\n    \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-NoticeBoard1_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-NoticeBoard1_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-NoticeBoard1_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-DEP-NoticeBoard2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-NoticeBoard2\\\",\\n    \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-NoticeBoard2_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-NoticeBoard2_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-NoticeBoard2_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-DEP-ResourceLock1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock1\\\",\\n    \\\"objectType\\\": \\\"LOCK\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-ResourceLock1_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-ResourceLock1_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-ResourceLock1_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-DEP-ResourceLock2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock2\\\",\\n    \\\"objectType\\\": \\\"LOCK\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-ResourceLock2_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-ResourceLock2_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-ResourceLock2_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-DEP-FileOrderSource" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-FileOrderSource\\\",\\n    \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"DEP-FileOrderSource_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-FileOrderSource_deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"DEP-FileOrderSource_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Recall-Objects" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"releasables\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Schedule1\\\",\\n        \\\"objectType\\\": \\\"SCHEDULE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Schedule2\\\",\\n        \\\"objectType\\\": \\\"SCHEDULE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobTemplates\\\",\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ScriptIncludes\\\",\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Calendar\\\",\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"recall_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Revoke-All-Objects" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/revoke\\\",\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"$js7ControllerId\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"deployConfigurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W1\\\",\\n          \\\"objectType\\\": \\\"WORKFLOW\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-W1_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W2\\\",\\n          \\\"objectType\\\": \\\"WORKFLOW\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-W2_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W3_FileOrderSource\\\",\\n          \\\"objectType\\\": \\\"WORKFLOW\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-W3_FileOrderSource_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobResource1\\\",\\n          \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-JobResource1_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobResource2\\\",\\n          \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-JobResource2_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobResource_workflow\\\",\\n          \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-JobResource_workflow_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-NoticeBoard1\\\",\\n          \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-NoticeBoard1_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-NoticeBoard2\\\",\\n          \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-NoticeBoard2_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock1\\\",\\n          \\\"objectType\\\": \\\"LOCK\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-ResourceLock1_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock2\\\",\\n          \\\"objectType\\\": \\\"LOCK\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-ResourceLock2_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-FileOrderSource\\\",\\n          \\\"objectType\\\": \\\"FILEORDERSOURCE\\\",\\n          \\\"commitId\\\": \\\"$('${DEP-FileOrderSource_commitId}')\\\"\\n        }\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"revoke_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-releasable-refrenced-then" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Calendar\\\",\\n    \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"schedule_name\\\",\\n    \\\"path\\\": \\\".releasable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"release_state\\\",\\n    \\\"path\\\": \\\".releasable.released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"schedule_versionDate\\\",\\n    \\\"path\\\": \\\".releasable?.releasableVersions?[0]?.versionDate // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies-then" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-Schedule1\\\",\\n        \\\"type\\\": \\\"SCHEDULE\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"RELEASE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"full_response\\\",\\n    \\\"path\\\": \\\".\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-then" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nAPI_RESPONSE=\"$full_response\"\n\n# Extract ALL object names from the JSON\nmapfile -t actual_dependencies < <(echo \"$API_RESPONSE\" | jq -r '.objects[].name')\n\n# Expected dependencies\nexpected=(\"DEP-W1\" \"DEP-Calendar\" \"DEP-Schedule2\")\n\necho \"=== Dependency Validation ===\"\necho \"\"\necho \"Expected dependencies (${#expected[@]}):\"\nprintf '  %s\\n' \"${expected[@]}\"\necho \"\"\n\n# Sort both lists\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_actual=($(printf '%s\\n' \"${actual_dependencies[@]}\" | sort))\n\n# Find missing\nmissing=$(comm -23 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\n\nif [ -z \"$missing\" ]; then\n    echo \"RESULT: PASS - All expected dependencies exist in the API Response\"\n    exit 0\nelse\n    echo \"RESULT: FAIL - Dependency mismatch\"\n    echo \"***Missing from API Response:***\"\n    echo \"$missing\"\n    exit 1\nfi",
+        "env" : {
+          "full_response" : "$full_response"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "release-dependencies-for-deploy" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"update\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Schedule1\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\",\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ScriptIncludes\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobTemplates\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Schedule2\\\"\\n      },\\n     {\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\",\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Calendar\\\"\\n      }\\n    ]\\n  }\\n}\\n\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"release_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "deploy-configs" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"$js7ControllerId\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W1\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n       {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W2\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n       {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W3_FileOrderSource\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n       {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-NoticeBoard1\\\",\\n    \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        },\\n      {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-NoticeBoard2\\\",\\n    \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobResource1\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n          }\\n        },\\n       {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobResource2\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobResource_workflow\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock1\\\",\\n            \\\"objectType\\\": \\\"LOCK\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock2\\\",\\n            \\\"objectType\\\": \\\"LOCK\\\"\\n          }\\n        },\\n       {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-FileOrderSource\\\",\\n            \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"deploy_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Recall-schedule" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"releasables\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Schedule1\\\"\\n      }\\n    ]\\n  }\\n}\\n\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"recall_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-releasable-refrenced-else" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Calendar\\\",\\n    \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"schedule_name\\\",\\n    \\\"path\\\": \\\".releasable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"release_state\\\",\\n    \\\"path\\\": \\\".releasable.released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"schedule_versionDate\\\",\\n    \\\"path\\\": \\\".releasable?.releasableVersions?[0]?.versionDate // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies-Else" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-Schedule1\\\",\\n        \\\"type\\\": \\\"SCHEDULE\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"RELEASE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"full_response\\\",\\n    \\\"path\\\": \\\".\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-Else" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nAPI_RESPONSE=\"$full_response\"\n\n# Extract ALL object names from the JSON\nmapfile -t actual_dependencies < <(echo \"$API_RESPONSE\" | jq -r '.objects[].name')\n\n# Expected dependencies\nexpected=(\"DEP-W1\" \"DEP-Calendar\" \"DEP-Schedule2\")\n\necho \"=== Dependency Validation ===\"\necho \"\"\necho \"Expected dependencies (${#expected[@]}):\"\nprintf '  %s\\n' \"${expected[@]}\"\necho \"\"\n\n# Sort both lists\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_actual=($(printf '%s\\n' \"${actual_dependencies[@]}\" | sort))\n\n# Find missing\nmissing=$(comm -23 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\n\nif [ -z \"$missing\" ]; then\n    echo \"RESULT: PASS - All expected dependencies exist in the API Response\"\n    exit 0\nelse\n    echo \"RESULT: FAIL - Dependency mismatch\"\n    echo \"***Missing from API Response:***\"\n    echo \"$missing\"\n    exit 1\nfi",
+        "env" : {
+          "full_response" : "$full_response"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

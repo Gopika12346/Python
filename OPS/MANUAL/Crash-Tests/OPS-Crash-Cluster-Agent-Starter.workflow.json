@@ -1,0 +1,329 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "performs crash test on Agents",
+  "orderPreparation" : {
+    "parameters" : {
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"OPS-Crash-Cluster-Agent-Workflow\"",
+        "list" : [ "\"OPS-Crash-Cluster-Agent-Workflow\"", "\"OPS-Crash-Cluster-Agent-Workflow-Retry\"", "\"OPS-Crash-Cluster-Agent-Workflow-Sticky\"", "\"OPS-Crash-Cluster-Agent-Workflow-TryCatch\"" ]
+      },
+      "run_count" : {
+        "type" : "Number",
+        "default" : "1"
+      },
+      "sleep_count" : {
+        "type" : "Number",
+        "default" : "30"
+      },
+      "agent_terminate_operation" : {
+        "type" : "String",
+        "default" : "\"restart\"",
+        "list" : [ "\"restart\"", "\"stop\"", "\"cancel\"" ]
+      },
+      "agent_terminate_timeout" : {
+        "type" : "Number",
+        "default" : "2"
+      },
+      "confirm" : {
+        "type" : "Boolean",
+        "default" : "false"
+      },
+      "base" : {
+        "type" : "Number",
+        "default" : "2"
+      },
+      "start_iteration" : {
+        "type" : "Number",
+        "default" : "4"
+      },
+      "stop_iteration" : {
+        "type" : "Number",
+        "default" : "4"
+      },
+      "run_id" : {
+        "type" : "String",
+        "default" : "\"Crash-Test\""
+      },
+      "is_unix" : {
+        "type" : "Boolean",
+        "default" : "true"
+      },
+      "max_orders" : {
+        "type" : "Number",
+        "default" : "16384"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "init",
+            "label" : "init"
+          }, {
+            "TYPE" : "Cycle",
+            "cycleWorkflow" : {
+              "instructions" : [ {
+                "TYPE" : "If",
+                "predicate" : "1 == 0",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Cycle",
+                    "cycleWorkflow" : {
+                      "instructions" : [ {
+                        "TYPE" : "Execute.Named",
+                        "jobName" : "get-orders",
+                        "label" : "get-orders-init"
+                      }, {
+                        "TYPE" : "If",
+                        "predicate" : "$order_count.toNumber == 0",
+                        "then" : {
+                          "instructions" : [ {
+                            "TYPE" : "Break"
+                          } ]
+                        }
+                      } ]
+                    },
+                    "schedule" : {
+                      "schemes" : [ {
+                        "repeat" : {
+                          "TYPE" : "Continuous",
+                          "pause" : 5,
+                          "limit" : 120
+                        },
+                        "admissionTimeScheme" : {
+                          "periods" : [ {
+                            "TYPE" : "DailyPeriod",
+                            "secondOfDay" : 0,
+                            "duration" : 86400
+                          } ]
+                        }
+                      } ]
+                    },
+                    "onlyOnePeriod" : false
+                  }, {
+                    "TYPE" : "If",
+                    "predicate" : "$order_count.toNumber > 0",
+                    "then" : {
+                      "instructions" : [ {
+                        "TYPE" : "Fail",
+                        "message" : "'giving up, orders found from previous iteration: ${order_count}'",
+                        "outcome" : {
+                          "returnCode" : 0
+                        },
+                        "uncatchable" : false
+                      } ]
+                    }
+                  } ]
+                }
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "prepare-orders",
+                "label" : "prepare-orders"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "$order_json != \"[ ]\"",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "If",
+                    "predicate" : "$order_count.toNumber > $max_orders",
+                    "then" : {
+                      "instructions" : [ {
+                        "TYPE" : "Fail",
+                        "message" : "'maximum number of orders [${max_orders}] exceeded by orders prepared for launch: ${order_count}'",
+                        "outcome" : {
+                          "returnCode" : 0
+                        },
+                        "uncatchable" : false,
+                        "label" : "max_orders"
+                      } ]
+                    }
+                  }, {
+                    "TYPE" : "If",
+                    "predicate" : "! $confirm && $next_iteration.toNumber > $start_iteration",
+                    "then" : {
+                      "instructions" : [ {
+                        "TYPE" : "Prompt",
+                        "question" : "\"continue with next iteration?\"",
+                        "label" : "confirm"
+                      } ]
+                    }
+                  }, {
+                    "TYPE" : "Execute.Named",
+                    "jobName" : "add-orders",
+                    "label" : "add-orders"
+                  } ]
+                },
+                "else" : {
+                  "instructions" : [ {
+                    "TYPE" : "Break"
+                  } ]
+                }
+              }, {
+                "TYPE" : "If",
+                "predicate" : "$next_iteration.toNumber > $stop_iteration",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Execute.Named",
+                    "jobName" : "terminate-agent",
+                    "label" : "terminate-agent"
+                  }, {
+                    "TYPE" : "Break"
+                  } ]
+                }
+              } ]
+            },
+            "schedule" : {
+              "schemes" : [ {
+                "repeat" : {
+                  "TYPE" : "Continuous",
+                  "pause" : 5,
+                  "limit" : 120
+                },
+                "admissionTimeScheme" : {
+                  "periods" : [ {
+                    "TYPE" : "DailyPeriod",
+                    "secondOfDay" : 0,
+                    "duration" : 86400
+                  } ]
+                }
+              } ]
+            },
+            "onlyOnePeriod" : false
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Test case failed",
+            "unsuccessful" : true,
+            "label" : "finish"
+          } ]
+        }
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "OPS-Crash"
+    } ],
+    "label" : "lock"
+  } ],
+  "jobs" : {
+    "init" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/touch\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"next_iteration\\\",\\n    \\\"path\\\": \\\"0\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "initiallizes counters for crash test",
+      "isNotRestartable" : false
+    },
+    "get-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n     \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n     \\\"workflowIds\\\": [ { \\\"path\\\": \\\"${workflow}\\\" } ],\\n     \\\"limit\\\": -1\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_count\\\",\\n    \\\"path\\\": \\\".orders | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "gets orders running in crash test",
+      "isNotRestartable" : false
+    },
+    "prepare-orders" : {
+      "agentName" : "agent_cluster",
+      "subagentClusterId" : "active-active-subagents",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/touch\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"next_iteration\\\",\\n    \\\"path\\\": \\\"if ${next_iteration} < ${start_iteration} then (${start_iteration}+1) else (${next_iteration}+1) end\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_count\\\",\\n    \\\"path\\\": \\\"[ if ${next_iteration} <= ${stop_iteration} then if ${next_iteration} < ${start_iteration} then range(0; pow(${base};${start_iteration})) else range(0; pow(${base};${next_iteration})) end else 0 end ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_json\\\",\\n    \\\"path\\\": \\\"if ${next_iteration} <= ${stop_iteration} then if ${next_iteration} < ${start_iteration} then range(0; pow(${base};${start_iteration})) | { workflowPath: \\\\\\\"${workflow}\\\\\\\", orderName: \\\\\\\"${run_id}-\\\\\\\\(${start_iteration})\\\\\\\", forceJobAdmission: false, tags: [], arguments: { run_count: ${run_count}, sleep_count: ${sleep_count}, base: ${base}, start_iteration: ${start_iteration}, stop_iteration: ${stop_iteration}, next_iteration: (${start_iteration}+1), run_id: \\\\\\\"${run_id}\\\\\\\", is_unix: ${is_unix} }, scheduledFor: \\\\\\\"now\\\\\\\" } else range(0; pow(${base};${next_iteration})) | { workflowPath: \\\\\\\"${workflow}\\\\\\\", orderName: \\\\\\\"${run_id}-\\\\\\\\(${next_iteration})\\\\\\\", forceJobAdmission: false, tags: [], arguments: { run_count: ${run_count}, sleep_count: ${sleep_count}, base: ${base}, start_iteration: ${start_iteration}, stop_iteration: ${stop_iteration}, next_iteration: (${next_iteration}+1), run_id: \\\\\\\"${run_id}\\\\\\\", is_unix: ${is_unix} }, scheduledFor: \\\\\\\"now\\\\\\\" } end else [] end\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "prepares JSON for orders in crash test",
+      "isNotRestartable" : false
+    },
+    "add-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": ${order_json},\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"orders added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "adds orders to crash test workflow",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "terminate-agent" : {
+      "agentName" : "agent_cluster",
+      "subagentClusterId" : "active-active-subagents",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"AGENT_TERMINATE_OPERATION = $AGENT_TERMINATE_OPERATION\"\necho \"AGENT_TERMINATE_TIMEOUT = $AGENT_TERMINATE_TIMEOUT\"\nsleep 3\n\n/opt/sos-berlin.com/js7/agent/bin/agent_4445.sh \"$AGENT_TERMINATE_OPERATION\" --timeout=\"$AGENT_TERMINATE_TIMEOUT\" >> /tmp/agent-restart.log\n",
+        "env" : {
+          "AGENT_TERMINATE_OPERATION" : "$agent_terminate_operation",
+          "AGENT_TERMINATE_TIMEOUT" : "$agent_terminate_timeout"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "terminate agent in crash test",
+      "isNotRestartable" : true
+    }
+  }
+}

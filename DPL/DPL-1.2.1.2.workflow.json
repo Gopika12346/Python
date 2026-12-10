@@ -1,0 +1,41 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "checkDailyPlanOrders",
+        "label" : "checkDailyPlanOrders"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "checkDailyPlanOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$env:JS7_WORKFLOW_NAME\n$version = $env:JS7_WORKFLOW_NAME.Split('-')[-1]\nWrite-Output $version\n\n$dateFrom = (Get-Date).ToString(\"yyyy-MM-dd\")\n$dateTo = (Get-Date).AddMonths(1).ToString(\"yyyy-MM-dd\")\n$today = (Get-Date).Date\n\n$calendarDates = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/DPL-Anydays -DateTo (Get-Date).AddDays(30)\n# Convert calendar dates to [datetime] and get only the date part\n$calendarDates = $calendarDates | ForEach-Object { ([datetime]::Parse($_)).Date }\n# Filter out today's date\n$calendarDates = $calendarDates | Where-Object { $_.Date -ne $today }\n\n$orders = Get-JS7DailyPlanOrder -DateTo (Get-Date).AddDays(30) -WorkflowPath $env:DPL_FOLDER/dummy_workflows/DPL-Dummy_$version\n\n# Convert all order dates to [datetime] and get only the date part\n$orderDates = $orders | ForEach-Object { ([datetime]$_.plannedStartTime).Date }\n$orderDates = $orderDates | Where-Object { $_.Date -ne $today }\nWrite-Output \"OrderDates:\"\nWrite-Output $orderDates | ForEach-Object { if ($_ -and $_.Date) { Write-Output \"$(Get-Date $_.Date -Format 'u') $($_.DayOfWeek)\" } }\n\n$missingFromCalendarDates = $orderDates | Where-Object { $_ -notin $calendarDates }\nWrite-Output \"MissingFromCalendarDates (Working Day Calendar):\"\n$missingFromCalendarDates | ForEach-Object { if ($_ -and $_.Date) { Write-Output \"$(Get-Date $_.Date -Format 'u') $($_.DayOfWeek)\" } }\n\n# Find calendar values not in orderDates and less than or equal to max orderDate\n$missingCalendarDates = $calendarDates | Where-Object {($_.Date -notin $orderDates.Date)}\nWrite-Output \"MissingCalendarDates (Working Day Calendar):\"\n$missingCalendarDates | ForEach-Object { if ($_ -and $_.Date) { Write-Output \"$(Get-Date $_.Date -Format 'u') $($_.DayOfWeek)\" } }\n\n# Find missing dates\n$nonWorkingCalendarDates = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/DPL-$version  -DateTo (Get-Date).AddDays(30)\n$nonWorkingCalendarDates = $nonWorkingCalendarDates | ForEach-Object { ([datetime]::Parse($_)).Date }\n$nonWorkingCalendarDates = $nonWorkingCalendarDates | Where-Object { $_.Date -ne $today }\nWrite-Output \"NonWorkingCalendarDates:\"\nWrite-Output $nonWorkingCalendarDates | ForEach-Object { if ($_) { Write-Output \"$(Get-Date $_.Date -Format 'u') $($_.DayOfWeek)\" } }\n\n$conflicts = $orderDates | Where-Object { $_ -in $nonWorkingCalendarDates }\nWrite-Output \"Conflicts:\"\nWrite-Output $conflicts | ForEach-Object { if ($_ -and $_.Date) { Write-Output \"$(Get-Date $_.Date -Format 'u') $($_.DayOfWeek)\" } }\n\nDisconnect-JS7\n\n# 2. Check calendarDates is complete for range\nWrite-Output \"MissingFromCalendarDates: $($missingFromCalendarDates.Count)\"\nWrite-Output \"MissingCalendarDates: $($missingCalendarDates.Count)\"\nWrite-Output \"NonWorkingCalendarDates: $($nonWorkingCalendarDates.Count)\"\nWrite-Output \"ExcludedDates: $($excludedDates.Count)\"\nWrite-Output \"Conflicts: $($conflicts.Count)\"\n\nif ($missingFromCalendarDates.Count -eq 0 -and \n      ($missingCalendarDates.Count -eq $nonWorkingCalendarDates.Count) -and\n    (($missingCalendarDates | Sort-Object) -join ',' -eq ($nonWorkingCalendarDates | Sort-Object) -join ','\n) -and $conflicts.Count -eq 0) {\n    Write-Output \"All orderDates are present in calendarDates, and the calendar is complete up to latest orderDate.\"\n} else {\n    throw \"Either orderDates are missing from calendarDates or calendar dates are incomplete.\"\n}",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

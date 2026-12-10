@@ -1,0 +1,52 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Kolkata",
+  "jobResourceNames" : [ "get_task_history_info" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_task_history_info",
+    "label" : "get_task_history_info"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n##!include installPythonModules ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_task_history_info" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport json\n##!include agent_register_scriptinclude\n\ntasks = client.task.manage.get_task_history_info(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    filter=js7.model.TasksFilter(\n        folders=[\n            js7.model.Folder(\n                folder_path=os.environ.get(\"TASK_HISTORY_FOLDER\"),\n                recursive=True\n            )\n        ]\n    )\n)\nprint(\"Task history entries:\", len(tasks))\nprint(json.dumps(tasks, indent=2, default=str))\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

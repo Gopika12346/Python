@@ -1,0 +1,696 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "title" : "Add orders",
+  "orderPreparation" : {
+    "parameters" : {
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"WFL-Orders-Workflow\""
+      },
+      "log_level" : {
+        "type" : "String",
+        "default" : "\"info\"",
+        "list" : [ "\"info\"", "\"debug\"", "\"trace\"" ]
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-workflow",
+        "label" : "Deploy-workflow"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add_file",
+        "label" : "Add_file"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "20"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Suspend_workflow_WFL-Blocked",
+        "label" : "Suspend_workflow_WFL-Blocked"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "20"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Order_add_failed",
+        "label" : "Order_add_failed"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Order_add_pending_scheduled",
+        "label" : "Order_add_pending_scheduled"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Order_add_InProgress",
+        "label" : "Order_add_InProgress"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Order_add_blocked_and_running",
+        "label" : "Order_add_blocked"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Order_add_prompting_waiting",
+        "label" : "Order_add_copy_2"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Order_add_suspended",
+        "label" : "Order_add_suspended"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "20"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Suspend_order",
+        "label" : "Suspend_order"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "160"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Order_count",
+        "label" : "Order_count"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "20"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Remove_file",
+        "label" : "Remove_file"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "15"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Resume_workflows",
+        "label" : "Resume_workflows"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "15"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "suspend-orders_running_blocked",
+        "label" : "suspend-orders_running_blocked"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "suspend-orders_inpro",
+        "label" : "suspend-orders_inpro"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "suspend-orders_pen_sch",
+        "label" : "suspend-orders_pen_sch"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "suspend-orders_prompting_waiting",
+        "label" : "suspend-orders_prompting_waiting"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "resume_orders_running_blocked",
+        "label" : "resume_orders_running_blocked"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "resume_orders_inpro",
+        "label" : "resume_orders_inpro"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "resume_orders_pen_sch",
+        "label" : "resume_orders_pen_sch"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "resume_orders_prompting_waiting",
+        "label" : "resume_orders_prompting_waiting"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "resume_orders_suspended",
+        "label" : "resume_orders_suspended"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "resume_order_failed",
+        "label" : "resume_order_failed"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Let_run",
+        "label" : "Let_run"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "15"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($all_orders_pending) != 1 ||\ntoNumber($all_orders_scheduled) != 1 ||\ntoNumber($all_orders_running) != 1 ||\ntoNumber($all_orders_blocked) != 1 ||\ntoNumber($all_orders_prompting) != 1 ||\ntoNumber($all_orders_inProgress) != 1 ||\ntoNumber($all_orders_suspended) != 1 ||\ntoNumber($all_orders_completed) != 1 ||\ntoNumber($all_orders_waiting) != 1 ||\ntoNumber($all_orders_failed) != 1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "order_count failed",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Deploy-workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Blocked\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Completed\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Failed\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-InProgress\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Pending\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Prompting\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Running\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Scheduled\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Suspended\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Waiting\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-Expect-Notice\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Orders/WFL-File-Order-Source\\\",\\n            \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n          }\\n        }\\n      ]\\n    },\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Add_file" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\ncd /var/sos-berlin.com/js7/agent/var_4445/files\nmkdir file_order_source\ncd ./file_order_source\ntouch Completed_order.txt",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Suspend_workflow_WFL-Blocked" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/suspend\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowPaths\\\": [\\n      \\\"/Test/WFL/Orders/WFL-Blocked\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Order_add_failed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Failed\\\",\\n        \\\"orderName\\\": \\\"WFL-Failed\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"1 order added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_ids_failed\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Order_add_pending_scheduled" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Scheduled\\\",\\n        \\\"orderName\\\": \\\"WFL-Scheduled\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+2000\\\"\\n      },\\n      {\\n       \\\"workflowPath\\\": \\\"WFL-Pending\\\",\\n       \\\"orderName\\\": \\\"WFL-Pending\\\",\\n       \\\"forceJobAdmission\\\": false,\\n       \\\"priority\\\": 0,\\n       \\\"tags\\\": [],\\n       \\\"arguments\\\": {},\\n       \\\"scheduledFor\\\": \\\"never\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"2 orders added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_ids_pending_scheduled\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Order_add_InProgress" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-InProgress\\\",\\n        \\\"orderName\\\": \\\"WFL-InProgress\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"1 orders added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_ids_inprogress\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Order_add_blocked_and_running" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Blocked\\\",\\n        \\\"orderName\\\": \\\"WFL-Blocked\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Running\\\",\\n        \\\"orderName\\\": \\\"WFL-Running\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"1 order added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_ids_blocked_running\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Order_add_prompting_waiting" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Prompting\\\",\\n        \\\"orderName\\\": \\\"WFL-Prompting\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Waiting\\\",\\n        \\\"orderName\\\": \\\"WFL-Waiting\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"2 orders added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_ids_prompting_waiting\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Order_add_suspended" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Suspended\\\",\\n        \\\"orderName\\\": \\\"WFL-Suspended\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"1 order added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_ids_suspended\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Suspend_order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/suspend\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_suspended},\\n    \\\"kill\\\": true,\\n    \\\"reset\\\": false\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Order_count" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n  ],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Blocked\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Orders-Workflow\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Orders-Workflow-Prompt\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Failed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Pending\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Scheduled\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Running\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Suspended\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Completed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Prompting\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-Waiting\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/WFL-InProgress\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"all_orders_pending\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.pending\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"all_orders_scheduled\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.scheduled\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"all_orders_inProgress\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.inProgress\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"all_orders_running\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.running\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"all_orders_prompting\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.prompting\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"all_orders_suspended\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.suspended\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"all_orders_waiting\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.waiting\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"all_orders_blocked\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.blocked\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"all_orders_failed\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.failed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"all_orders_completed\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.terminated\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Remove_file" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\ncd /var/sos-berlin.com/js7/agent/var_4445/files\nrm -r file_order_source",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Resume_workflows" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowPaths\\\": [\\n      \\\"/Test/WFL/Orders/WFL-Blocked\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "suspend-orders_running_blocked" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/suspend\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_blocked_running},\\n    \\\"kill\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[   \\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "suspend-orders_inpro" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/suspend\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_inprogress},\\n    \\\"kill\\\": false,\\n    \\\"reset\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "suspend-orders_pen_sch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/suspend\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_pending_scheduled},\\n    \\\"kill\\\": false,\\n    \\\"reset\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "suspend-orders_prompting_waiting" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/suspend\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_prompting_waiting},\\n    \\\"kill\\\": false,\\n    \\\"reset\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[   \\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "resume_orders_running_blocked" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_blocked_running},\\n    \\\"position\\\":[1]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "resume_orders_inpro" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_inprogress},\\n    \\\"position\\\":[1]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "resume_orders_pen_sch" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_pending_scheduled},\\n    \\\"position\\\":[1]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "resume_orders_prompting_waiting" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_prompting_waiting},\\n    \\\"position\\\":[2]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "resume_orders_suspended" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_suspended},\\n    \\\"position\\\":[1]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "resume_order_failed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_failed},\\n    \\\"position\\\":[1]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Let_run" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/continue\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids_pending_scheduled},\\n    \\\"kill\\\": \\\"false\\\"\\n    }\\n  }\"",
+          "return_variable" : "\"[   \\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"survey_date\\\",\\n    \\\"path\\\": \\\".surveyDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

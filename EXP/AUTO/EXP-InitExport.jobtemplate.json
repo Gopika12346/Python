@@ -1,0 +1,23 @@
+{
+  "version" : "1.9.2",
+  "executable" : {
+    "TYPE" : "ShellScriptExecutable",
+    "script" : "#!/bin/bash\n\necho \"FOLDER = $FOLDER\"\necho \"FOLDER_COUNT = $FOLDER_COUNT\"\necho \"RECURSIVE = $RECURSIVE\"\necho \"OBJECT_TYPES = $OBJECT_TYPES\"\n\nexport_date=$(TZ=Etc/UTC date +'%Y-%m-%d_%H-%M-%S')\nexport_dir=\"$JS7_AGENT_DATA/export\"\nexport_file=\"export_${export_date}.zip\"\nimport_file=\"import_${export_date}.zip\"\n\necho \"export_dir = ${export_dir}\"\necho \"export_file = ${export_file}\"\necho \"import_file = ${import_file}\"\n\nmkdir -p \"${export_dir}\"\n\n\nobject_types_list=($(echo \"${OBJECT_TYPES//,}\"))\nobject_types_num=${#object_types_list[@]}\n\nobject_types_json=\"\"\nfor i in \"${object_types_list[@]}\"\ndo\n   if [ -n \"${object_types_json}\" ]\n   then\n       object_types_json=\"${object_types_json},\"\n   fi\n\n   object_types_json=\"${object_types_json} \\\"$i\\\"\"\ndone\n\necho \"object_types_json = ${object_types_json}\"\n\n\nif [ \"${RECURSIVE}\" = \"true\" ]\nthen\n  folder_count_export=${FOLDER_COUNT}\nelse\n  folder_count_export=1\nfi\n\nfolder_count_parent=$(($(echo \"${FOLDER}\" | tr -cd '/' | wc -c) - 1))\nfile_count_export=$((${folder_count_export} * ${#object_types_list[@]} * 2))\n\n# number of parent folders\necho \"folder_count_parent = ${folder_count_parent}\"\n# number of folders to be exported\necho \"folder_count_export = ${folder_count_export}\"\n# number of files to be exported\necho \"file_count_export = ${file_count_export}\"\n\necho \"export_dir=${export_dir}\" >> \"$JS7_RETURN_VALUES\"\necho \"export_file=${export_file}\" >> \"$JS7_RETURN_VALUES\"\necho \"import_file=${import_file}\" >> \"$JS7_RETURN_VALUES\"\n\necho \"folder_count_parent=${folder_count_parent}\" >> \"$JS7_RETURN_VALUES\"\necho \"folder_count_export=${folder_count_export}\" >> \"$JS7_RETURN_VALUES\"\necho \"file_count_export=${file_count_export}\" >> \"$JS7_RETURN_VALUES\"\n\necho \"folder_removed_count=0\" >> \"$JS7_RETURN_VALUES\"\necho \"folder_restored_count=0\" >> \"$JS7_RETURN_VALUES\"\n\necho \"object_types_json=${object_types_json}\" >> \"$JS7_RETURN_VALUES\"\n",
+    "env" : {
+      "FOLDER" : "$folder",
+      "FOLDER_COUNT" : "$folder_count",
+      "RECURSIVE" : "$recursive",
+      "OBJECT_TYPES" : "$object_types"
+    },
+    "v1Compatible" : false
+  },
+  "skipIfNoAdmissionForOrderDay" : false,
+  "killAtEndOfAdmissionPeriod" : false,
+  "parallelism" : 1,
+  "graceTimeout" : 1,
+  "failOnErrWritten" : true,
+  "warnOnErrWritten" : false,
+  "arguments" : { },
+  "hash" : "a3e94aa3da3df4852146bc5f0305019878cf2f6dde9d1262fb24459c5bf180e8",
+  "isNotRestartable" : false
+}

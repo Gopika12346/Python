@@ -1,0 +1,11 @@
+{
+  "TYPE" : "FileWatch",
+  "version" : "1.9.2",
+  "workflowName" : "DEP-W3_FileOrderSource",
+  "agentName" : "LinuxAgent",
+  "directoryExpr" : "'/tmp'",
+  "pattern" : ".*\\.jjson$",
+  "timeZone" : "Etc/UTC",
+  "delay" : 2,
+  "priority" : 0
+}

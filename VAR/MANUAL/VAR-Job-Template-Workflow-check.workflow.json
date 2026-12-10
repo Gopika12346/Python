@@ -1,0 +1,54 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Job_Template_job",
+        "defaultArguments" : {
+          "Var_S" : "\"Some value\"",
+          "Var_N" : "100",
+          "Var_B" : "true"
+        },
+        "label" : "Job_Template_job"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Job_Template_job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Value of String type Variable Var_S\"= $Var_S\necho \"Value of Number type Variable Var_N\"= $Var_N\necho \"Value of Boolean type Variable Var_B\"= $Var_B\n",
+        "env" : {
+          "Var_S" : "$Var_S",
+          "Var_N" : "$Var_N",
+          "Var_B" : "$Var_B"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "VAR-Job-Template-JB",
+        "hash" : "5cee6c2e6cb7b457fd79b78f85deca68ff004dadade0917f24d41e70b8437628"
+      },
+      "jobResourceNames" : [ "Default" ],
+      "isNotRestartable" : false
+    }
+  }
+}

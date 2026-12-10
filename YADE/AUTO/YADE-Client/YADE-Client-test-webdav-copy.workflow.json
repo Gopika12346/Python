@@ -1,0 +1,522 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "WebDAV Test Case",
+  "orderPreparation" : {
+    "parameters" : {
+      "transfer_profile" : {
+        "type" : "String"
+      },
+      "transfer_host" : {
+        "type" : "String",
+        "default" : "replaceAll($js7OrderId, '^#[0-9]{4}-[0-9]{2}-[0-9]{2}#[^-]*-([^:]*)(?::[^|]*)?([|].*)?$', '$1$2')"
+      },
+      "test_file_set" : {
+        "type" : "String",
+        "default" : "\"text-file-set\"",
+        "list" : [ "\"text-file-set\"", "\"unicode-file-set\"", "\"unicode-files-compact\"", "\"unicode-files-single\"" ]
+      },
+      "log_level" : {
+        "type" : "String",
+        "default" : "\"info\"",
+        "list" : [ "\"info\"", "\"debug\"", "\"trace\"" ]
+      },
+      "transfer" : {
+        "type" : "Map",
+        "listParameters" : {
+          "source_dir" : {
+            "type" : "String"
+          },
+          "source_file_path" : {
+            "type" : "String"
+          },
+          "source_file_spec" : {
+            "type" : "String"
+          },
+          "source_file_list" : {
+            "type" : "String"
+          },
+          "source_excluded_directories" : {
+            "type" : "String"
+          },
+          "source_recursive" : {
+            "type" : "Boolean",
+            "default" : false
+          },
+          "target_dir" : {
+            "type" : "String"
+          }
+        }
+      },
+      "transfer_reverse" : {
+        "type" : "Map",
+        "listParameters" : {
+          "source_dir" : {
+            "type" : "String"
+          },
+          "source_file_path" : {
+            "type" : "String"
+          },
+          "source_file_spec" : {
+            "type" : "String"
+          },
+          "source_file_list" : {
+            "type" : "String"
+          },
+          "source_excluded_directories" : {
+            "type" : "String"
+          },
+          "source_recursive" : {
+            "type" : "Boolean",
+            "default" : false
+          },
+          "target_dir" : {
+            "type" : "String"
+          }
+        }
+      },
+      "transfer_options" : {
+        "type" : "Map",
+        "listParameters" : {
+          "keep_modification_date" : {
+            "type" : "Boolean",
+            "default" : false
+          }
+        }
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "YADE-FileTransfer-auto-webdav", "YADE-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "init-transfer-source",
+            "label" : "init-transfer-source"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "remove-local-test-data",
+            "label" : "remove-local-test-data-init"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "create-local-test-data",
+            "label" : "create-local-test-data"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "getlist-source",
+            "label" : "getlist-source"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "copy-source",
+            "label" : "copy-source"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "init-transfer-target",
+            "label" : "init-transfer-target"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "getlist-target",
+            "label" : "getlist-target"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "copy-target",
+            "label" : "copy-target"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "remove-target",
+            "label" : "remove-target"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "verify-local-transfer-data",
+            "label" : "verify-local-transfer-data"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "init-transfer-source",
+            "label" : "init-transfer-remove-source"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "remove-source",
+            "label" : "remove-source"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "remove-local-test-data",
+            "label" : "remove-local-test-data-ok"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "YADE-FileTransfer-test-webdav"
+        } ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "init-transfer-source" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nsetVariable()\n{\n  if [ -z \"$1\" ] || [ \"$1\" = \"*\" ]\n  then \n    echo \"$2=\" >> $JS7_RETURN_VALUES\n  else\n    echo \"setting variable: $2=$1\"\n    echo \"$2=$1\" >> $JS7_RETURN_VALUES\n  fi\n}\n\nsetVariable \"${transfer_source_dir}\"                  source_dir\nsetVariable \"${transfer_source_file_path}\"            source_file_path\nsetVariable \"${transfer_source_file_spec}\"            source_file_spec\nsetVariable \"${transfer_source_file_list}\"            source_file_list\nsetVariable \"${transfer_source_excluded_directories}\" source_excluded_directories\nsetVariable \"${transfer_source_recursive}\"            source_recursive\nsetVariable \"${transfer_target_dir}\"                  target_dir\n",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "transfer_source_dir" : "$transfer.source_dir",
+          "transfer_source_file_path" : "$transfer.source_file_path",
+          "transfer_source_file_spec" : "$transfer.source_file_spec",
+          "transfer_source_file_list" : "$transfer.source_file_list",
+          "transfer_source_excluded_directories" : "$transfer.source_excluded_directories",
+          "transfer_source_recursive" : "$transfer.source_recursive",
+          "transfer_target_dir" : "$transfer.target_dir"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-InitTransferSource",
+        "hash" : "62e8a647b3388b4aeb0ea32151b1bfbe96252765baae64af5cd23a3873e0640b"
+      },
+      "title" : "Initialize variables for processing on source",
+      "isNotRestartable" : false
+    },
+    "remove-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nroot_dir=./files\nincoming_dir=${root_dir}/incoming/${transfer_host}/${transfer_profile}\noutgoing_dir=${root_dir}/outgoing/${transfer_host}/${transfer_profile}\n\nif [ -d \"$incoming_dir\" ]; then\n  echo \"removing incoming directory: ${incoming_dir}\"\n  rm -fr \"${incoming_dir}\"\nfi\n\nif [ -d \"$outgoing_dir\" ]; then\n  echo \"removing outgoing directory: ${outgoing_dir}\"\n  rm -fr \"${outgoing_dir}\"\nfi\n\nrm -f \"$incoming_dir\"*\nrm -f \"$outgoing_dir\"*\n",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-RemoveLocalTestData",
+        "hash" : "1168e4555185fe0591a384b2e1fc9b841a933de4aa5727018a2d2b2130d50879"
+      },
+      "title" : "Remove local test data",
+      "isNotRestartable" : false
+    },
+    "create-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\ncreateCompactUnicodeTestFiles()\n{\n  # creates 563 test files from compact unicode character basenames, see create-unicode-files-compact.sh\n\n  extension=$1\n  subdir=$2\n\n  outgoing_test_file_dir=\"${outgoing_test_dir}\"\n  [ -z \"$subdir\" ] || outgoing_test_file_dir=\"${outgoing_test_file_dir}\"/\"$subdir\"\n\n  incoming_test_file_dir=\"/incoming\"\n  [ -z \"$subdir\" ] || incoming_test_file_dir=\"${incoming_test_file_dir}\"/\"$subdir\"\n\n  suffix=$(echo \"$1\" | tr '/' '-')\n  [ -z \"${suffix}\" ] || suffix=\"${suffix}-\"\n\n  echo \"creating test data files [unicode-files-compmact] in directory: ${outgoing_test_file_dir}\"\n  mkdir -p \"${outgoing_test_file_dir}\"\n\n  set -- \"$(echo \"${extension}\" | sed -r 's/[,]+/ /g')\"\n  for i in $@; do\n    for file in \"${files_dir}\"/testdata/unicode-files-compact/*.uni; do\n      file=$(basename \"${file}\")\n      cp -p \"${files_dir}/testdata/unicode-files-compact/${file}\" \"${outgoing_test_file_dir}/${file/%.uni/.${suffix}1.${i}}\" && echo \"${outgoing_test_file_dir}/${file/%.uni/.${suffix}1.${i}}\" >> \"${index_outgoing_file}\"\n      echo \"${incoming_test_file_dir}/${file/%.uni/.${suffix}1.${i}}\" >> \"${index_incoming_file}\"\n\n      echo \"test file created: ${outgoing_test_file_dir}/${file/%.uni/.${suffix}1.${i}}\"\n    done\n  done\n}\n\ncreateSingleUnicodeTestFiles()\n{\n  # creates 33758 files from single unicode character basenames, see create-unicode-files-single.sh\n\n  extension=$1\n  subdir=$2\n\n  outgoing_test_file_dir=\"${outgoing_test_dir}\"\n  [ -z \"$subdir\" ] || outgoing_test_file_dir=\"${outgoing_test_file_dir}\"/\"$subdir\"\n\n  incoming_test_file_dir=\"/incoming\"\n  [ -z \"$subdir\" ] || incoming_test_file_dir=\"${incoming_test_file_dir}\"/\"$subdir\"\n\n  suffix=$(echo \"$1\" | tr '/' '-')\n  [ -z \"${suffix}\" ] || suffix=\"${suffix}-\"\n\n  echo \"creating test data files [unicode-files-single] in directory: ${outgoing_test_file_dir}\"\n  mkdir -p \"${outgoing_test_file_dir}\"\n\n  set -- \"$(echo \"${extension}\" | sed -r 's/[,]+/ /g')\"\n  for i in $@; do\n    for file in \"${files_dir}\"/testdata/unicode-files-single/*.uni; do \n      file=$(basename \"${file}\")\n      cp -p \"${files_dir}/testdata/unicode-files-single/${file}\" \"${outgoing_test_file_dir}/${file/%.uni/.${suffix}1.${i}}\" && echo \"${outgoing_test_file_dir}/${file/%.uni/.${suffix}1.${i}}\" >> \"${index_outgoing_file}\"\n      echo \"${incoming_test_file_dir}/${file/%.uni/.${suffix}1.${i}}\" >> \"${index_incoming_file}\"\n    done\n  done\n}\n\ncreateTestFileSet()\n{\n  extension=$1\n  subdir=$2\n  use_unicode=$3\n\n  outgoing_test_file_dir=\"${outgoing_test_dir}\"\n  [ -z \"$subdir\" ] || outgoing_test_file_dir=\"${outgoing_test_file_dir}\"/\"$subdir\"\n\n  incoming_test_file_dir=\"/incoming\"\n  [ -z \"$subdir\" ] || incoming_test_file_dir=\"${incoming_test_file_dir}\"/\"$subdir\"\n\n  suffix=$(echo \"$1\" | tr '/' '-')\n  [ -z \"${suffix}\" ] || suffix=\"${suffix}-\"\n\n  echo \"creating test data files [${extension}] in directory: ${outgoing_test_file_dir}\"\n  mkdir -p \"${outgoing_test_file_dir}\"\n\n  if [ \"${use_unicode}\" = \"true\" ]\n  then\n    # qualifier=$(echo -e \"\\u0020-\\u0021-\\u0022-\\u0023-\\u0024-\\u0025-\\u0026-\\u0027-\\u0028-\\u0029-\\u002A-\\u002B-\\u002C-\\u002D-\\u002E-\\u003A-\\u003B-\\u003C-\\u003D-\\u003E-\\u003F-\\u0040-\\u0060-\\u0102-\\u0103-\\u0104-\\u0105-\\u0106-\\u0107-\\u0108-\\u0109-\\u010A-\\u010B-\\u010C-\\u010D-\\u010E-\\u010F\")\n\n    qualifier=$(echo -e \"\\u0020-\\u0021-\\u0022-\\u0023-\\u0024-\\u0025-\\u0026-\\u0027-\\u0028-\\u0029-\\u002A-\\u002B-\\u002C-\\u002D-\\u002E-\\u003A-\\u003B-\\u003C-\\u003D-\\u003E-\\u0040-\\u0060-\\u0102-\\u0103-\\u0104-\\u0105-\\u0106-\\u0107-\\u0108-\\u0109-\\u010A-\\u010B-\\u010C-\\u010D-\\u010E-\\u010F\")\n  else\n    qualifier=\" -!\"\n  fi\n\n  set -- \"$(echo \"${extension}\" | sed -r 's/[,]+/ /g')\"\n  for i in $@; do\n    echo \"${test_identifier}\" > \"${outgoing_test_file_dir}/${transfer_profile}.${qualifier}.${suffix}1.${i}\" && echo \"${outgoing_test_file_dir}/${transfer_profile}.${qualifier}.${suffix}1.${i}\" >> \"${index_outgoing_file}\"\n    echo \"${test_identifier}\" > \"${outgoing_test_file_dir}/${transfer_profile}.${qualifier}.${suffix}2.${i}\" && echo \"${outgoing_test_file_dir}/${transfer_profile}.${qualifier}.${suffix}2.${i}\" >> \"${index_outgoing_file}\"\n    echo \"${test_identifier}\" > \"${outgoing_test_file_dir}/${transfer_profile}.${qualifier}.${suffix}3.${i}\" && echo \"${outgoing_test_file_dir}/${transfer_profile}.${qualifier}.${suffix}3.${i}\" >> \"${index_outgoing_file}\"\n\n    echo \"${incoming_test_file_dir}/${transfer_profile}.${qualifier}.${suffix}1.${i}\" >> \"${index_incoming_file}\"\n    echo \"${incoming_test_file_dir}/${transfer_profile}.${qualifier}.${suffix}2.${i}\" >> \"${index_incoming_file}\"\n    echo \"${incoming_test_file_dir}/${transfer_profile}.${qualifier}.${suffix}3.${i}\" >> \"${index_incoming_file}\"\n  done\n}\n\ncreateTestFile()\n{\n  extension=$1\n  subdir=$2\n\n  if [ \"$test_file_set\" = \"unicode-files-compact\" ]\n  then\n  \tcreateCompactUnicodeTestFiles \"${extension}\" \"${subdir}\"\n  else\n    if [ \"$test_file_set\" = \"unicode-files-single\" ]\n    then\n  \t  createSingleUnicodeTestFiles \"${extension}\" \"${subdir}\"\n    else\n      if [ \"$test_file_set\" = \"unicode-file-set\" ]\n      then\n        createTestFileSet \"${extension}\" \"${subdir}\" \"true\"\n      else\n        createTestFileSet \"${extension}\" \"${subdir}\"\n      fi\n    fi\n  fi\n}\n\n\nfiles_dir=./files\n\noutgoing_dir=\"${files_dir}/outgoing/${transfer_host}\"\nincoming_dir=\"${files_dir}/incoming/${transfer_host}\"\n\noutgoing_test_dir=\"${outgoing_dir}/${transfer_profile}\"\nincoming_test_dir=\"${incoming_dir}/${transfer_profile}\"\n\ntest_file=\"${outgoing_dir}/${transfer_profile}.test.txt\"\ntest_archive=\"${outgoing_dir}/${transfer_profile}.test.tar.gz\"\nindex_outgoing_file=\"${outgoing_dir}/${transfer_profile}.index.txt\"\nindex_incoming_file=\"${incoming_dir}/${transfer_profile}.index.txt\"\n\ntest_identifier=$(TZ=Etc/UTC date +'%Y-%m-%dT%H:%M:%S%z')\necho \"using test identifier: ${test_identifier}\"\n\necho \"creating test directory [${outgoing_test_dir}] and incoming test directory [${incoming_test_dir}]\"\nmkdir -p \"${outgoing_test_dir}\" \"${incoming_test_dir}\"\n\necho \"creating test text file: ${test_file}\"\ncp \"${files_dir}/testdata/unicode-files-one/unicode.txt\" \"${test_file}\"\necho \"${test_identifier}\" >> \"${test_file}\"\n\necho \"creating test archive file: ${test_archive}\"\ntar cvzf \"${test_archive}\" \"${files_dir}/testdata/binary-files-one\" \"${files_dir}/testdata/unicode-files-one\"\n\n\nif [ -n \"${transfer_source_file_path}\" ] && [ ! \"${transfer_source_file_path}\" = \"*\" ]\nthen\n\n  if [ \"${transfer_source_file_path}\" = \"${outgoing_test_dir}/${transfer_profile}.txt\" ]\n  then\n    echo \"creating outgoing test file: ${outgoing_test_dir}/${transfer_profile}.txt\"\n    cp \"${test_file}\" \"${outgoing_test_dir}/${transfer_profile}.txt\"\n  fi\n\n  if [ \"${transfer_source_file_path}\" = \"${outgoing_test_dir}/${transfer_profile}.tar.gz\" ]\n  then\n    echo \"creating outgoing test archive file: ${outgoing_test_dir}/${transfer_profile}.tar.gz\"\n    cp \"${test_archive}\" \"${outgoing_test_dir}/${transfer_profile}.tar.gz\"\n  fi\n\n  echo \"creating outgoing index file [${index_outgoing_file}] and incoming index file [${index_incoming_file}]\"\n  echo \"${test_file}\" > \"${index_outgoing_file}\"\n  echo \"/incoming/$(basename \"${test_file}\")\" > \"${index_incoming_file}\"\nfi\n\nif [ -n \"${transfer_source_file_spec}\" ] && [ ! \"${transfer_source_file_spec}\" = \"*\" ]\nthen\n  echo \"creating outgoing index file [${index_outgoing_file}] and incoming index file [${index_incoming_file}]\"\n  createTestFile csv\n  \n  if [ \"${transfer_source_recursive}\" = \"true\" ]\n  then\n    createTestFile csv a\n    createTestFile csv a/aa\n    createTestFile csv a/ab\n    createTestFile csv b\n    createTestFile csv b/ba\n    createTestFile csv b/bb\n    createTestFile csv c\n    createTestFile csv c/ca\n    createTestFile csv c/cb\n  fi  \nfi\n\nif [ -n \"${transfer_source_file_list}\" ] && [ ! \"${transfer_source_file_list}\" = \"*\" ]\nthen\n  echo \"creating outgoing index file [${index_outgoing_file}] and incoming index file [${index_incoming_file}]\"\n  createTestFile csv,txt\n  \n  if [ \"${transfer_source_recursive}\" = \"true\" ]\n  then\n    createTestFile csv,txt a\n    createTestFile csv,txt a/aa\n    createTestFile csv,txt a/ab\n    createTestFile csv,txt b\n    createTestFile csv,txt b/ba\n    createTestFile csv,txt b/bb\n    createTestFile csv,txt c\n    createTestFile csv,txt c/ca\n    createTestFile csv,txt c/cb\n  fi\nfi\n\necho \"test_archive=${test_archive}\" >> $JS7_RETURN_VALUES\necho \"test_file=${test_file}\" >> $JS7_RETURN_VALUES\necho \"test_identifier=${test_identifier}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "transfer_source_dir" : "$transfer.source_dir",
+          "transfer_source_file_path" : "$transfer.source_file_path",
+          "transfer_source_file_spec" : "$transfer.source_file_spec",
+          "transfer_source_file_list" : "$transfer.source_file_list",
+          "transfer_source_excluded_directories" : "$transfer.source_excluded_directories",
+          "transfer_source_recursive" : "$transfer.source_recursive",
+          "transfer_target_dir" : "$transfer.target_dir",
+          "test_file_set" : "$test_file_set"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-CreateLocalTestData",
+        "hash" : "2ec1e11ab699478f28e4da68e6ff234a6403cc939896e3bcdf7a50fb65b94177"
+      },
+      "title" : "Create local test data",
+      "isNotRestartable" : false
+    },
+    "getlist-source" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include YADE-SetOptions \n\n$JS7_YADE_BIN \\\n  --settings=\"${SETTINGS}\" \\\n  --profile=\"${transfer_profile}\"-\"${JS7_JOB_NAME}\" \\\n  \"${yade_options[@]}\"",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "log_level" : "$log_level",
+          "source_dir" : "$source_dir",
+          "source_file_path" : "$source_file_path",
+          "source_file_spec" : "$source_file_spec",
+          "source_file_list" : "$source_file_list",
+          "source_excluded_directories" : "$source_excluded_directories",
+          "source_recursive" : "$source_recursive",
+          "target_dir" : "$target_dir",
+          "JS7_JOB_NAME" : "$js7JobName"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-ClientGetlistSource",
+        "hash" : "bf4b87d1e6e8053f927958cda949272f53bcf64bf2664c494810ca97b84f0dca"
+      },
+      "title" : "Get list of source files",
+      "documentationName" : "YADEJob",
+      "isNotRestartable" : false
+    },
+    "copy-source" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include YADE-SetOptions \n\n$JS7_YADE_BIN \\\n  --settings=\"${SETTINGS}\" \\\n  --profile=\"${transfer_profile}\"-\"${JS7_JOB_NAME}\" \\\n  \"${yade_options[@]}\"\n",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "log_level" : "$log_level",
+          "source_dir" : "$source_dir",
+          "source_file_path" : "$source_file_path",
+          "source_file_spec" : "$source_file_spec",
+          "source_file_list" : "$source_file_list",
+          "source_excluded_directories" : "$source_excluded_directories",
+          "source_recursive" : "$source_recursive",
+          "target_dir" : "$target_dir",
+          "JS7_JOB_NAME" : "$js7JobName"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-ClientCopySource",
+        "hash" : "059130b9f175fd772e7bbb0fd3db8e0f603faefe848a5951673cce12e1039955"
+      },
+      "title" : "Copy source files to target",
+      "isNotRestartable" : false
+    },
+    "init-transfer-target" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nsetVariable()\n{\n  if [ -z \"$1\" ] || [ \"$1\" = \"*\" ]\n  then \n    echo \"$2=\" >> $JS7_RETURN_VALUES\n  else\n    echo \"setting variable: $2=$1\"\n    echo \"$2=$1\" >> $JS7_RETURN_VALUES\n  fi\n}\n\nsetVariable \"${transfer_source_dir}\"                  source_dir\nsetVariable \"${transfer_source_file_path}\"            source_file_path\nsetVariable \"${transfer_source_file_spec}\"            source_file_spec\nsetVariable \"${transfer_source_file_list}\"            source_file_list\nsetVariable \"${transfer_source_excluded_directories}\" source_excluded_directories\nsetVariable \"${transfer_source_recursive}\"            source_recursive\nsetVariable \"${transfer_target_dir}\"                  target_dir\n",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "transfer_source_dir" : "$transfer_reverse.source_dir",
+          "transfer_source_file_path" : "$transfer_reverse.source_file_path",
+          "transfer_source_file_spec" : "$transfer_reverse.source_file_spec",
+          "transfer_source_file_list" : "$transfer_reverse.source_file_list",
+          "transfer_source_excluded_directories" : "$transfer_reverse.source_excluded_directories",
+          "transfer_source_recursive" : "$transfer_reverse.source_recursive",
+          "transfer_target_dir" : "$transfer_reverse.target_dir"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-InitTransferTarget",
+        "hash" : "189d41e0655b046f7a0f7aecfafdc083544b544bc1c763dcebf54d9aca325bbd"
+      },
+      "title" : "Initialize variables for processing on target",
+      "isNotRestartable" : false
+    },
+    "getlist-target" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include YADE-SetOptions \n\n$JS7_YADE_BIN \\\n  --settings=\"${SETTINGS}\" \\\n  --profile=\"${transfer_profile}\"-\"${JS7_JOB_NAME}\" \\\n  \"${yade_options[@]}\"",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "log_level" : "$log_level",
+          "source_dir" : "$source_dir",
+          "source_file_path" : "$source_file_path",
+          "source_file_spec" : "$source_file_spec",
+          "source_file_list" : "$source_file_list",
+          "source_excluded_directories" : "$source_excluded_directories",
+          "source_recursive" : "$source_recursive",
+          "target_dir" : "$target_dir",
+          "JS7_JOB_NAME" : "$js7JobName"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-ClientGetlistTarget",
+        "hash" : "38ff703b82eeaa4ae1140b208f91669a99d8bce260ffbb24b5d85bdac269991a"
+      },
+      "title" : "Get list of target files",
+      "documentationName" : "YADEJob",
+      "isNotRestartable" : false
+    },
+    "copy-target" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include YADE-SetOptions \n\n$JS7_YADE_BIN \\\n  --settings=\"${SETTINGS}\" \\\n  --profile=\"${transfer_profile}\"-\"${JS7_JOB_NAME}\" \\\n  \"${yade_options[@]}\"\n",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "log_level" : "$log_level",
+          "source_dir" : "$source_dir",
+          "source_file_path" : "$source_file_path",
+          "source_file_spec" : "$source_file_spec",
+          "source_file_list" : "$source_file_list",
+          "source_excluded_directories" : "$source_excluded_directories",
+          "source_recursive" : "$source_recursive",
+          "target_dir" : "$target_dir",
+          "JS7_JOB_NAME" : "$js7JobName"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-ClientCopyTarget",
+        "hash" : "6fdcd0050fcd7fccf66797cd275dd589a03d6cfe7a3885577ecaf6d02980fd21"
+      },
+      "title" : "Copy target files to source",
+      "isNotRestartable" : false
+    },
+    "remove-target" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include YADE-SetOptions \n\n$JS7_YADE_BIN \\\n  --settings=\"${SETTINGS}\" \\\n  --profile=\"${transfer_profile}\"-\"${JS7_JOB_NAME}\" \\\n  \"${yade_options[@]}\"\n",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "log_level" : "$log_level",
+          "source_dir" : "$source_dir",
+          "source_file_path" : "$source_file_path",
+          "source_file_spec" : "$source_file_spec",
+          "source_file_list" : "$source_file_list",
+          "source_excluded_directories" : "$source_excluded_directories",
+          "source_recursive" : "$source_recursive",
+          "target_dir" : "$target_dir",
+          "JS7_JOB_NAME" : "$js7JobName"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-ClientRemoveTarget",
+        "hash" : "19b21c1c8e069aba4100bbccc38f0f60ad0f8786f17db46c2bc89f9824f17faa"
+      },
+      "title" : "Remove target files",
+      "isNotRestartable" : false
+    },
+    "verify-local-transfer-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nfiles_dir=./files\n\noutgoing_dir=\"${files_dir}/outgoing/${transfer_host}/${transfer_profile}\"\nincoming_dir=\"${files_dir}/incoming/${transfer_host}/${transfer_profile}\"\n\n# verify directories\necho \"comparing outgoing directory [\"${outgoing_dir}\"] to incoming directory [\"${incoming_dir}\"]\"\ndiff -r \"${outgoing_dir}\" \"${incoming_dir}\" || (>&2 echo \"test failed: incoming directory [${incoming_dir}] and outgoing directory [${outgoing_dir}] do not match\" && exit 1)\necho \"test passed: incoming directory [${incoming_dir}] and outgoing directory [${outgoing_dir}] match\"\n\n# verify result set files\nfiles=$(ls \"${outgoing_dir}\".resultset.* \"${incoming_dir}\".resultset.*)\necho \"comparing result set files: ${files[*]}\"\nmax=${#files[@]}                                  # Take the length of that array\nfor ((idxA=0; idxA<max; idxA++)); do              # iterate idxA from 0 to length\n  for ((idxB=idxA + 1; idxB<max; idxB++)); do     # iterate idxB + 1 from idxA to length\n    # echo \".. comparing resultset file [${files[$idxA]}] to [${files[$idxB]}]\"\n    diff \"${files[$idxA]}\" \"${files[$idxB]}\" || (>&2 echo \"test failed: resultset file [${files[$idxA]}] does not match [${files[$idxB]}]\" && exit 1)\n  done\ndone\necho \"test passed: result set files match\"\n\n# verify result lists\nincoming_list=\"${files_dir}/incoming/${transfer_host}/${transfer_profile}.list.txt\"\noutgoing_list=\"${files_dir}/outgoing/${transfer_host}/${transfer_profile}.list.txt\"\nincoming_count=0\noutgoing_count=0\n\nif [ -f \"${incoming_list}\" ]\nthen\n  while IFS= read -r line\n  do\n    if [[ \"${line}\" == ${files_dir}/incoming/* ]] && [ ! -f \"${line}\" ]\n    then\n      >&2 echo \"test failed: incoming file list [${incoming_list}], file not found: ${line}\"\n      exit 1\n    fi\n    incoming_count=$((incoming_count+1))\n  done < \"${incoming_list}\"\nfi\n\nif [ -f \"${outgming_list}\" ]\nthen\n  while IFS= read -r line\n  do\n    if [[ \"${line}\" == ${files_dir}/outgoing/* ]] && [ ! -f \"${line}\" ]\n    then\n      >&2 echo \"test failed: outgoing file list [${outgoing_list}], file not found: ${line}\"\n      exit 1\n    fi\n    outgoing_count=$((outgoing_count+1))\n  done < \"${outgoing_list}\"\nfi\n\nif [ \"${incoming_count}\" -gt 0 ] && [ \"${outgoing_count}\" -gt 0 ] && [ \"${incoming_count}\" -ne \"${outgoing_count}\" ]\nthen\n  >&2 echo \"test failed: outgoing file list [${outgoing_list}] and incoming file list [${incoming_list}] do not match: incoming: ${incoming_count} files, outgoing: ${outgoing_count} files\"\n  exit 1\nelse\n  echo \"test passed: outgoing file list [${outgoing_list}] and incoming file list [${incoming_list}] match\"\nfi\n\n# verify modification date\necho \"transfer_keep_modification_date: $transfer_keep_modification_date\"\nif [ \"${transfer_keep_modification_date}\" = \"true\" ]\nthen\n  readarray -d '' outgoing_files < <(find \"${outgoing_dir}\" -type f -print0)\n  max=${#outgoing_files[@]}\n  errors=0\n\n  for ((index=0; index<max; index++)); do\n    outgoing_file=${outgoing_files[$index]}\n    incoming_file=${outgoing_file/${outgoing_dir}/${incoming_dir}}\n\n    outgoing_file_timestamp=$(ls --time-style=+%s.%N -l \"${outgoing_file}\" | cut -d' ' -f6 | tr -d '.')\n    incoming_file_timestamp=$(ls --time-style=+%s.%N -l \"${incoming_file}\" | cut -d' ' -f6 | tr -d '.')\n\n    if [ -n \"${outgoing_file_timestamp}\" ] && [ -n \"${incoming_file_timestamp}\" ]\n    then\n      # use file timestamps for 1s precision as more precise timestamps are not supported by protocols such as FTP, SFTP\n      outgoing_file_timestamp=${outgoing_file_timestamp:0:10}\n      incoming_file_timestamp=${incoming_file_timestamp:0:10}\n    \n      if [ \"${outgoing_file_timestamp}\" -gt \"${incoming_file_timestamp}\" ]\n      then\n        >&2 echo \"outgoing file [${outgoing_file}] timestamp [${outgoing_file_timestamp}] is newer than incoming file [${incoming_file}] timestamp [${incoming_file_timestamp}]\"\n        errors=$((errors+1))\n      else\n        if [ \"${outgoing_file_timestamp}\" -lt \"${incoming_file_timestamp}\" ]\n        then\n          >&2 echo \"outgoing file [${outgoing_file}] timestamp [${outgoing_file_timestamp}] is older than incoming file [${incoming_file}] timestamp [${incoming_file_timestamp}]\"\n          errors=$((errors+1))\n        else\n          echo \"outgoing file [${outgoing_file}] timestamp [${outgoing_file_timestamp}] and incoming file [${incoming_file}] timestamp [${incoming_file_timestamp}] match\"\n        fi\n      fi\n    fi\n  done\n  \n  if [ \"${errors}\" -gt 0 ]\n  then\n    >&2 echo \"test failed: file timestamps do not match for: ${errors} files\"\n    exit 1\n  else\n    echo \"test passed: outgoing file timestamps match incoming file timestamps\"\n  fi\nfi\n\n# verify test archive file: doesn't work if executable files are linked to glibc while Alpine makes use of musl, see https://stackoverflow.com/questions/66963068/docker-alpine-executable-binary-not-found-even-if-in-path\n# incoming_test_archive=\"${incoming_dir}/${transfer_profile}.tar.gz\"\n\n# if [ -f \"${incoming_test_archive}\" ]\n# then\n#   echo \"checking incoming test archive file [${incoming_test_archive}]\"\n#   tar tzf \"${incoming_test_archive}\" || >&2 echo \"test failed: incoming test archive file [${incoming_test_archive}] corrupted\" && exit 1\n  \n#   temp_dir=$(mktemp -d)\n#   tar xzf \"${incoming_test_archive}\" -C \"${temp_dir}\"\n#   [ \"$(\"${temp_dir}/${files_dir}/testdata/binary-files-one/hello\")\" = \"hello\" ] || >&2 echo \"test failed: incoming test archive file [${incoming_test_archive}] includes corrupted file [hello]\" && rm -fr \"${temp_dir}\" && exit 1\n#   rm -fr \"${temp_dir}\"\n# fi\n\n# verify file path: not required, the work is done by diff\n# if [ -n \"${transfer_source_file_path}\" ] && [ ! \"${transfer_source_file_path}\" = \"*\" ]\n# then\n#   incoming_file=\"${incoming_dir}/${transfer_profile}.txt\"\n#   outgoing_file=\"${outgoing_dir}/${transfer_profile}.txt\"\n#   incoming_identifier=$(cat \"${incoming_file}\")\n#   outgoing_identifier=$(cat \"${outgoing_file}\")\n\n#   if [ ! \"${incoming_identifier}\" = \"${outgoing_identifier}\" ]\n#   then\n#     >&2 echo \"test failed: incoming identifier [${incoming_identifier}] does not match outgoing identifier [${outgoing_identifier}]\"\n#     exit 1\n#   fi\n# fi\n\n# verify identifiers: not required, the work is done by diff\n# if [ ! \"${test_identifier}\" = \"${incoming_identifier}\" ]\n# then\n#   >&2 echo \"test failed: incoming identifier [${incoming_identifier}] does not match original identifier [${test_identifier}]\"\n#   exit 1\n# fi\n",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "test_file" : "$test_file",
+          "test_identifier" : "$test_identifier",
+          "transfer_keep_modification_date" : "$transfer_options.keep_modification_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-VerifyLocalCopyTransferData",
+        "hash" : "c92c12c66eee190b93897d9586033868566fb019f16b151b4f546712a6c926ed"
+      },
+      "title" : "Verify local test data on copy operation",
+      "isNotRestartable" : false
+    },
+    "remove-source" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include YADE-SetOptions \n\n$JS7_YADE_BIN \\\n  --settings=\"${SETTINGS}\" \\\n  --profile=\"${transfer_profile}\"-\"${JS7_JOB_NAME}\" \\\n  \"${yade_options[@]}\"\n",
+        "env" : {
+          "transfer_profile" : "$transfer_profile",
+          "transfer_host" : "$transfer_host",
+          "log_level" : "$log_level",
+          "source_dir" : "$source_dir",
+          "source_file_path" : "$source_file_path",
+          "source_file_spec" : "$source_file_spec",
+          "source_file_list" : "$source_file_list",
+          "source_excluded_directories" : "$source_excluded_directories",
+          "source_recursive" : "$source_recursive",
+          "target_dir" : "$target_dir",
+          "JS7_JOB_NAME" : "$js7JobName"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "YADE-ClientRemoveSource",
+        "hash" : "9dea7380a57cc267b163efb88b279fe82021c9a68c8524121a7e73ecc8c9751c"
+      },
+      "title" : "Remove source files",
+      "isNotRestartable" : false
+    }
+  }
+}

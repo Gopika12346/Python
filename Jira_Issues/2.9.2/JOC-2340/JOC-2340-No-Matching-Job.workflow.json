@@ -1,0 +1,29 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "title" : "JOC-2340 target: all jobs succeed, no job matches the WorkflowJob filter",
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "other_job",
+    "label" : "other_job"
+  } ],
+  "jobs" : {
+    "other_job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "echo \"other_job running\"\nexit 0\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

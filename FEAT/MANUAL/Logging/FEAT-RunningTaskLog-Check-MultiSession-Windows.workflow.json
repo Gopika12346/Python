@@ -1,0 +1,340 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Open running task log in parallel from multiple sessions",
+  "orderPreparation" : {
+    "parameters" : {
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"FEAT-RunningTaskLog-Windows\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings", "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "add-order",
+        "label" : "add-order"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "3"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-order-history",
+        "label" : "get-order-history"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-order-log",
+        "label" : "get-order-log"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$complete.toBoolean == true",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Test case failed: no running order log",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Fork",
+        "branches" : [ {
+          "id" : "branch1",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Cycle",
+              "cycleWorkflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Lock",
+                  "lockedWorkflow" : {
+                    "instructions" : [ {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "get-task-log-shell",
+                      "label" : "get-task-log-shell-1"
+                    }, {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "get-task-log-running-shell",
+                      "label" : "get-task-log-running-shell-1"
+                    }, {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "logout",
+                      "label" : "logout-1"
+                    } ]
+                  },
+                  "demands" : [ {
+                    "lockName" : "FEAT-RunningTaskLog",
+                    "count" : 1
+                  } ]
+                }, {
+                  "TYPE" : "If",
+                  "predicate" : "$complete.toBoolean == true",
+                  "then" : {
+                    "instructions" : [ {
+                      "TYPE" : "Break"
+                    } ]
+                  }
+                } ]
+              },
+              "schedule" : {
+                "schemes" : [ {
+                  "repeat" : {
+                    "TYPE" : "Continuous",
+                    "pause" : 1
+                  },
+                  "admissionTimeScheme" : {
+                    "periods" : [ {
+                      "TYPE" : "DailyPeriod",
+                      "secondOfDay" : 0,
+                      "duration" : 86400
+                    } ]
+                  }
+                } ]
+              },
+              "onlyOnePeriod" : false
+            } ]
+          }
+        }, {
+          "id" : "branch2",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Cycle",
+              "cycleWorkflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Lock",
+                  "lockedWorkflow" : {
+                    "instructions" : [ {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "get-task-log-shell",
+                      "label" : "get-task-log-shell-2"
+                    }, {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "get-task-log-running-shell",
+                      "label" : "get-task-log-running-shell-2"
+                    }, {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "logout",
+                      "label" : "logout-2"
+                    } ]
+                  },
+                  "demands" : [ {
+                    "lockName" : "FEAT-RunningTaskLog",
+                    "count" : 1
+                  } ]
+                }, {
+                  "TYPE" : "If",
+                  "predicate" : "$complete.toBoolean == true",
+                  "then" : {
+                    "instructions" : [ {
+                      "TYPE" : "Break"
+                    } ]
+                  }
+                } ]
+              },
+              "schedule" : {
+                "schemes" : [ {
+                  "repeat" : {
+                    "TYPE" : "Continuous",
+                    "pause" : 1
+                  },
+                  "admissionTimeScheme" : {
+                    "periods" : [ {
+                      "TYPE" : "DailyPeriod",
+                      "secondOfDay" : 0,
+                      "duration" : 86400
+                    } ]
+                  }
+                } ]
+              },
+              "onlyOnePeriod" : false
+            } ]
+          }
+        }, {
+          "id" : "branch3",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Cycle",
+              "cycleWorkflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Lock",
+                  "lockedWorkflow" : {
+                    "instructions" : [ {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "get-task-log-shell",
+                      "label" : "get-task-log-shell-3"
+                    }, {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "get-task-log-running-shell",
+                      "label" : "get-task-log-running-shell-3"
+                    }, {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "logout",
+                      "label" : "logout-3"
+                    } ]
+                  },
+                  "demands" : [ {
+                    "lockName" : "FEAT-RunningTaskLog",
+                    "count" : 1
+                  } ]
+                }, {
+                  "TYPE" : "If",
+                  "predicate" : "$complete.toBoolean == true",
+                  "then" : {
+                    "instructions" : [ {
+                      "TYPE" : "Break"
+                    } ]
+                  }
+                } ]
+              },
+              "schedule" : {
+                "schemes" : [ {
+                  "repeat" : {
+                    "TYPE" : "Continuous",
+                    "pause" : 1
+                  },
+                  "admissionTimeScheme" : {
+                    "periods" : [ {
+                      "TYPE" : "DailyPeriod",
+                      "secondOfDay" : 0,
+                      "duration" : 86400
+                    } ]
+                  }
+                } ]
+              },
+              "onlyOnePeriod" : false
+            } ]
+          }
+        } ],
+        "joinIfFailed" : false
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ ]
+    }
+  } ],
+  "jobs" : {
+    "add-order" : {
+      "agentName" : "windowsAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"RunningTaskLog-1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"1 order added to workflow [${workflow}] by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_id\\\",\\n    \\\"path\\\": \\\".orderIds[]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-history" : {
+      "agentName" : "windowsAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderId\\\": ${order_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"task_id\\\",\\n    \\\"path\\\": \\\".children[0].task.taskId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"history_id\\\",\\n    \\\"path\\\": \\\".historyId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-log" : {
+      "agentName" : "windowsAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/log\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${history_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"complete\\\",\\n    \\\"path\\\": \\\".complete\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"event_id\\\",\\n    \\\"path\\\": \\\".eventId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"task_id\\\",\\n    \\\"path\\\": \\\".logEvents[-1] | select(.logEvent == \\\\\\\"OrderProcessingStarted\\\\\\\") | .taskId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-task-log-shell" : {
+      "agentName" : "windowsAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "@echo off\n\nset header_file=header-%JS7_WORKFLOW_LABEL%.log\nset response_file=response-%JS7_WORKFLOW_LABEL%.log\nset result_file=result-%JS7_WORKFLOW_LABEL%.txt\n\ncurl -k -L -s -S -X POST -m 60 --user %JS7_API_SERVER_USERNAME%:%JS7_API_SERVER_PASSWORD% -H \"Accept: application/json\" -H \"Content-Type: application/json\" %JS7_API_SERVER_URL%/joc/api/authentication/login > \"%response_file%\"\n\n@rem get access token from response\npowershell.exe -NoLogo -NonInteractive -Command \"(Get-Content $env:response_file | ConvertFrom-JSON).accessToken | Out-File $env:result_file -Encoding ASCII\"\n@set /p access_token=<%result_file%\n@echo access_token=%access_token% >> \"%JS7_RETURN_VALUES%\"\n\ncurl -v -k -L -s -S -X POST -m 60 -H \"X-Access-Token: %access_token%\" -H \"Accept: application/json, text/plain, */*\" -H \"Accept-Encoding: gzip, deflate, br, zstd\" -H \"Content-Type: application/json\" -d \"{ \"\"controllerId\"\": \"\"%JS7_CONTROLLER_ID%\"\", \"\"taskId\"\": %TASK_ID% }\" -D \"%header_file%\" %JS7_API_SERVER_URL%/joc/api/task/log\n\n@echo response headers from file: %header_file%\n@type \"%header_file%\"\n\npowershell.exe -NoLogo -NonInteractive -Command \"((Get-Content -Path $env:header_file) | Where-Object { $_ -match 'X-Log-Event-Id:'}) -replace '.*X-Log-Event-Id:[ ]*(.*)', '$1' | Out-File $env:result_file -Encoding ASCII\"\n@set /p event_id=<%result_file%\n\n@echo event_id: %event_id%\n@echo event_id=%event_id% >> \"%JS7_RETURN_VALUES%\"\n\n@del /q \"%header_file%\"\n@del /q \"%response_file%\"\n@del /q \"%result_file%\"\n",
+        "env" : {
+          "TASK_ID" : "$task_id"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-task-log-running-shell" : {
+      "agentName" : "windowsAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "@echo off\n\n@set response_file=response-%JS7_WORKFLOW_LABEL%.log\n@set event_file=event-%JS7_WORKFLOW_LABEL%.log\n@set complete_file=complete-%JS7_WORKFLOW_LABEL%.log\n\nif \"%EVENT_ID%\" == \"\" (\n    @echo complete=true >> \"%JS7_RETURN_VALUES%\"\n    exit /b 0\n)\n\ncurl -k -L -s -S -X POST -m 60 -H \"X-Access-Token: %ACCESS_TOKEN%\" -H \"Accept: application/json\" -H \"Content-Type: application/json\" -d \"{ \"\"controllerId\"\": \"\"%JS7_CONTROLLER_ID%\"\", \"\"taskId\"\": %TASK_ID%, \"\"eventId\"\": %EVENT_ID% }\" %JS7_API_SERVER_URL%/joc/api/task/log/running > %response_file%\n\n@echo response json:\n@type %response_file%\n\npowershell.exe -NoLogo -NonInteractive -Command \"(Get-Content $env:response_file | ConvertFrom-JSON).eventId | Out-File $env:event_file -Encoding ASCII; (Get-Content $env:response_file | ConvertFrom-JSON).complete | Out-File $env:complete_file -Encoding ASCII\"\n@set /p event_id=<%event_file%\n@set /p complete=<%complete_file%\n\n@echo event id: %event_id%\n@echo complete: %complete%\n\n@echo event_id=%event_id% >> \"%JS7_RETURN_VALUES%\"\n\nif \"%event_id%\" == \"\" or \"%complete%\" == \"\" (\n    @echo complete=true >> \"%JS7_RETURN_VALUES%\"\n) else (\n    if \"%complete%\" == \"True\" or \"%complete%\" == \"true\" (\n        @echo complete=true >> \"%JS7_RETURN_VALUES%\"\n    ) else (\n        @echo complete=false >> \"%JS7_RETURN_VALUES%\"\n    )\n)\n",
+        "env" : {
+          "ACCESS_TOKEN" : "$access_token",
+          "TASK_ID" : "$task_id",
+          "EVENT_ID" : "$event_id"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "logout" : {
+      "agentName" : "windowsAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "@echo off\n\ncurl -k -L -s -S -X POST -m 60 -H \"X-Access-Token: %ACCESS_TOKEN%\" -H \"Accept: application/json\" -H \"Content-Type: application/json\" %JS7_API_SERVER_URL%/joc/api/authentication/logout\n",
+        "env" : {
+          "ACCESS_TOKEN" : "$access_token"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

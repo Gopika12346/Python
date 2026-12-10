@@ -1,0 +1,94 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Execute remote SSH command and display results",
+  "orderPreparation" : {
+    "parameters" : {
+      "command" : {
+        "type" : "String",
+        "default" : "'echo \"printing environment variables\"\nprintenv | sort\necho \"adding hostname $HOSTNAME to variable remote_hostname\"\necho \"remote_hostname=$HOSTNAME\" >> $JS7_RETURN_VALUES'"
+      },
+      "simulate_shell" : {
+        "type" : "Boolean",
+        "default" : "true"
+      },
+      "create_env_vars" : {
+        "type" : "Boolean",
+        "default" : "true"
+      },
+      "ignore_stderr" : {
+        "type" : "Boolean",
+        "default" : "true"
+      },
+      "log_level" : {
+        "type" : "String",
+        "default" : "\"info\"",
+        "list" : [ "\"info\"", "\"debug\"", "\"trace\"" ]
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default", "SSH-Connection-pass-or-key" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "execute-ssh",
+        "label" : "execute-ssh"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "display-results",
+        "label" : "display-results"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "execute-ssh" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.ssh.SSHJob",
+        "internalType" : "JITL"
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Execute commands or executable scripts by use of an SSH connection on a remote server.",
+      "documentationName" : "SSHJob",
+      "isNotRestartable" : false
+    },
+    "display-results" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"using workflow: $JS7_WORKFLOW_NAME\"\necho \"running job: $JS7_JOB_NAME\"\n\necho \"remote hostname: $REMOTE_HOSTNAME\"",
+        "env" : {
+          "REMOTE_HOSTNAME" : "$remote_hostname"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "title" : "Display Results",
+      "isNotRestartable" : false
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "priority" : {
+        "type" : "Number"
+      },
+      "queue_file" : {
+        "type" : "String"
+      },
+      "time_zone" : {
+        "type" : "String",
+        "default" : "\"Etc/UTC\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "check-priority-lock-1",
+            "label" : "check-priority-lock-1"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "FEAT-OrderPriorities-SharedLock-1",
+          "count" : 6
+        } ]
+      }, {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "check-priority-lock-2",
+            "label" : "check-priority-lock-2"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "FEAT-OrderPriorities-SharedLock-2",
+          "count" : 6
+        } ]
+      }, {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "check-priority-lock-3",
+            "label" : "check-priority-lock-3"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "FEAT-OrderPriorities-SharedLock-3",
+          "count" : 6
+        } ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "check-priority-lock-1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Order ID: $ORDER_ID\"\necho \"Priority: $PRIORITY\"\necho \"Queue file: $QUEUE_FILE\"\n\nif [ -z \"$TIME_ZONE\" ]\nthen\n    TIME_ZONE=\"${JS7_AGENT_TZ}\"\nfi\n\n# calculate effective date in the user's time zone\ncurrent_date=$(TZ=\"${TIME_ZONE}\" date +'%Y-%m-%d %H:%M:%S')\n\ntouch \"${QUEUE_FILE}\"\necho \"$current_date  $JOB_NAME  $PRIORITY  $ORDER_ID\" >> \"${QUEUE_FILE}\"\n\nsleep 10\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId",
+          "PRIORITY" : "$priority",
+          "QUEUE_FILE" : "$queue_file",
+          "JOB_NAME" : "$js7JobName",
+          "TIME_ZONE" : "$time_zone"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-priority-lock-2" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Order ID: $ORDER_ID\"\necho \"Priority: $PRIORITY\"\necho \"Queue file: $QUEUE_FILE\"\n\nif [ -z \"$TIME_ZONE\" ]\nthen\n    TIME_ZONE=\"${JS7_AGENT_TZ}\"\nfi\n\n# calculate effective date in the user's time zone\ncurrent_date=$(TZ=\"${TIME_ZONE}\" date +'%Y-%m-%d %H:%M:%S')\n\ntouch \"${QUEUE_FILE}\"\necho \"$current_date  $JOB_NAME  $PRIORITY  $ORDER_ID\" >> \"${QUEUE_FILE}\"\n\nsleep 5\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId",
+          "PRIORITY" : "$priority",
+          "QUEUE_FILE" : "$queue_file",
+          "JOB_NAME" : "$js7JobName"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-priority-lock-3" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Order ID: $ORDER_ID\"\necho \"Priority: $PRIORITY\"\necho \"Queue file: $QUEUE_FILE\"\n\nif [ -z \"$TIME_ZONE\" ]\nthen\n    TIME_ZONE=\"${JS7_AGENT_TZ}\"\nfi\n\n# calculate effective date in the user's time zone\ncurrent_date=$(TZ=\"${TIME_ZONE}\" date +'%Y-%m-%d %H:%M:%S')\n\ntouch \"${QUEUE_FILE}\"\necho \"$current_date  $JOB_NAME  $PRIORITY  $ORDER_ID\" >> \"${QUEUE_FILE}\"\n\nsleep 3\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId",
+          "PRIORITY" : "$priority",
+          "QUEUE_FILE" : "$queue_file",
+          "JOB_NAME" : "$js7JobName"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

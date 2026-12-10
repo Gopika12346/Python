@@ -1,0 +1,259 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Changes",
+            "label" : "Create-Changes"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Job-01",
+            "label" : "Check-Job-01"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$created_check == \"Dummy-Change-CONF\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "\"Create-Changes-Job failed\"",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Add-Objects-in-a-Change",
+            "label" : "Add-Objects-in-a-Change"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Job-02",
+            "label" : "Check-Job-02"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($config_length) != 20",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "\"Add-Objects-in-a-Change job failed\"",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Remove-Objects-from-a-Change",
+            "label" : "Remove-Objects-in-a-Change"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Job-03",
+            "label" : "Check-Job-03"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($config_length) != 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "\"Remove-Objects-from-a-Change-Job failed\"",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Changes",
+            "label" : "Delete-Changes"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "testcase failed",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "CONF-A-Resource-Lock"
+    } ]
+  } ],
+  "jobs" : {
+    "Create-Changes" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"store\\\": {\\n      \\\"name\\\": \\\"Dummy-Change-CONF\\\",\\n      \\\"title\\\": \\\"Dummy-Change\\\",\\n      \\\"state\\\": \\\"OPEN\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_var\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Job-01" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"names\\\": [\\n      \\\"Dummy-Change-CONF\\\"\\n    ],\\n    \\\"details\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"created_check\\\",\\n    \\\"path\\\": \\\".changes[0].name\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Objects-in-a-Change" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/change/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"change\\\": {\\n      \\\"name\\\": \\\"Dummy-Change-CONF\\\"\\n    },\\n    \\\"add\\\": [\\n      {\\n        \\\"objectType\\\": \\\"WORKFLOW\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"WORKFLOW\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"LOCK\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"LOCK\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"FILEORDERSOURCE\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"FILEORDERSOURCE\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"REPORT\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"REPORT\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_added\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Job-02" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"names\\\": [\\n      \\\"Dummy-Change-CONF\\\"\\n    ],\\n    \\\"details\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"created_check\\\",\\n    \\\"path\\\": \\\".changes[0].name\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"config_length\\\",\\n    \\\"path\\\": \\\".changes[0].configurations | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Remove-Objects-from-a-Change" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/change/remove\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"change\\\": {\\n      \\\"name\\\": \\\"Dummy-Change-CONF\\\"\\n    },\\n    \\\"remove\\\": [\\n      {\\n        \\\"objectType\\\": \\\"WORKFLOW\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"WORKFLOW\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"LOCK\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"LOCK\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"FILEORDERSOURCE\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"FILEORDERSOURCE\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"REPORT\\\",\\n        \\\"name\\\": \\\"Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"REPORT\\\",\\n        \\\"name\\\": \\\"Dummy-2-CONF\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_removed\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Job-03" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"names\\\": [\\n      \\\"Dummy-Change-CONF\\\"\\n    ],\\n    \\\"details\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"config_length\\\",\\n    \\\"path\\\": \\\".changes[0].configurations // [] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Changes" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"changes\\\": [\\n      {\\n        \\\"name\\\": \\\"Dummy-Change-CONF\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deleted\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

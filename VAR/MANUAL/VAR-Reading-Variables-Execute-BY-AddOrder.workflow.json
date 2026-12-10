@@ -1,0 +1,89 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "VAR_1" : {
+        "type" : "String",
+        "default" : "\"Value_1\""
+      },
+      "VAR_2" : {
+        "type" : "String",
+        "default" : "\"Value_2\""
+      },
+      "mail.smtp.host" : {
+        "type" : "String",
+        "default" : "\"MyMailID\""
+      },
+      "VAR_FUN" : {
+        "type" : "String",
+        "default" : "variable(\"VAR\", job=Display_Variables_job)"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_Referencing_Variables",
+        "label" : "Display_Referencing_Variables"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_Variable_Function",
+        "label" : "Display_Variable_Function"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Display_Referencing_Variables" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\necho \"Display Referencing Variables\"\necho \"Display the value of VAR_1= $VAR_1\"\necho \"Display the value of VAR_2= $VAR_2\"\necho \"Display the value of mail.smtp.host= $MAIL_ID\"",
+        "env" : {
+          "VAR_1" : "$`VAR_1`",
+          "VAR_2" : "${VAR_2}",
+          "MAIL_ID" : "${`mail.smtp.host`}"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_Variable_Function" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\necho \"Display the value of variable function VAR_FUN= $VAR_FUN\"",
+        "env" : {
+          "VAR_FUN" : "$VAR_FUN"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

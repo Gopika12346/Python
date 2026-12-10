@@ -1,0 +1,61 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "YADE-Client-manual-test-ftp" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Create_file",
+        "label" : "Create_file"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "YADE-Client",
+        "label" : "job"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Create_file" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nmkdir -p /var/sos-berlin.com/files/outgoing/smb2/move-local-smb2-filespecs\necho \"This testcase is local to SMB FileSpecs \" >> /var/sos-berlin.com/files/outgoing/smb2/move-local-smb2-filespecs/move-local-smb2-filespecs1.txt\necho \"This testcase is local to SMB FileSpecs \" >> /var/sos-berlin.com/files/outgoing/smb2/move-local-smb2-filespecs/move-local-smb2-filespecs2.txt\necho \"This testcase is local to SMB FileSpecs \" >> /var/sos-berlin.com/files/outgoing/smb2/move-local-smb2-filespecs/move-local-smb2-filespecs3.txt",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "YADE-Client" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n$JS7_YADE_BIN  --settings=\"$SMB\"  --profile test-move-local-smb2-copy-source-filespecs",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "YADE-Client-manual-test-smb" ],
+      "isNotRestartable" : false
+    }
+  }
+}

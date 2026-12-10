@@ -1,0 +1,429 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "agent_name" : {
+        "type" : "String",
+        "default" : "jobResourceVariable( 'agent_register_cluster', 'AGENT_NAME' )"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "agent_register_cluster" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_cluster_agents",
+    "label" : "store_cluster_agents"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_subagent_clusters",
+    "label" : "store_subagent_clusters"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_agent_status_info",
+    "label" : "get_agent_status_info"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_configuration",
+    "label" : "store_configuration"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "add_order",
+    "label" : "add_order"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "revoke-workflow",
+    "label" : "revoke-workflow"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_configuration",
+    "label" : "remove_configuration"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "revoke_cluster_agents",
+    "label" : "revoke_cluster_agents"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "revoke_subagent_clusters",
+    "label" : "revoke_subagent_clusters"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "disable_subagents",
+    "label" : "disable_subagents"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "enable_subagents",
+    "label" : "enable_subagents"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "delete_subagent_clusters",
+    "label" : "delete_subagent_clusters"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "delete_subagent",
+    "label" : "delete_subagent"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_agent_status_info_copy_1",
+    "label" : "get_agent_status_info_copy_1"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "unregister_controller",
+    "label" : "unregister_controller"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n##!include installPythonModules",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_cluster_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\n\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\nagent_cluster_id = os.environ.get(\"AGENT_CLUSTER_ID\")\nagent_cluster_name = os.environ.get(\"AGENT_CLUSTER_NAME\")\nsubagent_url = os.environ.get(\"SUBAGENT_URL\")\nprimary_subagent_id = os.environ.get(\"PRIMARY_SUBAGENT_ID\")\nprimary_subagent_url = os.environ.get(\"PRIMARY_SUBAGENT_URL\")\nsecondary_subagent_id = os.environ.get(\"SECONDARY_SUBAGENT_ID\")\nsecondary_subagent_url = os.environ.get(\"SECONDARY_SUBAGENT_URL\")\nagent_id = os.environ.get(\"AGENT_ID\")\nsubagent_id = os.environ.get(\"SUBAGENT_ID\")\nsubagent_url = os.environ.get(\"SUBAGENT_URL\")\ndirector_type = os.environ.get(\"DIRECTOR_TYPE\")\nok = client.agent.manage.store_cluster_agents(\n    controller_id=controller_id,\n    agents=[\n        js7.model.StoreClusterAgent(\n            id=agent_cluster_id,\n            name=agent_cluster_name,\n            subagents=[\n                js7.model.StoreSubagent(\n                    id=primary_subagent_id,\n                    url=primary_subagent_url,\n                    director_type=\"PRIMARY_DIRECTOR\"\n                ),\n                js7.model.StoreSubagent(\n                    id=secondary_subagent_id,\n                    url=secondary_subagent_url,\n                    director_type=\"SECONDARY_DIRECTOR\"\n                )\n            ]\n        )\n    ]\n)\n\nprint(\"Cluster Agent Stored:\", ok)\nok = client.agent.manage.store_subagents(\n    controller_id=controller_id,\n    agent_id=agent_cluster_id,\n    subagents=[\n        js7.model.StoreSubagent(\n            id=subagent_id,\n            url=subagent_url,\n            director_type=director_type\n        )\n    ]\n)\n\nprint(f\"Operation 'store_subagents' successful: {ok}\")\nok2 = client.agent.deploy.cluster_agents(\n    controller_id=controller_id,\n    agent_ids=[agent_cluster_id]\n)\n\nprint(\"Cluster Agent Deployed:\", ok2)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_subagent_clusters" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\n\n# Read arguments from JS7 Job Resource\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\n\ncluster_agent_id = os.environ.get(\"CLUSTER_AGENT_ID\")\nsubagent_cluster_id = os.environ.get(\"SUBAGENT_CLUSTER_ID\")\n\nprimary_agent_id = os.environ.get(\"PRIMARY_AGENT_ID\")\nsubagent_id = os.environ.get(\"SUBAGENT_ID\")\n\n\n# Step 1: Store Subagent Clusters\nok = client.agent.manage.store_subagent_clusters(\n    subagent_clusters=[\n        js7.model.SubagentCluster(\n            id=cluster_agent_id,\n            subagent_cluster_id=subagent_cluster_id,\n            subagent_ids=[\n                (primary_agent_id, 0),\n                (subagent_id, 0)\n            ]\n        )\n    ]\n)\n\nprint(f\"Operation 'store_subagent_clusters' successful: {ok}\")\n\n\nok = client.agent.deploy.subagent_clusters(\n    controller_id=controller_id,\n    subagent_cluster_ids=[subagent_cluster_id]\n)\n\nprint(f\"Operation 'deploy.subagent_clusters' successful: {ok}\")\n\nprint(\"Subagent cluster configuration and deployment completed successfully.\")\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_agent_status_info" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport json\n\n##!include agent_register_scriptinclude\n\n\ndef get_agents_status(client, controller_id, agent_ids):\n\n    ok = client.agent.manage.get_agents_status_info(\n        controller_id=controller_id,\n        agent_ids=agent_ids\n    )\n\n    json_result = json.dumps(ok, indent=4, default=str)\n\n    print(\"Cluster Agent Status Info:\")\n    print(json_result)\n\n    return ok\n\n\n# Read arguments from JS7 Job Resource\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\nagent_ids_env = os.environ.get(\"AGENT_IDS\", \"\")\n\nagent_ids = [\n    aid.strip()\n    for aid in agent_ids_env.split(\",\")\n    if aid.strip()\n]\n\n# Get cluster agent status\nresult = get_agents_status(\n    client=client,\n    controller_id=controller_id,\n    agent_ids=agent_ids\n)\n\nprint(\"Cluster agent status check completed.\")\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \nagent_name= os.environ.get(\"agent_name\")\nworkflow_payload = {\n    \"TYPE\": \"Workflow\",\n    \"version\": \"1.9.0\",\n    \"timeZone\": \"Asia/Kolkata\",\n    \"instructions\": [\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job1\",\n            \"label\": \"job1_label\"\n        },\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job2\",\n            \"label\": \"job2_label\"\n        }\n    ],\n    \"jobs\": {\n        \"job1\": {\n            \"agentName\": agent_name,\n            \"executable\": {\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"#!/bin/bash\\necho Hello JS7\",\n              \n            }\n        },\n        \"job2\": {\n            \"agentName\": agent_name,\n            \"executable\": {\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"#!/bin/bash\\necho Hello JS7\",\n            \n            }\n        }\n    }\n}\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\n\nresponse = client.inventory.manage.store_configuration(\n    configuration=js7.model.Configuration(\n        path=workflow_path,\n        object_type=js7.model.DeployObjectType.WORKFLOW,\n    ),\n    payload=workflow_payload,\n    no_invalid=True\n)\nprint(\"Stored:\", response)\n\nok = client.inventory.deploy.configurations(\n    controller_id=controller_id,\n    deploy=[\n        js7.model.DraftConfiguration(\n            path=workflow_path,\n            object_type=js7.model.DeployObjectType.WORKFLOW,\n        )\n    ]\n)\nprint(\"Workflow deployed successfully\", ok)\nPYEOF",
+        "env" : {
+          "agent_name" : "$agent_name",
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "add_order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \norder_ids = client.order.operate.add_orders(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    orders=[\n        js7.model.Order(\n            order_name=os.environ.get(\"ORDER_NAME\"),\n            workflow_path=os.environ.get(\"WORKFLOW_PATH\")\n        )\n    ]\n)\nprint(\"Created Order IDs:\", order_ids)\nreturn_values_file = os.environ.get(\"JS7_RETURN_VALUES\")\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revoke-workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude  \nworkflow_path  = os.environ.get(\"WORKFLOW_PATH\")\nobject_type    = os.environ.get(\"OBJECT_TYPE\")\ncontroller_id  = os.environ.get(\"JS7_CONTROLLER_ID\")\n\ndeploy_configs = [\n    js7.model.DeployConfiguration(\n        path=workflow_path,\n        object_type=object_type\n    )\n]\n\nok = client.inventory.manage.revoke_configurations_action(\n    controller_ids=[controller_id],\n    configurations=deploy_configs\n)\n\nprint(\"Workflow revoke status:\", ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude  \nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\nobject_type   = os.environ.get(\"OBJECT_TYPE\")\nobject_type_enum = js7.model.DeployObjectType[object_type]\n\nconfigs = [\n    js7.model.Configuration(\n        path=workflow_path,\n        object_type=object_type_enum\n    )\n]\n\nclient.inventory.manage.remove_configuration(\n    configurations=configs\n)\n\nprint(f\"Successfully removed configuration: {workflow_path} ({object_type})\")\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revoke_cluster_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude\n\nok = client.agent.manage.revoke_cluster_agents(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    agent_ids=[os.environ.get(\"AGENT_CLUSTER_ID\")]\n)\nprint(\"Cluster agent revoked:\", ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revoke_subagent_clusters" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude\n\nok = client.agent.manage.revoke_subagent_clusters(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    subagent_cluster_ids=[os.environ.get(\"SUBAGENT_CLUSTER_ID\")]\n)\nprint(\"Subagent cluster revoked:\", ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "disable_subagents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude\n\nok = client.agent.manage.disable_subagents(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    subagent_ids=[os.environ.get(\"SUBAGENT_ID\")]\n)\nprint(\"Subagent disabled:\", ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "enable_subagents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude\n\nok = client.agent.manage.enable_subagents(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    subagent_ids=[os.environ.get(\"SUBAGENT_ID\")]\n)\nprint(\"Subagent enabled:\", ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete_subagent_clusters" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude\n\nok = client.agent.manage.delete_subagent_clusters(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    subagent_cluster_ids=[os.environ.get(\"SUBAGENT_CLUSTER_ID\")]\n)\nprint(\"Subagent cluster deleted:\", ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete_subagent" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude\n\nok = client.agent.manage.delete_subagent(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    subagent_id=os.environ.get(\"SUBAGENT_ID\")\n)\nprint(\"Subagent deleted:\", ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_agent_status_info_copy_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude\nimport json\n\nstatus = client.agent.manage.get_agents_status_info(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\"),\n    agent_ids=[os.environ.get(\"AGENT_CLUSTER_ID\")]\n)\nprint(\"Agent status info:\")\nprint(json.dumps(status, indent=4, default=str))\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "unregister_controller" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude\n\nok = client.controller.manage.unregister_controller(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\")\n)\nprint(\"Controller unregistered:\", ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

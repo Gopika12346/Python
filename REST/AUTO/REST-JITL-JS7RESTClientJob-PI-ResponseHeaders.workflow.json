@@ -1,0 +1,115 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "checks processing of response headers",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-response-header",
+        "label" : "get-response-header"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$response_header_lower_case_long_option != \"application/json\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"reponse header 'content-type' from return variable 'response_header_lower_case_long_option' expected value 'application/json', found: ${response_header_lower_case_long_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$response_header_mixed_case_long_option != \"application/json\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"reponse header 'content-type' from return variable 'response_header_mixed_case_long_option' expected value 'application/json', found: ${response_header_mixed_case_long_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$response_header_lower_case_short_option != \"application/json\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"reponse header 'content-type' from return variable 'response_header_lower_case_short_option' expected value 'application/json', found: ${response_header_lower_case_short_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$response_header_mixed_case_short_option != \"application/json\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"reponse header 'content-type' from return variable 'response_header_mixed_case_short_option' expected value 'application/json', found: ${response_header_mixed_case_short_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$response_header_in_query != \"application/json\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"reponse header 'content-type' from return variable 'response_header_in_query' expected value 'application/json', found: ${response_header_in_query}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Test case failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "get-response-header" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "returnCodeMeaning" : {
+          "warning" : "0"
+        },
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/joc/license\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n    {\\n        \\\"name\\\": \\\"response_body\\\",\\n        \\\"path\\\": \\\".\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"response_header_lower_case_long_option\\\",\\n        \\\"path\\\": \\\"< --response-header=content-type || .js7ResponseHeader.\\\\\\\"content-type\\\\\\\" || --raw-output\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"response_header_mixed_case_long_option\\\",\\n        \\\"path\\\": \\\"< --response-header=Content-Type || .js7ResponseHeader.\\\\\\\"content-type\\\\\\\" || --raw-output\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"response_header_lower_case_short_option\\\",\\n        \\\"path\\\": \\\"< -s=content-type || .js7ResponseHeader.\\\\\\\"content-type\\\\\\\" || -r\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"response_header_mixed_case_short_option\\\",\\n        \\\"path\\\": \\\"< -s=Content-Type || .js7ResponseHeader.\\\\\\\"content-type\\\\\\\" || -r\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"response_header_in_query\\\",\\n        \\\"path\\\": \\\"< -s || .js7ResponseHeader.\\\\\\\"content-type\\\\\\\" || -r\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"response_header_multi_in_query\\\",\\n        \\\"path\\\": \\\"< -s || .js7ResponseHeader.\\\\\\\"content-type\\\\\\\", .js7ResponseHeader.\\\\\\\"content-length\\\\\\\"\\\"\\n    }\\n]\"",
+          "log_level" : "\"info\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

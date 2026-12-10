@@ -1,0 +1,296 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "checks processing of response body from task logs",
+  "orderPreparation" : {
+    "parameters" : {
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"/Test/REST/AUTO/REST-RunningTaskLog-Unix\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "add-order",
+        "label" : "add-order"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2",
+        "label" : "sleep"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-order-history",
+        "label" : "get-order-history"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-order-log",
+        "label" : "get-order-log"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$complete.toBoolean == true",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Test case failed: no running order log",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "login",
+        "label" : "login"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-task-log",
+        "label" : "get-task-log"
+      }, {
+        "TYPE" : "Cycle",
+        "cycleWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-task-log-running",
+            "label" : "get-task-log-running"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$complete.toBoolean",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Break"
+              } ]
+            }
+          } ]
+        },
+        "schedule" : {
+          "schemes" : [ {
+            "repeat" : {
+              "TYPE" : "Continuous",
+              "pause" : 1
+            },
+            "admissionTimeScheme" : {
+              "periods" : [ {
+                "TYPE" : "DailyPeriod",
+                "secondOfDay" : 0,
+                "duration" : 86400
+              } ]
+            }
+          } ]
+        },
+        "onlyOnePeriod" : false
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$accessToken != \"\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "logout",
+            "label" : "logout-success"
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "If",
+            "predicate" : "variable(\"order_id\", default=\"\").toString != \"\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "cancel-order",
+                "label" : "cancel-order-catch"
+              } ]
+            }
+          }, {
+            "TYPE" : "If",
+            "predicate" : "variable(\"accessToken\", default=\"\").toString != \"\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "logout",
+                "label" : "logout-catch"
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ ]
+        }
+      }, {
+        "TYPE" : "Finish",
+        "message" : "Test case failed: ${lastError}",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "cancel-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [${order_id}],\\n    \\\"kill\\\": true,\\n    \\\"deep\\\": true,\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"order cancelled by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "logout" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"$(jobResourceVariable('Test-AuthenticationSettings', 'js7.api-server.url'))/joc/api/authentication/logout\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"Content-Type\\\",\\n      \\\"value\\\": \\\"application/json\\\"\\n    },\\n    {\\n      \\\"key\\\": \\\"X-Access-Token\\\",\\n      \\\"value\\\": \\\"${accessToken}\\\"\\n    }\\n  ],\\n  \\\"body\\\": {}\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "add-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"Authorization\\\",\\n      \\\"value\\\": \\\"$(jobResourceVariable('Test-AuthenticationSettings', 'js7.api-server.authorization-header'))\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"JS7RESTClientJob-1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"1 order added to workflow [${workflow}] by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id\\\",\\n    \\\"path\\\": \\\".orderIds[]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-history" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderId\\\": ${order_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"task_id\\\",\\n    \\\"path\\\": \\\".children[0].task.taskId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"history_id\\\",\\n    \\\"path\\\": \\\".historyId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-log" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/log\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${history_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"complete\\\",\\n    \\\"path\\\": \\\".complete\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"event_id\\\",\\n    \\\"path\\\": \\\".eventId // empty\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"task_id\\\",\\n    \\\"path\\\": \\\".logEvents[-1] | select(.logEvent == \\\\\\\"OrderProcessingStarted\\\\\\\") | .taskId // empty\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "login" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"$(jobResourceVariable('Test-AuthenticationSettings', 'js7.api-server.url'))/joc/api/authentication/login\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"Authorization\\\",\\n      \\\"value\\\": \\\"$(jobResourceVariable('Test-AuthenticationSettings', 'js7.api-server.authorization-header'))\\\"\\n    },\\n    {\\n      \\\"key\\\": \\\"Content-Type\\\",\\n      \\\"value\\\": \\\"application/json\\\"\\n    }\\n  ],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"accessToken\\\",\\n    \\\"path\\\": \\\".accessToken || --raw-output\\\"\\n  }\\n]\"",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-task-log" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"$(jobResourceVariable('Test-AuthenticationSettings', 'js7.api-server.url'))/joc/api/task/log\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"Accept\\\",\\n      \\\"value\\\": \\\"application/json\\\"\\n    },\\n    {\\n      \\\"key\\\": \\\"Content-Type\\\",\\n      \\\"value\\\": \\\"application/json\\\"\\n    },\\n    {\\n      \\\"key\\\": \\\"X-Access-Token\\\",\\n      \\\"value\\\": \\\"${accessToken}\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"taskId\\\": \\\"${task_id}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"event_id\\\",\\n    \\\"path\\\": \\\"< --response-header=X-Log-Event-Id || .js7ResponseHeader.\\\\\\\"x-log-event-id\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"task_log_output\\\",\\n    \\\"path\\\": \\\"< plain:\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-task-log-running" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"$(jobResourceVariable('Test-AuthenticationSettings', 'js7.api-server.url'))/joc/api/task/log/running\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"Content-Type\\\",\\n      \\\"value\\\": \\\"application/json\\\"\\n    },\\n    {\\n      \\\"key\\\": \\\"X-Access-Token\\\",\\n      \\\"value\\\": \\\"${accessToken}\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"taskId\\\": ${task_id},\\n    \\\"eventId\\\": ${event_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n    {\\n        \\\"name\\\": \\\"complete\\\",\\n        \\\"path\\\": \\\".complete\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"event_id\\\",\\n        \\\"path\\\": \\\".eventId // empty\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"task_log_output\\\",\\n        \\\"path\\\": \\\"if has(\\\\\\\"log\\\\\\\") then .log else \\\\\\\"\\\\\\\" end || -r\\\"\\n    }\\n]\"",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

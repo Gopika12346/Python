@@ -1,0 +1,93 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "validity_days" : {
+        "type" : "Number",
+        "default" : "60"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default", "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "check-license",
+        "label" : "check-license"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode == 2 || $returnCode == 3",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "send-mail",
+            "label" : "send-mail"
+          }, {
+            "TYPE" : "Finish",
+            "message" : "'license expiring'",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "check-license" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# common options for connection to JS7 REST API\nrequest_options=(--url=$JS7_JOC_URL --user=root --password=root)\n \n# check license\nresult=$(/opt/sos-berlin.com/js7/js7.unix_shell_cli/bin/operate-joc.sh check-license \"${request_options[@]}\" --validity-days=\"${VALIDITY_DAYS}\")\nrc=$?\necho \"${result}\"\n\nif [ \"${rc}\" -eq 2 ]; then\n    echo \"subject=JS7 JobScheduler Notification: license expired\" >> $JS7_RETURN_VALUES\n    echo \"body=base64:$(echo \"${result}\" | base64 --wrap=0)\" >> $JS7_RETURN_VALUES\nfi\n\nif [ \"${rc}\" -eq 3 ]; then\n    echo \"subject=JS7 JobScheduler Notification: license expiration warning\" >> $JS7_RETURN_VALUES\n    echo \"body=base64:$(echo \"${result}\" | base64 --wrap=0)\" >> $JS7_RETURN_VALUES\nfi\n\nexit \"${rc}\"",
+        "env" : {
+          "VALIDITY_DAYS" : "$validity_days"
+        },
+        "v1Compatible" : false,
+        "returnCodeMeaning" : {
+          "success" : "0,2,3",
+          "warning" : "2,3"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "send-mail" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.mail.MailJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "to" : "\"info@sos-berlin.com\"",
+          "subject" : "$subject",
+          "body" : "$body"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "Default", "eMailDefault" ],
+      "isNotRestartable" : false
+    }
+  }
+}

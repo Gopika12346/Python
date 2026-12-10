@@ -1,0 +1,90 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "DEP-W3_FileOrderSource",
+  "orderPreparation" : {
+    "parameters" : {
+      "file" : {
+        "type" : "String"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "ConsumeNotices",
+            "noticeBoardNames" : "'DEP-NoticeBoard1'",
+            "subworkflow" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "job1",
+                "label" : "job1"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "remove_file",
+                "label" : "remove_file"
+              } ]
+            },
+            "whenNotAnnounced" : "Wait"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "DEP-ResourceLock1"
+        } ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "job1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "echo \"Hello\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "DEP-JobResource2" ],
+      "isNotRestartable" : false
+    },
+    "remove_file" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.file.RemoveFileJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "source_file" : "$file"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "DEP-JobResource2" ],
+      "title" : "Remove one or more files",
+      "documentationName" : "RemoveFileJob",
+      "isNotRestartable" : false
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "version" : "1.9.2",
+  "executable" : {
+    "TYPE" : "ShellScriptExecutable",
+    "script" : "#!/bin/bash\n\n##!include YADE-SetOptions \n\n$JS7_YADE_BIN \\\n  --settings=\"${SETTINGS}\" \\\n  --profile=\"${transfer_profile}\"-\"${JS7_JOB_NAME}\" \\\n  \"${yade_options[@]}\"",
+    "env" : {
+      "transfer_profile" : "$transfer_profile",
+      "transfer_host" : "$transfer_host",
+      "log_level" : "$log_level",
+      "source_dir" : "$source_dir",
+      "source_file_path" : "$source_file_path",
+      "source_file_spec" : "$source_file_spec",
+      "source_file_list" : "$source_file_list",
+      "source_excluded_directories" : "$source_excluded_directories",
+      "source_recursive" : "$source_recursive",
+      "target_dir" : "$target_dir",
+      "JS7_JOB_NAME" : "$js7JobName"
+    },
+    "v1Compatible" : false
+  },
+  "skipIfNoAdmissionForOrderDay" : false,
+  "killAtEndOfAdmissionPeriod" : false,
+  "parallelism" : 100,
+  "graceTimeout" : 1,
+  "failOnErrWritten" : true,
+  "warnOnErrWritten" : false,
+  "arguments" : { },
+  "title" : "Get list of source files",
+  "documentationName" : "YADEJob",
+  "hash" : "0865f375f198bef6e20bda67475c725218a71c25428b99cbdd2907172fdddebf",
+  "isNotRestartable" : false
+}

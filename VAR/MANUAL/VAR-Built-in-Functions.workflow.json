@@ -1,0 +1,175 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "DB_NAME_VAR" : {
+        "type" : "String",
+        "default" : "jobResourceVariable( 'VAR-Built-in-Functions-JB', 'dbName' )"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default", "VAR-Built-in-Functions-JB" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_BFunc_env",
+        "label" : "Display_BFunc_env"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_BFunc_now",
+        "label" : "Display_BFunc_now"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_BFunc_scheduledOrEmpty",
+        "label" : "Display_BFunc_scheduledOrEmpty"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_BFunc_replaceAll",
+        "label" : "Display_BFunc_replaceAll"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_BFunc_jobResourceVariable",
+        "label" : "Display_BFunc_jobResourceVariable"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_BFunc_JobResource",
+        "label" : "Display_BFunc_JobResource"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_BFunc_toFile",
+        "label" : "Display_BFunc_toFile"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Display_BFunc_env" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Display Built-in Functions env()\"\n\necho Java_Home= $JAVA_HOME\necho Agent_Hostname= $JS7_AGENT_HOSTNAME\necho Agent_Port= $JS7_AGENT_PORT",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_BFunc_now" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Display Built-in Functions now()\"\n\necho Job_Start_Date= $JS7_JOBSTART_DATE\necho Job_Start_Year= $JS7_JOBSTART_YEAR\necho Job_Start_Month= $JS7_JOBSTART_MONTH\necho Job_Start_Day= $JS7_JOBSTART_DAY\necho Job_Start_Hour= $JS7_JOBSTART_HOUR\necho Job_Start_Minute= $JS7_JOBSTART_MINUTE\necho Job_Start_Second= $JS7_JOBSTART_SECOND\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_BFunc_scheduledOrEmpty" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Display Built-in Functions scheduledOrEmpty()\"\n\necho Scheduled_Date= $JS7_SCHEDULED_DATE\necho Scheduled_Year= $JS7_SCHEDULED_YEAR\necho Scheduled_Month= $JS7_SCHEDULED_MONTH\necho Scheduled_Day= $JS7_SCHEDULED_DAY\necho Scheduled_Hour= $JS7_SCHEDULED_HOUR\necho Scheduled_Minute= $JS7_SCHEDULED_MINUTE\necho Scheduled_Second= $JS7_SCHEDULED_SECOND",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_BFunc_replaceAll" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Display Built-in Functions replaceAll()\"\n\necho Order_Id= $JS7_ORDER_ID\necho Replace_Order_Id= $JS7_REPLACEMENT\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_BFunc_jobResourceVariable" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Display Built-in Functions jobResourceVariable()\"\n\necho Database_Name= $DB_NAME_VAR",
+        "env" : {
+          "DB_NAME_VAR" : "$DB_NAME_VAR"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_BFunc_JobResource" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Display Built-in Functions JobResource()\"\n\necho Database_Password= $DB_PASS_VAR\n",
+        "env" : {
+          "DB_PASS_VAR" : "JobResource:VAR-Built-in-Functions-JB:dbPassword"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Display_BFunc_toFile" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Display Built-in Functions toFile()\"\n\necho Store_String_To_File= $TO_FILE",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

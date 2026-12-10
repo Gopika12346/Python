@@ -1,0 +1,514 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Kolkata",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "release_jobtemp",
+        "label" : "release_jobtemp"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "workflow-sync-check",
+        "label" : "workflow-sync-check"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "updating-jobtemplate",
+        "label" : "updating-jobtemplate"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "release_jobtemp_1",
+        "label" : "release_jobtemp_1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "update-jobs-from-templates",
+        "label" : "update-jobs-from-templates"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$workflow_1 != ''\"/Test/CONF/Job-Template-1/JobTemplate-1.1\"'' || $workflow_2 != ''\"/Test/CONF/Job-Template-1/JobTemplate-1.2\"''",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"update-jobs-from-templates job failed\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "read_configuration_1",
+        "label" : "read_configuration_1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "if-condition",
+        "label" : "if-condition"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "updating-jobtemplate-1",
+        "label" : "updating-jobtemplate-1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "release_jobtemp_2",
+        "label" : "release_jobtemp_2"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "apply_template_to_jobs",
+        "label" : "propagate_job_after"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "read_configuration_2",
+        "label" : "read_configuration_2"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "if-condition-check",
+        "label" : "if-condition-check"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "read_configuration_3",
+        "label" : "read_configuration_3"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "if-condition-check-1",
+        "label" : "if-condition-check-1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "revert-changes-jobtemplate",
+        "label" : "revert-changes"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "release_jobtemp_3",
+        "label" : "release_jobtemp_3"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "revert-changes-workflow",
+        "label" : "revert-changes-workflow"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "release_jobtemp" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [\\n      {\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n        \\\"path\\\": \\\"/Test/CONF/Job-Template-1/Job-Template\\\"\\n      }\\n    ],\\n    \\\"transactionId\\\": \\\"afe5edb7-dee2-4440-9851-26f2a1a9f623\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "workflow-sync-check" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflows/update\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"overwriteNotification\\\": false,\\n    \\\"overwriteAdmissionTime\\\": false,\\n    \\\"overwriteValues\\\": false,\\n    \\\"propagateOptionalArguments\\\": false,\\n    \\\"folder\\\": \\\"/Test/CONF/Job-Template-1\\\",\\n    \\\"recursive\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"STATE\\\",\\n    \\\"path\\\": \\\".workflows[0].jobs.job.state._text\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "updating-jobtemplate" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n      \\\"killAtEndOfAdmissionPeriod\\\": false,\\n      \\\"parallelism\\\": 5,\\n      \\\"graceTimeout\\\": 1,\\n      \\\"failOnErrWritten\\\": false,\\n      \\\"warnOnErrWritten\\\": false,\\n      \\\"isNotRestartable\\\": false,\\n      \\\"executable\\\": {\\n        \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n        \\\"script\\\": \\\"Testing JobTemplate\\\",\\n        \\\"env\\\": {\\n          \\\"var\\\": \\\"\\\\\\\"testing\\\\\\\"\\\"\\n        },\\n        \\\"v1Compatible\\\": false\\n      },\\n      \\\"arguments\\\": {\\n        \\\"var\\\": {\\n          \\\"type\\\": \\\"String\\\",\\n          \\\"default\\\": \\\"\\\\\\\"testing\\\\\\\"\\\"\\n        }\\n      },\\n      \\\"notification\\\": {\\n        \\\"mail\\\": {\\n          \\\"to\\\": \\\"hellogopika@gmail.com\\\"\\n        },\\n        \\\"types\\\": [\\n          \\\"WARNING\\\",\\n          \\\"SUCCESS\\\"\\n        ]\\n      },\\n      \\\"jobResourceNames\\\": [\\n        \\\"jobr\\\"\\n      ],\\n      \\\"title\\\": \\\"This is a jobtemplate\\\",\\n      \\\"admissionTimeScheme\\\": {\\n        \\\"restrictedSchemes\\\": [\\n          {\\n            \\\"restriction\\\": {\\n              \\\"TYPE\\\": \\\"MonthRestriction\\\",\\n              \\\"months\\\": [\\n                8\\n              ]\\n            },\\n            \\\"periods\\\": [\\n              {\\n                \\\"TYPE\\\": \\\"WeekdayPeriod\\\",\\n                \\\"secondOfWeek\\\": 169200,\\n                \\\"duration\\\": 86400\\n              },\\n              {\\n                \\\"TYPE\\\": \\\"WeekdayPeriod\\\",\\n                \\\"secondOfWeek\\\": 255600,\\n                \\\"duration\\\": 86400\\n              },\\n              {\\n                \\\"TYPE\\\": \\\"WeekdayPeriod\\\",\\n                \\\"secondOfWeek\\\": 342000,\\n                \\\"duration\\\": 86400\\n              }\\n            ]\\n          }\\n        ],\\n        \\\"periods\\\": []\\n      }\\n    },\\n    \\\"path\\\": \\\"/Test/CONF/Job-Template-1/Job-Template\\\",\\n    \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"STATE\\\",\\n    \\\"path\\\": \\\".state\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "release_jobtemp_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [\\n      {\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n        \\\"path\\\": \\\"/Test/CONF/Job-Template-1/Job-Template\\\"\\n      }\\n    ],\\n    \\\"transactionId\\\": \\\"afe5edb7-dee2-4440-9851-26f2a1a9f623\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "update-jobs-from-templates" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflows/update\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"overwriteNotification\\\": true,\\n    \\\"overwriteAdmissionTime\\\": true,\\n    \\\"overwriteValues\\\": true,\\n    \\\"propagateOptionalArguments\\\": true,\\n    \\\"folder\\\": \\\"/Test/CONF/Job-Template-1\\\",\\n    \\\"recursive\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"TEXT\\\",\\n    \\\"path\\\": \\\".workflows[2].state._text\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow_1\\\",\\n    \\\"path\\\": \\\".workflows[0].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow_2\\\",\\n    \\\"path\\\": \\\".workflows[1].path\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "read_configuration_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/read/configuration\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"/Test/CONF/Job-Template-1/JobTemplate-1.1\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"test_parallelism\\\",\\n    \\\"path\\\": \\\".configuration.jobs.job.parallelism\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"test_script\\\",\\n    \\\"path\\\": \\\".configuration.jobs.job.executable.script\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"test_period_length\\\",\\n    \\\"path\\\": \\\".configuration.jobs.job.admissionTimeScheme.restrictedSchemes[0].periods | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "if-condition" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"===== Actual values =====\"\necho \"Parallelism: $TEST_PARALLELISM\"\necho \"Script: $TEST_SCRIPT\"\necho \"Period Length: $TEST_PERIOD_LENGTH\"\n\nEXPECTED_PARALLELISM=\"5\"\nEXPECTED_SCRIPT=\"Testing JobTemplate\"\nEXPECTED_PERIOD_LENGTH=\"3\"\n\n# Remove surrounding double quotes from the script value\nACTUAL_SCRIPT=\"${TEST_SCRIPT#\\\"}\"\nACTUAL_SCRIPT=\"${ACTUAL_SCRIPT%\\\"}\"\n\nif [ \"$TEST_PARALLELISM\" = \"5\" ] && \\\n[ \"$ACTUAL_SCRIPT\" = \"Testing JobTemplate\" ] && \\\n[ \"$TEST_PERIOD_LENGTH\" = \"3\" ]; then\n    echo \"All values match.\"\nelse\n    echo \"Values do not match.\"\n    exit 1\nfi",
+        "env" : {
+          "TEST_PARALLELISM" : "$test_parallelism",
+          "TEST_SCRIPT" : "$test_script",
+          "TEST_PERIOD_LENGTH" : "$test_period_length"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "updating-jobtemplate-1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n      \\\"killAtEndOfAdmissionPeriod\\\": false,\\n      \\\"parallelism\\\": 50,\\n      \\\"graceTimeout\\\": 1,\\n      \\\"failOnErrWritten\\\": false,\\n      \\\"warnOnErrWritten\\\": false,\\n      \\\"isNotRestartable\\\": false,\\n      \\\"executable\\\": {\\n        \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n        \\\"script\\\": \\\"Testing JobTemplate propagate\\\",\\n        \\\"env\\\": {\\n          \\\"var\\\": \\\"\\\\\\\"testing\\\\\\\"\\\"\\n        },\\n        \\\"v1Compatible\\\": false\\n      },\\n      \\\"arguments\\\": {\\n        \\\"var\\\": {\\n          \\\"type\\\": \\\"String\\\",\\n          \\\"default\\\": \\\"\\\\\\\"testing\\\\\\\"\\\"\\n        }\\n      },\\n      \\\"notification\\\": {\\n        \\\"mail\\\": {\\n          \\\"to\\\": \\\"hellogopika@gmail.com\\\"\\n        },\\n        \\\"types\\\": [\\n          \\\"WARNING\\\",\\n          \\\"SUCCESS\\\"\\n        ]\\n      },\\n      \\\"jobResourceNames\\\": [\\n        \\\"jobr\\\"\\n      ],\\n      \\\"title\\\": \\\"This is a jobtemplate\\\",\\n      \\\"admissionTimeScheme\\\": {\\n        \\\"restrictedSchemes\\\": [\\n          {\\n            \\\"restriction\\\": {\\n              \\\"TYPE\\\": \\\"MonthRestriction\\\",\\n              \\\"months\\\": [\\n                9\\n              ]\\n            },\\n            \\\"periods\\\": [\\n              {\\n                \\\"TYPE\\\": \\\"WeekdayPeriod\\\",\\n                \\\"secondOfWeek\\\": 169200,\\n                \\\"duration\\\": 86400\\n              },\\n              {\\n                \\\"TYPE\\\": \\\"WeekdayPeriod\\\",\\n                \\\"secondOfWeek\\\": 255600,\\n                \\\"duration\\\": 86400\\n              }\\n            ]\\n          }\\n        ],\\n        \\\"periods\\\": []\\n      }\\n    },\\n    \\\"path\\\": \\\"/Test/CONF/Job-Template-1/Job-Template\\\",\\n    \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"STATE\\\",\\n    \\\"path\\\": \\\".state\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "release_jobtemp_2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [\\n      {\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n        \\\"path\\\": \\\"/Test/CONF/Job-Template-1/Job-Template\\\"\\n      }\\n    ],\\n    \\\"transactionId\\\": \\\"afe5edb7-dee2-4440-9851-26f2a1a9f623\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "apply_template_to_jobs" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/job_templates/propagate\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"overwriteNotification\\\": true,\\n    \\\"overwriteAdmissionTime\\\": true,\\n    \\\"overwriteValues\\\": true,\\n    \\\"propagateOptionalArguments\\\": true,\\n    \\\"jobTemplates\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Job-Template-1/Job-Template\\\",\\n        \\\"workflows\\\": [\\n          \\\"/Test/CONF/Job-Template-1/JobTemplate-1.1\\\",\\n          \\\"/Test/CONF/Job-Template-1/JobTemplate-1.2\\\",\\n          \\\"/Test/CONF/Job-Template-1/JobTemplate-2.1\\\",\\n          \\\"/Test/CONF/Job-Template-1/JobTemplate-2.2\\\"\\n        ]\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"STATE\\\",\\n    \\\"path\\\": \\\".workflows[0].state._text\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "read_configuration_2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/read/configuration\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"/Test/CONF/Job-Template-1/JobTemplate-1.2\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"parallelism\\\",\\n    \\\"path\\\": \\\".configuration.jobs.job.parallelism\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"month\\\",\\n    \\\"path\\\": \\\".configuration.jobs.job.admissionTimeScheme.restrictedSchemes[0].restriction.months\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"script\\\",\\n    \\\"path\\\": \\\".configuration.jobs.job.executable.script\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "if-condition-check" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"===== Actual values =====\"\necho \"Parallelism: $TEST_PARALLELISM\"\necho \"Script: $TEST_SCRIPT\"\necho \"Month: $TEST_MONTH\"\n\nEXPECTED_PARALLELISM=\"50\"\nEXPECTED_SCRIPT=\"Testing JobTemplate propagate\"\nEXPECTED_MONTH=\"9\"\n\n# Remove surrounding double quotes from script\nACTUAL_SCRIPT=\"${TEST_SCRIPT#\\\"}\"\nACTUAL_SCRIPT=\"${ACTUAL_SCRIPT%\\\"}\"\n\n# Remove array brackets and spaces from month\nACTUAL_MONTH=\"${TEST_MONTH#[}\"\nACTUAL_MONTH=\"${ACTUAL_MONTH%]}\"\nACTUAL_MONTH=\"$(echo \"$ACTUAL_MONTH\" | tr -d ' ')\"\n\necho \"===== Values used for comparison =====\"\necho \"Parallelism: [$TEST_PARALLELISM]\"\necho \"Script: [$ACTUAL_SCRIPT]\"\necho \"Month: [$ACTUAL_MONTH]\"\n\nif [ \"$TEST_PARALLELISM\" = \"$EXPECTED_PARALLELISM\" ] && \\\n[ \"$ACTUAL_SCRIPT\" = \"$EXPECTED_SCRIPT\" ] && \\\n[ \"$ACTUAL_MONTH\" = \"$EXPECTED_MONTH\" ]; then\n    echo \"All values match.\"\n    exit 0\nelse\n    echo \"Values do not match.\"\n    exit 1\nfi",
+        "env" : {
+          "TEST_PARALLELISM" : "$parallelism",
+          "TEST_SCRIPT" : "$script",
+          "TEST_MONTH" : "$month",
+          "TEST_PERIOD_LENGTH" : "$test_period_length"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "read_configuration_3" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/read/configuration\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"/Test/CONF/Job-Template-2/JobTemplate-2.1\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"parallelism\\\",\\n    \\\"path\\\": \\\".configuration.jobs.job.parallelism\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"month\\\",\\n    \\\"path\\\": \\\".configuration.jobs.job.admissionTimeScheme.restrictedSchemes[0].restriction.months\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"script\\\",\\n    \\\"path\\\": \\\".configuration.jobs.job.executable.script\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "if-condition-check-1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"===== Actual values =====\"\necho \"Parallelism: $TEST_PARALLELISM\"\necho \"Script: $TEST_SCRIPT\"\necho \"Month: $TEST_MONTH\"\n\nEXPECTED_PARALLELISM=\"50\"\nEXPECTED_SCRIPT=\"Testing JobTemplate propagate\"\nEXPECTED_MONTH=\"9\"\n\n# Remove surrounding double quotes from script\nACTUAL_SCRIPT=\"${TEST_SCRIPT#\\\"}\"\nACTUAL_SCRIPT=\"${ACTUAL_SCRIPT%\\\"}\"\n\n# Remove array brackets and spaces from month\nACTUAL_MONTH=\"${TEST_MONTH#[}\"\nACTUAL_MONTH=\"${ACTUAL_MONTH%]}\"\nACTUAL_MONTH=\"$(echo \"$ACTUAL_MONTH\" | tr -d ' ')\"\n\necho \"===== Values used for comparison =====\"\necho \"Parallelism: [$TEST_PARALLELISM]\"\necho \"Script: [$ACTUAL_SCRIPT]\"\necho \"Month: [$ACTUAL_MONTH]\"\n\nif [ \"$TEST_PARALLELISM\" = \"$EXPECTED_PARALLELISM\" ] && \\\n[ \"$ACTUAL_SCRIPT\" = \"$EXPECTED_SCRIPT\" ] && \\\n[ \"$ACTUAL_MONTH\" = \"$EXPECTED_MONTH\" ]; then\n    echo \"All values match.\"\n    exit 0\nelse\n    echo \"Values do not match.\"\n    exit 1\nfi",
+        "env" : {
+          "TEST_PARALLELISM" : "$parallelism",
+          "TEST_SCRIPT" : "$script",
+          "TEST_MONTH" : "$month"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revert-changes-jobtemplate" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n      \\\"killAtEndOfAdmissionPeriod\\\": false,\\n      \\\"parallelism\\\": 10,\\n      \\\"graceTimeout\\\": 1,\\n      \\\"failOnErrWritten\\\": false,\\n      \\\"warnOnErrWritten\\\": false,\\n      \\\"isNotRestartable\\\": false,\\n      \\\"executable\\\": {\\n        \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n        \\\"script\\\": \\\"Testing\\\",\\n        \\\"env\\\": {\\n          \\\"var\\\": \\\"\\\\\\\"testing\\\\\\\"\\\"\\n        },\\n        \\\"v1Compatible\\\": false\\n      },\\n      \\\"arguments\\\": {\\n        \\\"var\\\": {\\n          \\\"type\\\": \\\"String\\\",\\n          \\\"default\\\": \\\"\\\\\\\"testing\\\\\\\"\\\"\\n        }\\n      },\\n      \\\"notification\\\": {\\n        \\\"mail\\\": {\\n          \\\"to\\\": \\\"hellogopika@gmail.com\\\"\\n        },\\n        \\\"types\\\": [\\n          \\\"WARNING\\\",\\n          \\\"SUCCESS\\\"\\n        ]\\n      },\\n      \\\"jobResourceNames\\\": [\\n        \\\"jobr\\\"\\n      ],\\n      \\\"title\\\": \\\"This is a jobtemplate\\\",\\n      \\\"admissionTimeScheme\\\": {\\n        \\\"restrictedSchemes\\\": [\\n          {\\n            \\\"restriction\\\": {\\n              \\\"TYPE\\\": \\\"MonthRestriction\\\",\\n              \\\"months\\\": [\\n                8\\n              ]\\n            },\\n            \\\"periods\\\": [\\n              {\\n                \\\"TYPE\\\": \\\"WeekdayPeriod\\\",\\n                \\\"secondOfWeek\\\": 169200,\\n                \\\"duration\\\": 86400\\n              }\\n            ]\\n          }\\n        ],\\n        \\\"periods\\\": []\\n      }\\n    },\\n    \\\"path\\\": \\\"/Test/CONF/Job-Template-1/Job-Template\\\",\\n    \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "release_jobtemp_3" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [\\n      {\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n        \\\"path\\\": \\\"/JTMP/JTMP-1/JTMP\\\"\\n      }\\n    ],\\n    \\\"transactionId\\\": \\\"afe5edb7-dee2-4440-9851-26f2a1a9f623\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "revert-changes-workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/job_templates/propagate\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"overwriteNotification\\\": true,\\n    \\\"overwriteAdmissionTime\\\": true,\\n    \\\"overwriteValues\\\": true,\\n    \\\"propagateOptionalArguments\\\": true,\\n    \\\"jobTemplates\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Job-Template-1/Job-Template\\\",\\n        \\\"workflows\\\": [\\n          \\\"/Test/CONF/Job-Template-1/JobTemplate-1.1\\\",\\n          \\\"/Test/CONF/Job-Template-1/JobTemplate-1.2\\\",\\n          \\\"/Test/CONF/Job-Template-1/JobTemplate-2.1\\\",\\n          \\\"/Test/CONF/Job-Template-1/JobTemplate-2.2\\\"\\n        ]\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"STATE\\\",\\n    \\\"path\\\": \\\".workflows[0].state._text\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

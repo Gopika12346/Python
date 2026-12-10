@@ -1,0 +1,61 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "createCalendar",
+        "label" : "createCalendar"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "checkCalendar",
+        "label" : "checkCalendar"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "createCalendar" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\nAdd-JS7InventoryItem -Path $env:DPL_FOLDER/DPL-1.3.1 -Type 'WORKINGDAYSCALENDAR' -Item ( '{\n  \"version\": \"1.7.4\",\n  \"type\": \"WORKINGDAYSCALENDAR\",\n  \"includes\": {\n    \"weekdays\": [\n      {\n        \"days\": [\n          0,\n          1,\n          2,\n          3,\n          4,\n          5,\n          6\n        ]\n      }\n    ]\n  }\n}' | ConvertFrom-Json )\n\nPublish-JS7ReleasableItem -Path $env:DPL_FOLDER/DPL-1.3.1 -Type 'WORKINGDAYSCALENDAR'\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "checkCalendar" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\nGet-JS7InventoryItem -Path $env:DPL_FOLDER/DPL-1.3.1 -Type WORKINGDAYSCALENDAR\nif ($?) {\n    Disconnect-JS7\n} else {\n    Disconnect-JS7\n    exit 9\n}",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

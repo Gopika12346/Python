@@ -1,0 +1,248 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Calcutta",
+  "orderPreparation" : {
+    "parameters" : {
+      "agent_name" : {
+        "type" : "String",
+        "default" : "jobResourceVariable( 'inventory_operations_deploy', 'AGENT_NAME' )"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "inventory_operations_deploy" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_configuration",
+    "label" : "store_configuration"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "validate_configuration",
+    "label" : "validate_configuration"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "deploy_config",
+    "label" : "deploy_config"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "revoke_configurations_action",
+    "label" : "revoke_configurations_action"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_configuration",
+    "label" : "remove_configuration"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "restore_configuration_from_trash",
+    "label" : "restore_configuration_from_tra"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_configuration_1",
+    "label" : "remove_configuration_1"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_configurations_from_trash",
+    "label" : "remove_configurations_from_tra"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n##!include installPythonModules ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \nagent_name= os.environ.get(\"agent_name\")\nworkflow_payload = {\n    \"TYPE\": \"Workflow\",\n    \"version\": \"1.9.0\",\n    \"timeZone\": \"Asia/Kolkata\",\n    \"instructions\": [\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job1\",\n            \"label\": \"job1_label\"\n        },\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job2\",\n            \"label\": \"job2_label\"\n        }\n    ],\n    \"jobs\": {\n        \"job1\": {\n            \"agentName\": agent_name,\n            \"executable\": {\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"#!/bin/bash\\necho Hello JS7\",\n              \n            }\n        },\n        \"job2\": {\n            \"agentName\": agent_name,\n            \"executable\": {\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"#!/bin/bash\\necho Hello JS7\",\n            \n            }\n        }\n    }\n}\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\n\nresponse = client.inventory.manage.store_configuration(\n    configuration=js7.model.Configuration(\n        path=workflow_path,\n        object_type=js7.model.DeployObjectType.WORKFLOW,\n    ),\n    payload=workflow_payload,\n    no_invalid=True\n)\nprint(\"Stored:\", response)\n\nok = client.inventory.deploy.configurations(\n    controller_id=controller_id,\n    deploy=[\n        js7.model.DraftConfiguration(\n            path=workflow_path,\n            object_type=js7.model.DeployObjectType.WORKFLOW,\n        )\n    ]\n)\nprint(\"Workflow deployed successfully\", ok)\nPYEOF\n",
+        "env" : {
+          "agent_name" : "$agent_name",
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "validate_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport os\nimport js7\n##!include agent_register_scriptinclude \nagent_name= os.environ.get(\"agent_name\")\nworkflow_payload = {\n    \"TYPE\": \"Workflow\",\n    \"version\": \"1.9.0\",\n    \"timeZone\": \"Asia/Kolkata\",\n    \"instructions\": [\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job1\",\n            \"label\": \"job1_label\"\n        },\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job2\",\n            \"label\": \"job2_label\"\n        }\n    ],\n    \"jobs\": {\n        \"job1\": {\n            \"agentName\": os.environ.get(\"agent_name\"),\n            \"executable\": {\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"echo Hello JS7\"\n            }\n        },\n        \"job2\": {\n            \"agentName\": os.environ.get(\"agent_name\"),\n            \"executable\": {\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"echo Hello JS7\"\n            }\n        }\n    }\n}\n\nis_valid = client.inventory.manage.validate_configuration(\n    object_type=js7.model.DeployObjectType.WORKFLOW,\n    file=workflow_payload\n)\n\nif is_valid:\n    print(\"Configuration is valid\")\nelse:\n    raise RuntimeError(\"Configuration validation failed\")\nPYEOF\n",
+        "env" : {
+          "agent_name" : "$agent_name",
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "deploy_config" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\n\nprint(\"WORKFLOW_PATH =\", repr(workflow_path))\nprint(\"JS7_CONTROLLER_ID =\", repr(controller_id))\n\nif workflow_path is None:\n    raise RuntimeError(\"WORKFLOW_PATH is not available\")\n\nif controller_id is None:\n    raise RuntimeError(\"JS7_CONTROLLER_ID is not available\")\n\ndeploy_configs = [\n    js7.model.DraftConfiguration(\n        path=workflow_path,\n        object_type=js7.model.DeployObjectType.WORKFLOW\n    )\n]\n\nprint(\"Deploy path =\", repr(workflow_path))\nprint(\"Deploy controller =\", repr(controller_id))\n\nok = client.inventory.deploy.configurations(\n    controller_id=controller_id,\n    deploy=deploy_configs\n)\n\nprint(\"Deployment API result:\", ok)\n\nif not ok:\n    raise RuntimeError(\"Workflow deployment failed\")\n\nprint(\"Workflow deployed successfully:\", workflow_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revoke_configurations_action" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\n\nif not workflow_path:\n    raise ValueError(\"WORKFLOW_PATH is not set\")\n\nif not controller_id:\n    raise ValueError(\"JS7_CONTROLLER_ID is not set\")\n\ndeploy_configs = [\n    js7.model.DeployConfiguration(\n        path=workflow_path,\n        object_type=js7.model.DeployObjectType.WORKFLOW\n    )\n]\n\nok = client.inventory.manage.revoke_configurations_action(\n    controller_ids=[controller_id],\n    configurations=deploy_configs\n)\n\nprint(\"Workflow revoke status:\", ok)\n\nif not ok:\n    raise RuntimeError(\"Workflow revoke failed\")\n\nprint(\"Workflow revoked successfully:\", workflow_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\n\nif not workflow_path:\n    raise ValueError(\"WORKFLOW_PATH is not set\")\n\nconfigs = [\n    js7.model.Configuration(\n        path=workflow_path,\n        object_type=js7.model.ObjectType.WORKFLOW\n    )\n]\n\nok = client.inventory.manage.remove_configuration(\n    configurations=configs\n)\n\nprint(\"Remove status:\", ok)\n\nif not ok:\n    raise RuntimeError(\"Workflow removal failed\")\n\nprint(\"Workflow removed successfully:\", workflow_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "restore_configuration_from_trash" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\nnew_path = os.environ.get(\"NEW_PATH\")\nadd_prefix = os.environ.get(\"ADD_PREFIX\")\n\nif not workflow_path:\n    raise ValueError(\"WORKFLOW_PATH is not set\")\n\nif not new_path:\n    raise ValueError(\"NEW_PATH is not set\")\n\nok = client.inventory.manage.restore_configuration_from_trash(\n    configuration=js7.model.Configuration(\n        path=workflow_path,\n        object_type=js7.model.ObjectType.WORKFLOW\n    ),\n    new_path=new_path,\n    add_prefix=add_prefix\n)\n\nprint(\"Restore status:\", ok)\n\nif not ok:\n    raise RuntimeError(\"Workflow restore failed\")\n\nprint(\"Workflow restored successfully\")\nprint(\"Original path:\", workflow_path)\nprint(\"New path:\", new_path)\nprint(\"Prefix:\", add_prefix)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_configuration_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"NEW_WORKFLOW_PATH\")\n\nif not workflow_path:\n    raise ValueError(\"WORKFLOW_PATH is not set\")\n\nconfigs = [\n    js7.model.Configuration(\n        path=workflow_path,\n        object_type=js7.model.ObjectType.WORKFLOW\n    )\n]\n\nok = client.inventory.manage.remove_configuration(\n    configurations=configs\n)\n\nprint(\"Remove status:\", ok)\n\nif not ok:\n    raise RuntimeError(\"Workflow removal failed\")\n\nprint(\"Workflow removed successfully:\", workflow_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_configurations_from_trash" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"NEW_WORKFLOW_PATH\")\n\nif not workflow_path:\n    raise ValueError(\"WORKFLOW_PATH is not set\")\n\nresult = client.inventory.manage.remove_configurations_from_trash(\n    configurations=[\n        js7.model.Configuration(\n            path=workflow_path,\n            object_type=js7.model.ObjectType.WORKFLOW\n        )\n    ]\n)\n\nprint(\"Permanent deletion status:\", result)\n\nif not result:\n    raise RuntimeError(\"Failed to permanently delete workflow from trash\")\n\nprint(\"Workflow permanently deleted:\", workflow_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

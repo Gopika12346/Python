@@ -1,0 +1,451 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Add-tags-folder-lvl",
+            "label" : "Add-tags-folder-lvl"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Add-tags-controller-lvl",
+            "label" : "Add-tags-controller-lvl"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Add-tags-workflow-lvl",
+            "label" : "Add-tags-workflow-lvl"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-tags-01",
+            "label" : "Check-tags-01"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-tags-02",
+            "label" : "Check-tags-02"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-tags-03",
+            "label" : "Check-tags-03"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Manage-tags",
+            "label" : "Manage-tags"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Compare-values",
+            "label" : "Compare-values"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Remove-tags-folder-lvl",
+            "label" : "Remove-tags-folder-lvl"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Remove-tags-controller-lvl",
+            "label" : "Remove-tags-controller-lvl"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Remove-tags-workflow-lvl",
+            "label" : "Remove-tags-workflow-lvl"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-tags-folder-lvl",
+            "label" : "Delete-tags-folder-lvl"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$w1_tag_name1 != '\"folder_tag\"' ||\n$w1_tag_name2 != '\"controller_tag\"' ||\n$w1_tag_name3 != '\"workflow_tag\"' ||\n$w2_tag_name1 != '\"folder_tag\"' ||\n$w2_tag_name2 != '\"controller_tag\"' ||\n$w2_tag_name3 != '\"workflow_tag\"' ||\n$w3_tag_name1 != '\"folder_tag\"' ||\n$w3_tag_name2 != '\"controller_tag\"' ||\n$w3_tag_name3 != '\"workflow_tag\"'",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Finish",
+                "message" : "Testcase failed\n\n'Tag names - \nw1\n$w1_tag_name1\n$w1_tag_name2\n$w1_tag_name3\nw2\n$w2_tag_name1\n$w2_tag_name2 \n$w2_tag_name3 \nw3\n$w3_tag_name1 \n$w3_tag_name2 \n$w3_tag_name3",
+                "unsuccessful" : true
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Tag-name-check",
+            "label" : "Tag-name-check"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($valid_folder_var) == false ||\ntoBoolean($valid_controller_var) == false ||\ntoBoolean($valid_workflow_var) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Finish",
+                "message" : "Testcase failed\n\nWorkflow paths in Manage tags does not match",
+                "unsuccessful" : true
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Manage-tags-check",
+            "label" : "Manage-tags-check"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "testcase failed",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "TAG-Resource-Lock"
+    } ]
+  } ],
+  "jobs" : {
+    "Add-tags-folder-lvl" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"/Test/TAG/Workflow-tags\\\",\\n        \\\"recursive\\\": true\\n      }\\n    ],\\n    \\\"addTags\\\": [\\n      \\\"folder_tag\\\"\\n    ],\\n    \\\"deleteTags\\\": []\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_folder_tag\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-tags-controller-lvl" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"/Test/TAG/Workflow-tags\\\",\\n        \\\"recursive\\\": true\\n      }\\n    ],\\n    \\\"addTags\\\": [\\n      \\\"controller_tag\\\"\\n    ],\\n    \\\"deleteTags\\\": []\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_controller_tag\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-tags-workflow-lvl" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"/Test/TAG/Workflow-tags\\\",\\n        \\\"recursive\\\": true\\n      }\\n    ],\\n    \\\"addTags\\\": [\\n      \\\"workflow_tag\\\"\\n    ],\\n    \\\"deleteTags\\\": []\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_workflow_tag\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-tags-01" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Workflow-tag-01\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"w1_tag_name1\\\",\\n    \\\"path\\\": \\\".tags[0]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w1_tag_name2\\\",\\n    \\\"path\\\": \\\".tags[1]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w1_tag_name3\\\",\\n    \\\"path\\\": \\\".tags[2]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-tags-02" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Workflow-tag-02\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"w2_tag_name1\\\",\\n    \\\"path\\\": \\\".tags[0]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w2_tag_name2\\\",\\n    \\\"path\\\": \\\".tags[1]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w2_tag_name3\\\",\\n    \\\"path\\\": \\\".tags[2]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-tags-03" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Workflow-tag-03\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"w3_tag_name1\\\",\\n    \\\"path\\\": \\\".tags[0]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w3_tag_name2\\\",\\n    \\\"path\\\": \\\".tags[1]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w3_tag_name3\\\",\\n    \\\"path\\\": \\\".tags[2]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Manage-tags" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags/used\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"/Test/TAG/Workflow-tags\\\",\\n        \\\"recursive\\\": true\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"w1_workflow_path\\\",\\n    \\\"path\\\": \\\".workflow_tag[0]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w2_workflow_path\\\",\\n    \\\"path\\\": \\\".workflow_tag[1]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w3_workflow_path\\\",\\n    \\\"path\\\": \\\".workflow_tag[2]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w1_folder_path\\\",\\n    \\\"path\\\": \\\".folder_tag[0]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w2_folder_path\\\",\\n    \\\"path\\\": \\\".folder_tag[1]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w3_folder_path\\\",\\n    \\\"path\\\": \\\".folder_tag[2]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w1_controller_path\\\",\\n    \\\"path\\\": \\\".controller_tag[0]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w2_controller_path\\\",\\n    \\\"path\\\": \\\".controller_tag[1]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"w3_controller_path\\\",\\n    \\\"path\\\": \\\".controller_tag[2]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Compare-values" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nALLOWED_1='\"/Test/TAG/Workflow-tags/TAG-Workflow-tag-01\"'\nALLOWED_2='\"/Test/TAG/Workflow-tags/TAG-Workflow-tag-02\"'\nALLOWED_3='\"/Test/TAG/Workflow-tags/TAG-Workflow-tag-03\"'\n\nvalid_folder=false\nvalid_controller=false\nvalid_workflow=false\n\nis_allowed() {\n  local value=\"$1\"\n  [[ \"$value\" == \"$ALLOWED_1\" || \"$value\" == \"$ALLOWED_2\" || \"$value\" == \"$ALLOWED_3\" ]]\n}\n\nif is_allowed \"$w1_folder_path\" &&\n   is_allowed \"$w2_folder_path\" &&\n   is_allowed \"$w3_folder_path\"\nthen\n  valid_folder=true\n  echo $valid_folder\nelse\n  echo $valid_folder\nfi\n\nif is_allowed \"$w1_controller_path\" &&\n   is_allowed \"$w2_controller_path\" &&\n   is_allowed \"$w3_controller_path\"\nthen\n  valid_controller=true\n  echo $valid_controller\nelse\n  echo $valid_controller\nfi\n\nif is_allowed \"$w1_workflow_path\" &&\n   is_allowed \"$w2_workflow_path\" &&\n   is_allowed \"$w3_workflow_path\"\nthen\n  valid_workflow=true\n  echo $valid_workflow \nelse\n  echo $valid_workflow\nfi\n\necho valid_folder_var=$valid_folder >> $JS7_RETURN_VALUES\necho valid_controller_var=$valid_controller >> $JS7_RETURN_VALUES\necho valid_workflow_var=$valid_workflow >> $JS7_RETURN_VALUES",
+        "env" : {
+          "w1_workflow_path" : "$w1_workflow_path",
+          "w2_workflow_path" : "$w2_workflow_path",
+          "w3_workflow_path" : "$w3_workflow_path",
+          "w1_folder_path" : "$w1_folder_path",
+          "w2_folder_path" : "$w2_folder_path",
+          "w3_folder_path" : "$w3_folder_path",
+          "w1_controller_path" : "$w1_controller_path",
+          "w2_controller_path" : "$w2_controller_path",
+          "w3_controller_path" : "$w3_controller_path"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Remove-tags-folder-lvl" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"/Test/TAG/Workflow-tags\\\",\\n        \\\"recursive\\\": true\\n      }\\n    ],\\n    \\\"addTags\\\": [],\\n    \\\"deleteTags\\\": [\\n      \\\"folder_tag\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Remove-tags-controller-lvl" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"/Test/TAG/Workflow-tags\\\",\\n        \\\"recursive\\\": true\\n      }\\n    ],\\n    \\\"addTags\\\": [],\\n    \\\"deleteTags\\\": [\\n      \\\"controller_tag\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Remove-tags-workflow-lvl" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"/Test/TAG/Workflow-tags\\\",\\n        \\\"recursive\\\": true\\n      }\\n    ],\\n    \\\"addTags\\\": [],\\n    \\\"deleteTags\\\": [\\n      \\\"workflow_tag\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-tags-folder-lvl" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"tags\\\": [\\n      \\\"folder_tag\\\",\\n      \\\"controller_tag\\\",\\n      \\\"workflow_tag\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Tag-name-check" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\necho \"------------------------------------------\"\necho \"TAG-Workflow-tag-01\"\necho $w1_tag_name1\necho $w1_tag_name2\necho $w1_tag_name3\necho \"-------------------------------------------\"\necho \"TAG-Workflow-tag-02\"\necho $w2_tag_name1\necho $w2_tag_name2 \necho $w2_tag_name3 \necho \"--------------------------------------------\"\necho \"TAG-Workflow-tag-03\"\necho $w3_tag_name1 \necho $w3_tag_name2 \necho $w3_tag_name3",
+        "env" : {
+          "w1_tag_name1" : "$w1_tag_name1",
+          "w1_tag_name2" : "$w1_tag_name2",
+          "w1_tag_name3" : "$w1_tag_name3",
+          "w2_tag_name1" : "$w2_tag_name1",
+          "w2_tag_name2" : "$w2_tag_name2",
+          "w2_tag_name3" : "$w2_tag_name3",
+          "w3_tag_name1" : "$w3_tag_name1",
+          "w3_tag_name2" : "$w3_tag_name2",
+          "w3_tag_name3" : "$w3_tag_name3"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Manage-tags-check" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Paths on folder level - \"$valid_folder_var\necho \"Paths on controller level - \"$valid_controller_var\necho \"Paths on workflow level - \"$valid_workflow_var",
+        "env" : {
+          "valid_folder_var" : "$valid_folder_var",
+          "valid_controller_var" : "$valid_controller_var",
+          "valid_workflow_var" : "$valid_workflow_var"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

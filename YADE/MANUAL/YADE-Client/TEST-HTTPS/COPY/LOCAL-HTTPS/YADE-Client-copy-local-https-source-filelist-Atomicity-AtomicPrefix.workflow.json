@@ -1,0 +1,41 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Calcutta",
+  "orderPreparation" : {
+    "parameters" : {
+      "YADE_PROFILE" : {
+        "type" : "String",
+        "default" : "\"zt-test-http-copy-local-http-copy-source-filelist-Atomicity-AtomicPrefix\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "YADE-Client-manual-test-http" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "job",
+    "label" : "job"
+  } ],
+  "jobs" : {
+    "job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "\"C:\\Program Files\\sos-berlin.com\\js7274\\agent_1425\\yade\\bin\\yade.cmd\" -settings %SETTINGS% -profile %YADE_PROFILE%",
+        "env" : {
+          "YADE_PROFILE" : "$YADE_PROFILE"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

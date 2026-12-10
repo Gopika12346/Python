@@ -1,0 +1,101 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "YADE-Client-manual-test-smb" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Create_file",
+        "label" : "Create_file"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check_file",
+        "label" : "Check_file"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$file_operations_result_set_size ==  1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Yade_client",
+            "label" : "Yade_client"
+          } ]
+        },
+        "else" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "outcome" : {
+              "returnCode" : 1
+            },
+            "uncatchable" : false
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Create_file" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\necho \"This testcase is local to SMB Filepath \" >> /var/sos-berlin.com/files/outgoing/smb2/copy-local-smb2-filepath.txt",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check_file" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.file.FileExistsJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "source_file" : "\"/var/sos-berlin.com/files/outgoing/smb2/copy-local-smb2-filepath.txt\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "check wether a file exist",
+      "documentationName" : "FileExistsJob",
+      "isNotRestartable" : false
+    },
+    "Yade_client" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n$JS7_YADE_BIN  --settings=\"$SMB\"  --profile test-copy-local-smb2-copy-source-filepath",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "YADE-Client-manual-test-smb" ],
+      "isNotRestartable" : false
+    }
+  }
+}

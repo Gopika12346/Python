@@ -1,0 +1,65 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "AGENT_NAME" : {
+        "type" : "String",
+        "default" : "\"agent-2-0-myagent\""
+      },
+      "HTTP_PORT" : {
+        "type" : "String",
+        "default" : "1010"
+      },
+      "HTTPS_PORT" : {
+        "type" : "String",
+        "default" : "1011"
+      },
+      "AGENT_ID" : {
+        "type" : "String",
+        "default" : "\"myagent\""
+      },
+      "CONTROLLER_ID" : {
+        "type" : "String",
+        "default" : "\"mycontroller\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "agent_installation" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "ssh_start",
+    "label" : "ssh_start"
+  } ],
+  "jobs" : {
+    "ssh_start" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.ssh.SSHJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "host" : "\"172.17.0.1\"",
+          "auth_method" : "jobResourceVariable('agent_installation', 'auth_method')",
+          "user" : "jobResourceVariable('agent_installation', 'user')",
+          "password" : "jobResourceVariable('agent_installation', 'password')",
+          "command" : "jobResourceVariable('agent_installation', 'command')",
+          "ignore_error" : "true",
+          "ignore_stderr" : "true"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Install JS7 agent on a remote host via SSH.",
+      "documentationName" : "SSHJob",
+      "isNotRestartable" : false
+    }
+  }
+}

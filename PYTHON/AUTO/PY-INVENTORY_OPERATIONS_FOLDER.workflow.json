@@ -1,0 +1,237 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "US/Pacific",
+  "jobResourceNames" : [ "inventory_operations_folder" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "export_folders",
+    "label" : "export_folders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "export_configurations",
+    "label" : "export_configurations"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_changes",
+    "label" : "get_changes"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_change_dependencies",
+    "label" : "get_change_dependencies"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "recall_folder",
+    "label" : "recall_folder"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_folder",
+    "label" : "remove_folder"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_folder_from_trash_action",
+    "label" : "remove_folder_from_trash_action"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "import_configurations",
+    "label" : "import_configurations"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n##!include installPythonModules ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "export_folders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\n\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\n# client 2.0.17 always sends inclAllTags=true -> JOC-420 \"element cannot be mapped to a null key\"\n# switch it off (same as the JOC UI default)\nimport js7.client.action.inventory.export_folders_action as export_action\noriginal_build = export_action._build_v_2_6_5_request\ndef build_without_tags(**kwargs):\n    request = original_build(**kwargs)\n    request.shallow_copy.incl_all_tags = False\n    return request\nexport_action._build_v_2_6_5_request = build_without_tags\n\n# export_folders checks out_dir.is_dir() BEFORE it creates the folder, so create it here\nexport_dir = os.environ[\"EXPORT_DIRECTORY\"]\nos.makedirs(export_dir, exist_ok=True)\n\n# the client adds .zip / .tar.gz when the name has no suffix; use the same name for the file check\nexport_filename = os.environ[\"EXPORT_FILENAME\"]\nif not export_filename.endswith((\".zip\", \".tar.gz\")):\n    export_filename += \".tar.gz\" if os.environ[\"ARCHIVE_FORMAT\"] == \"TAR_GZ\" else \".zip\"\n\n# object types to export (same list as the JOC UI, without FOLDER)\nobject_types = [\n    js7.model.DeployObjectType.WORKFLOW,\n    js7.model.DeployObjectType.JOBRESOURCE,\n    js7.model.DeployObjectType.LOCK,\n    js7.model.DeployObjectType.NOTICEBOARD,\n    js7.model.DeployObjectType.FILEORDERSOURCE,\n    js7.model.ReleaseObjectType.SCHEDULE,\n    js7.model.ReleaseObjectType.INCLUDESCRIPT,\n    js7.model.ReleaseObjectType.JOBTEMPLATE,\n    js7.model.ReleaseObjectType.WORKINGDAYSCALENDAR,\n    js7.model.ReleaseObjectType.NONWORKINGDAYSCALENDAR,\n]\n\n# Export the folders to an archive file (this is also the backup for import_configurations)\nfolder_filter = js7.model.ExportFoldersFilter(\n    folder_paths=[p.strip() for p in os.environ[\"FOLDER_PATHS\"].split(\",\") if p.strip()],\n    recursive=os.environ[\"RECURSIVE\"].lower() == \"true\",\n    for_signing=os.environ[\"FOR_SIGNING\"].lower() == \"true\",\n    use_short_path=os.environ[\"USE_SHORT_PATH\"].lower() == \"true\",\n    object_types=object_types,\n    no_draft=os.environ[\"NO_DRAFT\"].lower() == \"true\",\n    no_deployed=os.environ[\"NO_DEPLOYED\"].lower() == \"true\",\n    no_released=os.environ[\"NO_RELEASED\"].lower() == \"true\",\n    no_invalid=os.environ[\"NO_INVALID\"].lower() == \"true\"\n)\n\nok = client.inventory.manage.export_folders(\n    controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n    out_dir=export_dir,\n    filter=folder_filter,\n    filename=export_filename,\n    archive_format=os.environ[\"ARCHIVE_FORMAT\"]\n)\nexport_file = os.path.join(export_dir, export_filename)\nprint(\"Export folders:\", ok, \"->\", export_file)\n\n# the next jobs delete the folder, so stop here if there is no export file\nif not ok or not os.path.isfile(export_file):\n    print(\"ERROR: export failed, file not found:\", export_file, file=sys.stderr)\n    sys.exit(1)\n\n# the next jobs remove FOLDER_PATHS, so make sure the export really contains objects\nimport tarfile, zipfile\nMETA_FILES = (\"tags.json\", \"meta_inf\")   # JOC metadata, not inventory objects\nif export_filename.endswith(\".zip\"):\n    with zipfile.ZipFile(export_file) as zf:\n        entries = [n for n in zf.namelist() if not n.endswith(\"/\") and os.path.basename(n) not in META_FILES]\nelse:\n    with tarfile.open(export_file, \"r:gz\") as tf:\n        entries = [m.name for m in tf.getmembers() if m.isfile() and os.path.basename(m.name) not in META_FILES]\nprint(\"Objects in export:\", len(entries))\nfor name in entries[:20]:\n    print(\"   \", name)\nif not entries:\n    print(\"ERROR: export is empty - check that FOLDER_PATHS exist in the Inventory \"\n          \"(exact spelling, case-sensitive):\", os.environ[\"FOLDER_PATHS\"], file=sys.stderr)\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "export_configurations" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\n\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\n# export_configurations also checks out_dir.is_dir() first\nos.makedirs(os.environ[\"EXPORT_DIRECTORY\"], exist_ok=True)\n\n# Export the same folders with an ExportFilter (deployable + releasable objects)\nconfigurations = []\nfor path in [p.strip() for p in os.environ[\"FOLDER_PATHS\"].split(\",\") if p.strip()]:\n    # deployable objects (workflows, job resources, locks ...)\n    configurations.append(js7.model.DeployConfiguration(\n        path=path, recursive=True, object_type=js7.model.DeployObjectType.FOLDER))\n    # releasable objects (schedules, calendars ...)\n    configurations.append(js7.model.ReleaseConfiguration(\n        path=path, recursive=True, object_type=js7.model.ReleaseObjectType.FOLDER))\n\nexport_filter = js7.model.ExportFilter(\n    for_signing=os.environ[\"FOR_SIGNING\"].lower() == \"true\",\n    configurations=configurations\n)\n\nok = client.inventory.manage.export_configurations(\n    controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n    out_dir=os.environ[\"EXPORT_DIRECTORY\"],\n    filter=export_filter,\n    filename=os.environ[\"EXPORT_CONFIG_FILENAME\"],\n    archive_format=os.environ[\"EXPORT_CONFIG_ARCHIVE_FORMAT\"]\n)\nprint(\"Export configurations:\", ok, \"->\",\n      os.path.join(os.environ[\"EXPORT_DIRECTORY\"], os.environ[\"EXPORT_CONFIG_FILENAME\"]))\nif not ok:\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_changes" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\n\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\n# Read the changes (created in JOC Cockpit) by name\nnames = [n.strip() for n in os.environ[\"CHANGE_NAMES\"].split(\",\") if n.strip()]\nchanges = client.inventory.manage.get_changes(names=names)\nprint(\"Changes for\", names, \":\", len(changes))\nfor change in changes:\n    print(\"   \", change.name, \"|\", change.object_type.value, \"|\", change.path, \"|\", change.status)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_change_dependencies" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\n\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\n# Dependencies of the objects in the changes.\n# The method wants a list of (object name, object type); these types have no dependency lookup:\nnot_supported = [\"FOLDER\", \"JOBRESOURCE\", \"INCLUDESCRIPT\", \"REPORT\", \"DEPLOYMENTDESCRIPTOR\", \"DESCRIPTORFOLDER\"]\n\nnames = [n.strip() for n in os.environ[\"CHANGE_NAMES\"].split(\",\") if n.strip()]\nchanges = []\nfor change in client.inventory.manage.get_changes(names=names):\n    if change.path and change.object_type.value not in not_supported:\n        changes.append((change.path.rsplit(\"/\", 1)[-1], change.object_type))\nprint(\"Objects to check:\", [(name, object_type.value) for name, object_type in changes])\n\nif not changes:\n    print(\"No objects with dependencies found in the changes\", names)\n    sys.exit(0)\n\ndependencies = client.inventory.manage.get_change_dependencies(\n    operation_type=js7.model.OperationType(os.environ[\"OPERATION_TYPE\"]),\n    changes=changes,\n    filter_no_references=False,\n    filter_no_referencing=False\n)\nfor item in dependencies:\n    print(item.object_type.value, item.path, \"-> dependencies:\")\n    for dep in item.dependencies:\n        print(\"   \", dep.object_type.value, dep.path, dep.status)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "recall_folder" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\n\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\n# Recall the released objects (schedules, calendars ...) of each folder\n# SAFETY: never run this on the root folder \"/\" (that is the whole inventory)\npaths = [p.strip() for p in os.environ[\"FOLDER_PATHS\"].split(\",\") if p.strip()]\nif not paths:\n    sys.exit(\"ERROR: FOLDER_PATHS is empty\")\nfor p in paths:\n    if p.rstrip(\"/\") == \"\" or not p.startswith(\"/\"):\n        sys.exit(f\"ERROR: refusing to touch folder {p!r}; set FOLDER_PATHS to a specific test folder, e.g. /Test/PYTHON/AUTO/MY_TEST\")\n\nfor path in paths:\n    ok = client.inventory.manage.recall_folder(\n        folder_path=path,\n        filter_object_types=None,\n        recursive=os.environ[\"RECURSIVE\"].lower() == \"true\"\n    )\n    print(\"Recall folder\", path, \":\", ok)\n    if not ok:\n        sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_folder" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\n\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\n# Remove each folder (it goes to the trash)\n# SAFETY: never run this on the root folder \"/\" (that is the whole inventory)\npaths = [p.strip() for p in os.environ[\"FOLDER_PATHS\"].split(\",\") if p.strip()]\nif not paths:\n    sys.exit(\"ERROR: FOLDER_PATHS is empty\")\nfor p in paths:\n    if p.rstrip(\"/\") == \"\" or not p.startswith(\"/\"):\n        sys.exit(f\"ERROR: refusing to touch folder {p!r}; set FOLDER_PATHS to a specific test folder, e.g. /Test/PYTHON/AUTO/MY_TEST\")\n\nfor path in paths:\n    try:\n        ok = client.inventory.manage.remove_folder(folder_path=path)\n    except js7.model.error.http.joc_exceptions.JocOperationFailed as e:\n        if \"Couldn't find the folder\" in str(e):\n            print(\"SKIP: Remove folder\", path, \"- folder not found (already removed?)\")\n            continue\n        raise\n    print(\"Remove folder\", path, \":\", ok)\n    if not ok:\n        sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_folder_from_trash_action" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\n\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\n# Delete each folder from the trash (permanent)\n# SAFETY: never run this on the root folder \"/\" (that is the whole inventory)\npaths = [p.strip() for p in os.environ[\"FOLDER_PATHS\"].split(\",\") if p.strip()]\nif not paths:\n    sys.exit(\"ERROR: FOLDER_PATHS is empty\")\nfor p in paths:\n    if p.rstrip(\"/\") == \"\" or not p.startswith(\"/\"):\n        sys.exit(f\"ERROR: refusing to touch folder {p!r}; set FOLDER_PATHS to a specific test folder, e.g. /Test/PYTHON/AUTO/MY_TEST\")\n\nfor path in paths:\n    try:\n        ok = client.inventory.manage.remove_folder_from_trash_action(folder_path=path)\n    except js7.model.error.http.joc_exceptions.JocOperationFailed as e:\n        if \"Couldn't find the folder\" in str(e):\n            print(\"SKIP: Remove folder from trash\", path, \"- folder not found (already removed?)\")\n            continue\n        raise\n    print(\"Remove folder from trash\", path, \":\", ok)\n    if not ok:\n        sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "import_configurations" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\n\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\n# the client adds .zip / .tar.gz when the name has no suffix; use the same name for the file check\nexport_filename = os.environ[\"EXPORT_FILENAME\"]\nif not export_filename.endswith((\".zip\", \".tar.gz\")):\n    export_filename += \".tar.gz\" if os.environ[\"ARCHIVE_FORMAT\"] == \"TAR_GZ\" else \".zip\"\n\n# Import the archive written by export_folders: the folders come back as drafts\nimport_file = os.path.join(os.environ[\"EXPORT_DIRECTORY\"], export_filename)\nok = client.inventory.manage.import_configurations(\n    file_path=import_file,\n    archive_format=os.environ[\"ARCHIVE_FORMAT\"],\n    overwrite=os.environ[\"IMPORT_OVERWRITE\"].lower() == \"true\",\n    inventory_target_folder=os.environ[\"IMPORT_TARGET_FOLDER\"],\n    overwrite_tags=os.environ[\"IMPORT_OVERWRITE_TAGS\"].lower() == \"true\",\n    audit_log=None\n)\nprint(\"Import configurations from\", import_file, \"to\", os.environ[\"IMPORT_TARGET_FOLDER\"], \":\", ok)\nif not ok:\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

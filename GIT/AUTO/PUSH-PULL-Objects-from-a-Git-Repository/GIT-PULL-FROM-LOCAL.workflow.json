@@ -1,0 +1,356 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "GIT-JobResource" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'GIT-Store-Workflow-Objects-In-Rollout'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-Resources-Values",
+            "label" : "Get-Resources-Values"
+          }, {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Get-Clone-LOCAL",
+                "label" : "Get-Clone-LOCAL"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Get-Clone-LOCAL-Exist",
+                "label" : "Get-Clone-LOCAL-Exist"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Delete-All-From-LOCAL-1",
+                "label" : "Delete-All-From-LOCAL-1"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Get-Clone-LOCAL-1",
+                "label" : "Get-Clone-LOCAL-1"
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-Pull-Local-Objects",
+            "label" : "Get-Pull-Local-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Commit_Id_Object",
+            "label" : "Commit_Id_Object"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store_Object",
+            "label" : "Store_Object"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Git-Add-Local-Objects",
+            "label" : "Git-Add-Local-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Git-Commit-Local-Objects",
+            "label" : "Git-Commit-Local-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Git-Push-Local-Objects",
+            "label" : "Git-Push-Local-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Git-Push-Status",
+            "label" : "Git-Push-Status"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-All-From-LOCAL",
+            "label" : "Delete-All-From-LOCAL"
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      }, {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "GIT-PULL-FROM-LOCAL" ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true,
+        "label" : "Push is not completed"
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Get-Resources-Values" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Clone_Git_Repository=$Clone_Git_Repository\" >> $JS7_RETURN_VALUES\necho \"InventoryPath=$InventoryPath\" >> $JS7_RETURN_VALUES\necho \"controllerId=$controllerId\" >> $JS7_RETURN_VALUES\necho \"InventoryDeployPath=$InventoryDeployPath\" >> $JS7_RETURN_VALUES\ncurrent_date=$(date +\"%d-%m-%Y\")\necho \"DATE=$current_date\" >> $JS7_RETURN_VALUES\n\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Get-Clone-LOCAL-Exist" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho  \"Clone' already exists and is not an empty directory.\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-All-From-LOCAL-1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"$InventoryDeployPath\\\",\\n          \\\"objectType\\\": \\\"FOLDER\\\",\\n          \\\"recursive\\\": true\\n        }\\n      }\\n    ],\\n    \\\"category\\\": \\\"LOCAL\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-Clone-LOCAL-1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/clone\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"remoteUrl\\\": \\\"$Clone_Git_Repository\\\",\\n    \\\"category\\\": \\\"LOCAL\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"clone_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Get-Clone-LOCAL" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/clone\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"remoteUrl\\\": \\\"$Clone_Git_Repository\\\",\\n    \\\"category\\\": \\\"LOCAL\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"clone_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Get-Pull-Local-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/pull\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"category\\\": \\\"LOCAL\\\",\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"pull_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Commit_Id_Object" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployables\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"onlyValidObjects\\\": false,\\n    \\\"recursive\\\": false,\\n    \\\"withoutDrafts\\\": true,\\n    \\\"withoutDeployed\\\": false,\\n    \\\"withoutRemovedObjects\\\": true,\\n    \\\"objectTypes\\\": [\\n      \\\"JOBRESOURCE\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"jobresource_commitId_2\\\",\\n    \\\"path\\\": \\\".deployables[1].deployablesVersions | sort_by(.versionDate) | last.commitId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Store_Object" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"$controllerId\\\",\\n    \\\"withoutInvalid\\\": true,\\n    \\\"local\\\": {\\n      \\\"deployConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Job-Resource-2-JS7\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n            \\\"commitId\\\": $jobresource_commitId_2\\n          }\\n        }\\n      ]\\n    },\\n    \\\"rollout\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [],\\n      \\\"releasedConfigurations\\\": []\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Git-Add-Local-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"category\\\": \\\"LOCAL\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"add_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Git-Commit-Local-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/commit\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"category\\\": \\\"LOCAL\\\",\\n    \\\"message\\\": \\\"$DATE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"commit_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"stdout_massage\\\",\\n    \\\"path\\\": \\\".stdOut\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"commit_message\\\",\\n    \\\"path\\\": \\\".stdOut\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Git-Push-Local-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/git/push\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"category\\\": \\\"LOCAL\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"push_status\\\",\\n    \\\"path\\\": \\\".exitCode\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"Push_message\\\",\\n    \\\"path\\\": \\\".stdErr\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Git-Push-Status" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Git Commit Status : $commit_status\"\necho \"Git Commit Message : $stdout_massage\"\necho $commit_message\necho \"Git Push Message : $push_message\"\n",
+        "env" : {
+          "push_message" : "\"push_message\"",
+          "commit_message" : "$commit_message",
+          "stdout_massage" : "$stdout_massage"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-All-From-LOCAL" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"$InventoryDeployPath\\\",\\n          \\\"objectType\\\": \\\"FOLDER\\\",\\n          \\\"recursive\\\": true\\n        }\\n      }\\n    ],\\n    \\\"category\\\": \\\"LOCAL\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

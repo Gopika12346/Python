@@ -1,0 +1,258 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "1.1.6.1.3",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "check-release-calendar",
+        "label" : "check-release-calendar"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$release_state.toBoolean == true",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Recall",
+            "label" : "Recall"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10",
+            "label" : "sleep_for_10s"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "check-release-calendar_copy_1",
+            "label" : "check-release-calendar_copy_1"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$release_state.toBoolean == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies-then",
+                "label" : "Check-Dependencies-then"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-then",
+                "label" : "Match-Dependenies-then"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            },
+            "label" : "Nested-If-After-recall"
+          } ]
+        },
+        "else" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Echo-Notdeployed",
+            "label" : "Echo-Notdeployed"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$release_state.toBoolean == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies-Else",
+                "label" : "Check-Dependencies-Else"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-Else",
+                "label" : "Match-Dependenies-Else"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            },
+            "label" : "Nested-If-Else-Check"
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "DEP-Referenced-calendar-Object" ]
+      }, {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  }, {
+    "TYPE" : "PostNotices",
+    "noticeBoardNames" : [ "DEP-Referenced-calendar-Object" ]
+  } ],
+  "jobs" : {
+    "check-release-calendar" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Calendar\\\",\\n    \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"calendar_name\\\",\\n    \\\"path\\\": \\\".releasable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"release_state\\\",\\n    \\\"path\\\": \\\".releasable.released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"calendar_versionDate\\\",\\n    \\\"path\\\": \\\".releasable?.releasableVersions?[0]?.versionDate // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Recall" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"releasables\\\": [\\n      {\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\",\\n        \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Calendar\\\"\\n      }\\n    ]\\n  }\\n}\\n\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"recall_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-release-calendar_copy_1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-Calendar\\\",\\n    \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"calendar_name\\\",\\n    \\\"path\\\": \\\".releasable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"release_state\\\",\\n    \\\"path\\\": \\\".releasable.released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"calendar_versionDate\\\",\\n    \\\"path\\\": \\\".releasable?.releasableVersions?[0]?.versionDate // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies-then" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-Calendar\\\",\\n        \\\"type\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"RELEASE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"full_response\\\",\\n    \\\"path\\\": \\\".\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-then" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nAPI_RESPONSE=\"$full_response\"\nITEM_ID=$(echo \"$API_RESPONSE\" | jq -r '.requestedItems[0]')\nREFS_JSON=$(echo \"$API_RESPONSE\" | jq -c \".objects[\\\"$ITEM_ID\\\"].references\")\n\n# Extract actual dependencies\nactual_dependencies=()\nwhile read -r REF_ID; do\n    NAME=$(echo \"$API_RESPONSE\" | jq -r \".objects[\\\"$REF_ID\\\"].name\")\n    actual_dependencies+=(\"$NAME\")\ndone < <(echo \"$REFS_JSON\" | jq -r '.[]')\n\n# Expected dependencies\nexpected=(\"DEP-Schedule1\" \"DEP-Schedule2\" )\n\necho \"=== Dependency Validation ===\"\necho \"requestedItems ID: $ITEM_ID\"\necho \"\"\necho \"Expected dependencies (${#expected[@]}):\"\nprintf '  %s\\n' \"${expected[@]}\"\necho \"\"\necho \"Actual dependencies from API (${#actual_dependencies[@]}):\"\nprintf '  %s\\n' \"${actual_dependencies[@]}\"\necho \"\"\n\n# Compare\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_actual=($(printf '%s\\n' \"${actual_dependencies[@]}\" | sort))\n\nmissing=$(comm -23 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\nextra=$(comm -13 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\n\nif [ -z \"$missing\" ] && [ -z \"$extra\" ]; then\n    echo \"RESULT: PASS - All dependencies match\"\n    exit 0\nelse\n    echo \"RESULT: FAIL - Dependency mismatch\"\n    [ -n \"$missing\" ] && echo \"***Missing from API-RESPONSE:*** $missing\"\n    [ -n \"$extra\" ] && echo \"***Extra from API-RESPONSE:*** $extra\"\n    exit 1\nfi",
+        "env" : {
+          "full_response" : "$full_response"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Echo-Notdeployed" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Already in not deployed state\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies-Else" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-Calendar\\\",\\n        \\\"type\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"RELEASE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"full_response\\\",\\n    \\\"path\\\": \\\".\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-Else" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nAPI_RESPONSE=\"$full_response\"\nITEM_ID=$(echo \"$API_RESPONSE\" | jq -r '.requestedItems[0]')\nREFS_JSON=$(echo \"$API_RESPONSE\" | jq -c \".objects[\\\"$ITEM_ID\\\"].references\")\n\n# Extract actual dependencies\nactual_dependencies=()\nwhile read -r REF_ID; do\n    NAME=$(echo \"$API_RESPONSE\" | jq -r \".objects[\\\"$REF_ID\\\"].name\")\n    actual_dependencies+=(\"$NAME\")\ndone < <(echo \"$REFS_JSON\" | jq -r '.[]')\n\n# Expected dependencies\nexpected=(\"DEP-Schedule1\" \"DEP-Schedule2\" )\n\necho \"=== Dependency Validation ===\"\necho \"requestedItems ID: $ITEM_ID\"\necho \"\"\necho \"Expected dependencies (${#expected[@]}):\"\nprintf '  %s\\n' \"${expected[@]}\"\necho \"\"\necho \"Actual dependencies from API (${#actual_dependencies[@]}):\"\nprintf '  %s\\n' \"${actual_dependencies[@]}\"\necho \"\"\n\n# Compare\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_actual=($(printf '%s\\n' \"${actual_dependencies[@]}\" | sort))\n\nmissing=$(comm -23 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\nextra=$(comm -13 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\n\nif [ -z \"$missing\" ] && [ -z \"$extra\" ]; then\n    echo \"RESULT: PASS - All dependencies match\"\n    exit 0\nelse\n    echo \"RESULT: FAIL - Dependency mismatch\"\n    [ -n \"$missing\" ] && echo \"***Missing from API-RESPONSE:*** $missing\"\n    [ -n \"$extra\" ] && echo \"***Extra from API-RESPONSE:*** $extra\"\n    exit 1\nfi",
+        "env" : {
+          "full_response" : "$full_response"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

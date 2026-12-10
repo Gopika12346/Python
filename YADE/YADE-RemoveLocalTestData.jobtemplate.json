@@ -1,0 +1,22 @@
+{
+  "version" : "1.9.2",
+  "executable" : {
+    "TYPE" : "ShellScriptExecutable",
+    "script" : "#!/bin/bash\n\nset -e\n\nroot_dir=./files\nincoming_dir=${root_dir}/incoming/${transfer_host}/${transfer_profile}\noutgoing_dir=${root_dir}/outgoing/${transfer_host}/${transfer_profile}\n\nif [ -d \"$incoming_dir\" ]; then\n  echo \"removing incoming directory: ${incoming_dir}\"\n  rm -fr \"${incoming_dir}\"\nfi\n\nif [ -d \"$outgoing_dir\" ]; then\n  echo \"removing outgoing directory: ${outgoing_dir}\"\n  rm -fr \"${outgoing_dir}\"\nfi\n\nrm -f \"$incoming_dir\"*\nrm -f \"$outgoing_dir\"*\n",
+    "env" : {
+      "transfer_profile" : "$transfer_profile",
+      "transfer_host" : "$transfer_host"
+    },
+    "v1Compatible" : false
+  },
+  "skipIfNoAdmissionForOrderDay" : false,
+  "killAtEndOfAdmissionPeriod" : false,
+  "parallelism" : 100,
+  "graceTimeout" : 1,
+  "failOnErrWritten" : true,
+  "warnOnErrWritten" : false,
+  "arguments" : { },
+  "title" : "Remove local test data",
+  "hash" : "c39cf85b5e92fcde085fb3eb5239e303fce12b77587bdee82e6dff35542e42e8",
+  "isNotRestartable" : false
+}

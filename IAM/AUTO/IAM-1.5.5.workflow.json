@@ -1,0 +1,198 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-Default", "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'IAM-1.5.4'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-LDAP-JOC-Identity-Service",
+            "label" : "Create-LDAP-JOC"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Roles-LDAP-JOC-Identity-Service",
+            "label" : "Create-Roles-LDAP-JOC"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Grant-Permissions-Roles-LDAP-JOC-Identity-Service",
+            "label" : "Grant-Permissions-Roles"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Upload_Settings",
+            "label" : "Upload_Settings"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Account-LDAP-JOC-Identity-Service",
+            "label" : "Create-Account-LDAP-JOC"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Login-Account-LDAP-JOC-Identity-Service",
+            "label" : "Login-Account-LDAP-JOC"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Roles-LDAP-JOC-Identity-Service",
+            "label" : "Delete-Roles-LDAP-JOC"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-LDAP-JOC-Identity-Service",
+            "label" : "Delete-LDAP-JOC"
+          }, {
+            "TYPE" : "PostNotices",
+            "noticeBoardNames" : [ "IAM-1.5.5" ]
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "IAM-1.5.5" ]
+      }, {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Create-LDAP-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_LDAP_JOC\"\n\ntry {\n    Set-JS7IAMService -Service $serviceName -Type 'LDAP-JOC' -SingleFactorPassword -Ordering 2\n    Write-Host \"Service '$serviceName' created successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create service: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-Roles-LDAP-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_LDAP_JOC\"\n$CreateRole = \"administrator\"\n\ntry {\n    Set-JS7IAMRole -Service $serviceName -Role $CreateRole \n    Write-Host \"Role: $CreateRole has been created.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create role: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$role = Get-JS7IAMRole -Service $serviceName \n\nif ($role.roleName -contains $CreateRole) {\n    Write-Host \"'Role:$CreateRole' has been created successfully.\"\n} else {\n    Write-Warning \"Role'$CreateRole' was not found.\"\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Grant-Permissions-Roles-LDAP-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_LDAP_JOC\"\n$role = \"administrator\"\n$permission = @('sos:products')\n\ntry {\n    Set-JS7IAMPermission -Service $serviceName -Role $role -Permission $permission\n    Write-Host \"Assign Permission=> $permission to Role=> $role.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to assign permissiosns to role: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$permissions = Get-JS7IAMPermission -Service $serviceName -Role $role\n\n$missingPermissions = $permission | Where-Object { $permissions.permissions.permissionPath -notcontains $_ }\n\nif ($missingPermissions.Count -eq 0) {\n    Write-Host \"All assigned permissions are successfully set.\" -ForegroundColor Green\n} else {\n    Write-Warning \"The following permissions were not assigned: $($missingPermissions -join ', ')\"\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Upload_Settings" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n\\n  \\\"endpoint\\\": \\\"/configuration/save\\\",\\n\\n  \\\"method\\\": \\\"POST\\\",\\n\\n  \\\"headers\\\": [],\\n\\n  \\\"body\\\": {\\n  \\\"id\\\": 0,\\n  \\\"objectType\\\": \\\"LDAP\\\",\\n  \\\"configurationType\\\": \\\"IAM\\\",\\n  \\\"name\\\": \\\"Test_LDAP_JOC\\\",\\n  \\\"configurationItem\\\": \\\"{\\\\\\\"ldap\\\\\\\":{\\\\\\\"expert\\\\\\\":{\\\\\\\"iamLdapServerUrl\\\\\\\":\\\\\\\"ldap://ldap.forumsys.com:389\\\\\\\",\\\\\\\"iamLdapUserDnTemplate\\\\\\\":\\\\\\\"uid={0},dc=example,dc=com\\\\\\\",\\\\\\\"iamLdapSearchBase\\\\\\\":\\\\\\\"dc=example,dc=com\\\\\\\",\\\\\\\"iamLdapGroupNameAttribute\\\\\\\":\\\\\\\"ou\\\\\\\",\\\\\\\"iamLdapUserNameAttribute\\\\\\\":\\\\\\\"uid\\\\\\\",\\\\\\\"iamLdapUserSearchFilter\\\\\\\":\\\\\\\"(uniqueMember=uid=%s,dc=example,dc=com)\\\\\\\",\\\\\\\"iamLdapUseStartTls\\\\\\\":false,\\\\\\\"iamLdapGroupRolesMap\\\\\\\":{\\\\\\\"items\\\\\\\":[{\\\\\\\"ldapGroupDn\\\\\\\":\\\\\\\"scientists\\\\\\\",\\\\\\\"roles\\\\\\\":[\\\\\\\"application_manager\\\\\\\"]},{\\\\\\\"ldapGroupDn\\\\\\\":\\\\\\\"mathematicians\\\\\\\",\\\\\\\"roles\\\\\\\":[\\\\\\\"administrator\\\\\\\"]}]}},\\\\\\\"simple\\\\\\\":{\\\\\\\"iamLdapProtocol\\\\\\\":\\\\\\\"PLAIN\\\\\\\",\\\\\\\"iamLdapPort\\\\\\\":389,\\\\\\\"iamLdapHost\\\\\\\":\\\\\\\"ldap.forumsys.com\\\\\\\"}}}\\\",\\n  \\\"auditLog\\\": {}\\n}\\n\\n}\\n \""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob-1",
+      "isNotRestartable" : false
+    },
+    "Create-Account-LDAP-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_LDAP_JOC\"\n$accountName = \"gauss\"\n$roleName = \"administrator\"\n\n\ntry {\n    Set-JS7IAMAccount -Service $serviceName -Account $accountName -Role $roleName\n    Write-Host \"Account '$accountName' created and assigned role '$roleName' in service '$serviceName'.\" -ForegroundColor Green\n}\ncatch {\n    Write-Host \"Failed to create account: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$accounts = Get-JS7IAMAccount -Service $serviceName\n\nif ($accounts.accountName -contains $accountName) {\n    Write-Host \"Account '$accountName' successfully created in service '$serviceName'.\" -ForegroundColor Green\n} else {\n    Write-Host \"Account '$accountName' was NOT created in service '$serviceName'.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Login-Account-LDAP-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/usr/bin/env pwsh\n\nImport-Module JS7\n\n# Create a secure PSCredential object\n$credential = New-Object System.Management.Automation.PSCredential (\n    'gauss',\n    ('password' | ConvertTo-SecureString -AsPlainText -Force)\n)\n\n$JS7_Connect_Arguments = @{}\n$JS7_Connect_Arguments.add('Url', \"$env:JS7_JOC_URL\")\n$JS7_Connect_Arguments.add('Id', \"$env:JS7_CONTROLLER_ID\")\n$JS7_Connect_Arguments.add('Credential', $credential)\n\ntry {\n    Connect-JS7 @JS7_Connect_Arguments -ErrorAction Stop\n    Write-Host \"✅ Successfully logged in\"\n}\ncatch {\n    Write-Host \"❌ Login failed: $($_.Exception.Message)\"\n}\nfinally {\n    Disconnect-JS7 -ErrorAction SilentlyContinue\n}",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Roles-LDAP-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_LDAP_JOC\"\n$roleName = \"administrator\"\n\n$role = Get-JS7IAMRole -service $serviceName\nif (-not ($role.roleName -contains $roleName)) {\n    Write-Host \"Role '$roleName' does not exist.\" -ForegroundColor Yellow\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n    Remove-JS7IAMRole -service $serviceName -Role $roleName\n    Write-Host \"Role '$roleName' has been removed successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove role '$roleName': $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-LDAP-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_LDAP_JOC\"\n$old_service = Get-JS7IAMService -Service $serviceName\n\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n     Remove-JS7IAMService -Service $old_service.identityServiceName\n    Write-Host \"$serviceName Service has been Removed\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

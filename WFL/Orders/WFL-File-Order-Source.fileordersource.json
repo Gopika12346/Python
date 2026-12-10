@@ -1,0 +1,11 @@
+{
+  "TYPE" : "FileWatch",
+  "version" : "1.9.2",
+  "workflowName" : "WFL-Completed",
+  "agentName" : "primaryAgent",
+  "directoryExpr" : "\"/var/sos-berlin.com/js7/agent/var_4445/files/file_order_source\"",
+  "pattern" : ".*",
+  "timeZone" : "Europe/Berlin",
+  "delay" : 2,
+  "priority" : 0
+}

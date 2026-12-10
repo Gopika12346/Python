@@ -1,0 +1,142 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "secret_value" : {
+        "type" : "String",
+        "default" : "\"my_secret\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default", "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "create-local-test-data",
+        "label" : "create-local-test-data"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "encrypt-using-Unix-Shell-CLI",
+        "label" : "encrypt-using-Unix-Shell-CLI"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "decrypt-using-PowerShell-CLI",
+        "label" : "decrypt-using-PowerShell-CLI"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$secret_value != $decrypted_value_var",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Decrypted value does not match.",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove-local-test-data",
+        "label" : "remove-local-test-data"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "create-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nprivate_key_path=/tmp/enc-${ORDER_ID}-agent.key\ncertificate_path=/tmp/enc-${ORDER_ID}-agent.crt\ncertificate_signing_request_path=/tmp/enc-${ORDER_ID}-agent.csr\n\n# create Private Key\nopenssl ecparam -name secp384r1 -genkey -noout -out $private_key_path\n \n# create Certificate Signing Request\nopenssl req -new -sha512 -nodes -key $private_key_path -out $certificate_signing_request_path -subj \"/C=DE/ST=Berlin/L=Berlin/O=SOS/OU=IT/CN=Agent\"\n \n# create Certificate\nopenssl x509 -req -sha512 -days 1825 -signkey $private_key_path -in $certificate_signing_request_path -out $certificate_path -extfile <(printf \"keyUsage=critical,keyEncipherment,keyAgreement\\n\")\n\nprivate_key=$(cat $private_key_path | base64 | tr -d '\\n')\ncertificate=$(cat $certificate_path | base64 | tr -d '\\n')\n\necho \"private key: $private_key_path\"\necho $private_key\n\necho \"certfiicate: $certificate_path\"\necho $certificate\n\necho \"private_key=${private_key}\" >> $JS7_RETURN_VALUES\necho \"certificate=${certificate}\" >> $JS7_RETURN_VALUES\n\necho \"private_key_path=${private_key_path}\" >> $JS7_RETURN_VALUES\necho \"certificate_path=${certificate_path}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "ENC-CreateLocalTestData",
+        "hash" : "476618b4f6986a7cb7e858969bce1e41a4f3be5429c120d1cc9318ff55353a6b"
+      },
+      "isNotRestartable" : false
+    },
+    "encrypt-using-Unix-Shell-CLI" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\necho \"secret value: $SECRET_VALUE\"\n\nresult=$($JS7_AGENT_HOME/bin/js7_encrypt.sh \\\n  --cert=\"$CERTIFICATE_PATH\" \\\n  --in=\"$SECRET_VALUE\")\n \n# forward \"encrypted_value_var\" workflow variable holding the encrypted result\necho \"encrypted_value_var=$result\" >> \"$JS7_RETURN_VALUES\"\n",
+        "env" : {
+          "SECRET_VALUE" : "$secret_value",
+          "CERTIFICATE_PATH" : "$certificate_path"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "decrypt-using-PowerShell-CLI" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n# encrypted result is assumed being available from ENCRYPTED_VALUE_VAR environment variable \n$secret = Invoke-JS7Decrypt `\n  -Value \"$env:ENCRYPTED_VALUE_VAR\" `\n  -KeyPath \"$env:PRIVATE_KEY_PATH\" `\n  -JavaLib \"$env:JS7_AGENT_HOME/lib\"\n\nWrite-Output \"---------decrypted value from PowerShell: $secret \"\n\"decrypted_value_var=$secret\" | Out-File \"$env:JS7_RETURN_VALUES\" -Append\n\nDisconnect-JS7",
+        "env" : {
+          "ENCRYPTED_VALUE_VAR" : "$encrypted_value_var",
+          "PRIVATE_KEY_PATH" : "$private_key_path"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrm -f /tmp/enc-\"${ORDER_ID}\"*\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "ENC-RemoveLocalTestData",
+        "hash" : "01b7535c868430958ef8e54951486db317859d9337d33f5edf46fef625533013"
+      },
+      "isNotRestartable" : false
+    }
+  }
+}

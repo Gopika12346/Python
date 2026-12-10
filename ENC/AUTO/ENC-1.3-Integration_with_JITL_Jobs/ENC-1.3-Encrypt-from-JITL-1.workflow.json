@@ -1,0 +1,132 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "Default", "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "create-local-test-data",
+        "label" : "create-key"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "encrypt-from-JITL",
+        "label" : "encrypt-from-JITL"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "verify-from-JITL",
+        "label" : "verify-from-JITL"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove-local-test-data",
+        "label" : "remove-local-test-data"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "create-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nprivate_key_path=/tmp/enc-${ORDER_ID}-agent.key\ncertificate_path=/tmp/enc-${ORDER_ID}-agent.crt\ncertificate_signing_request_path=/tmp/enc-${ORDER_ID}-agent.csr\n\n# create Private Key\nopenssl ecparam -name secp384r1 -genkey -noout -out $private_key_path\n \n# create Certificate Signing Request\nopenssl req -new -sha512 -nodes -key $private_key_path -out $certificate_signing_request_path -subj \"/C=DE/ST=Berlin/L=Berlin/O=SOS/OU=IT/CN=Agent\"\n \n# create Certificate\nopenssl x509 -req -sha512 -days 1825 -signkey $private_key_path -in $certificate_signing_request_path -out $certificate_path -extfile <(printf \"keyUsage=critical,keyEncipherment,keyAgreement\\n\")\n\nprivate_key=$(cat $private_key_path | base64 | tr -d '\\n')\ncertificate=$(cat $certificate_path | base64 | tr -d '\\n')\n\necho \"private key: $private_key_path\"\necho $private_key\n\necho \"certfiicate: $certificate_path\"\necho $certificate\n\necho \"private_key=${private_key}\" >> $JS7_RETURN_VALUES\necho \"certificate=${certificate}\" >> $JS7_RETURN_VALUES\n\necho \"private_key_path=${private_key_path}\" >> $JS7_RETURN_VALUES\necho \"certificate_path=${certificate_path}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "ENC-CreateLocalTestData",
+        "hash" : "476618b4f6986a7cb7e858969bce1e41a4f3be5429c120d1cc9318ff55353a6b"
+      },
+      "isNotRestartable" : false
+    },
+    "encrypt-from-JITL" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.encrypt.EncryptJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "in" : "\"mypassword\"",
+          "encipherment_certificate" : "'base64:' ++ $certificate"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "title" : "Encrypt values or files",
+      "documentationName" : "EncryptJob",
+      "isNotRestartable" : false
+    },
+    "verify-from-JITL" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.ssh.SSHJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "host" : "\"test-ssh-password\"",
+          "port" : "22",
+          "user" : "\"myuser\"",
+          "password" : "\"enc:$js7EncryptedValue\"",
+          "auth_method" : "\"password\"",
+          "command" : "\"ls -la\"",
+          "encipherment_private_key_path" : "$private_key_path"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "title" : "Execute commands or executable scripts by use of an SSH connection on a remote server.",
+      "documentationName" : "SSHJob",
+      "isNotRestartable" : false
+    },
+    "remove-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrm -f /tmp/enc-\"${ORDER_ID}\"*\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "ENC-RemoveLocalTestData",
+        "hash" : "01b7535c868430958ef8e54951486db317859d9337d33f5edf46fef625533013"
+      },
+      "isNotRestartable" : false
+    }
+  }
+}

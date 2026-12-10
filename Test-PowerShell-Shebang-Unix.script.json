@@ -1,0 +1,5 @@
+{
+  "version" : "1.9.2",
+  "title" : "PowerShell Shebang for Unix",
+  "script" : "#!/usr/bin/env -S NO_COLOR=1 pwsh"
+}

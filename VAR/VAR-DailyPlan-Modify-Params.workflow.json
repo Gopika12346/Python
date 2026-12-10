@@ -1,0 +1,54 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "v1" : {
+        "type" : "String",
+        "default" : "\"v1-value\""
+      },
+      "v2" : {
+        "type" : "Number",
+        "default" : "10"
+      },
+      "v3" : {
+        "type" : "Boolean",
+        "default" : "false"
+      },
+      "v4" : {
+        "final" : "\"final\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "job",
+    "label" : "job"
+  } ],
+  "jobs" : {
+    "job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\necho $v1\necho $v2\necho $v3\necho $v4",
+        "env" : {
+          "v1" : "$v1",
+          "v2" : "$v2",
+          "v3" : "$v3",
+          "v4" : "$v4"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

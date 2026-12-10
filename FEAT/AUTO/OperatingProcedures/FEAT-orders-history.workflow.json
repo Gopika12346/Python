@@ -1,0 +1,159 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Get order history",
+  "orderPreparation" : {
+    "parameters" : {
+      "days_ago" : {
+        "type" : "Number",
+        "default" : "0"
+      },
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"FEAT-orders-workflow\""
+      },
+      "log_level" : {
+        "type" : "String",
+        "default" : "\"info\"",
+        "list" : [ "\"info\"", "\"debug\"", "\"trace\"" ]
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings", "Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-order-history",
+        "label" : "get-order-history"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "display-results",
+        "label" : "display-results"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "prepare-export",
+        "label" : "prepare-export"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "export-order-history-json",
+        "label" : "export-order-history-json"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "check-export",
+        "label" : "check-export"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "get-order-history" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"dateFrom\\\": \\\"${days_ago}d\\\",\\n    \\\"workflowName\\\": \\\"${workflow}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\"[ .history[].orderId ]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_history_count\\\",\\n    \\\"path\\\": \\\"[ .history[].orderId ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "display-results" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Delivery Date: $DELIVERY_DATE\"\necho \"Order history count: $ORDER_HISTORY_COUNT\"\necho \"Order IDs: $ORDER_IDS\"\n",
+        "env" : {
+          "DELIVERY_DATE" : "$delivery_date",
+          "ORDER_IDS" : "$order_ids",
+          "ORDER_HISTORY_COUNT" : "$order_history_count"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "prepare-export" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\njq_module_path=~/.jq\njq_module_file=json2csv.jq\n\nmkdir -p \"${jq_module_path}\"\n\n# credits to https://stackoverflow.com/questions/57242240/jq-object-cannot-be-csv-formatted-only-array\necho '\ndef json2headers:\n  def isscalar: type | . != \"array\" and . != \"object\";\n  def isflat: all(.[]; isscalar);\n  paths as $p\n  | getpath($p)\n  | if type == \"array\" and isflat then $p\n     elif isscalar and (($p[-1]|type) == \"string\") then $p\n     else empty end ;\n\ndef json2array($header):\n  def value($p):\n    try getpath($p) catch null\n    | if type == \"object\" then null else . end;\n  [$header[] as $p | value($p)];\n\ndef json2csv:\n  ( [.[] | json2headers] | unique) as $h\n  | ([$h[]|join(\"_\") ],\n     (.[]\n      | json2array($h)\n      | map( if type == \"array\" then map(tostring)|join(\"|\") else tostring end)))\n  | @csv ;        \n' > \"${jq_module_path}/${jq_module_file}\"\n\necho \"jq_module_path=$jq_module_path\" >> \"$JS7_RETURN_VALUES\"\necho \"jq_module_file=$jq_module_file\" >> \"$JS7_RETURN_VALUES\"\n\nexport_file=/tmp/REST-orders-history-$$.json\necho \"export_file=$export_file\" >> \"$JS7_RETURN_VALUES\"\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "export-order-history-json" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"dateFrom\\\": \\\"${days_ago}d\\\",\\n    \\\"workflowName\\\": \\\"${workflow}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"export_orders\\\",\\n    \\\"path\\\": \\\".history || > ${export_file}\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-export" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nif [ ! -f \"${EXPORT_FILE}\" ]\nthen\n  >&2 echo \"export file not found: ${EXPORT_FILE}\"\n  exit 1\nfi\n\nif [ ! -s \"${EXPORT_FILE}\" ]\nthen\n  >&2 echo \"export file is empty: ${EXPORT_FILE}\"\n  exit 1\nfi\n\n# for later csv parsing\n# line_count=$(< \"${EXPORT_FILE}\" wc -l)\n# if [ \"${line_count}\" -ne \"${ORDER_HISTORY_COUNT}\" ]\n# then\n#   >&2 echo \"export file holds [${line_count}] records, expected [${ORDER_HISTORY_COUNT}] records: ${EXPORT_FILE}\"\n#   exit 1\n# fi\n\nif [ -f \"${EXPORT_FILE}\" ]\nthen\n  rm -f \"${EXPORT_FILE}\"\nfi\n\nif [ -f \"${JQ_MDOULE_PATH}/${JQ_MDOULE_FILE}\" ]\nthen\n  rm -f \"${JQ_MDOULE_PATH}/${JQ_MDOULE_FILE}\"\nfi\n",
+        "env" : {
+          "EXPORT_FILE" : "$export_file",
+          "JQ_MODULE_PATH" : "$jq_module_path",
+          "JQ_MODULE_FILE" : "$jq_module_file",
+          "ORDER_HISTORY_COUNT" : "$order_history_count"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

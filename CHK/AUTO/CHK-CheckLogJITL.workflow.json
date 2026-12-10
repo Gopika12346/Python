@@ -1,0 +1,102 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Check log output created by a job",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "create-log",
+        "label" : "create-log"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "15"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "check-log",
+        "label" : "check-log"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "display-result",
+        "label" : "display-result"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "create-log" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"The first line with event:1234\"\necho \"Line without event\"\necho \"And one line with event:456 and event:555 in the middle\"\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Create log output",
+      "isNotRestartable" : false
+    },
+    "check-log" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.checklog.CheckLogJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "job" : "\"create-log\"",
+          "pattern" : "'event:\\d{3}'",
+          "multiline" : "true",
+          "case_insensitive" : "true",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Check task logs using regular expression ",
+      "documentationName" : "CheckLogJob",
+      "isNotRestartable" : false
+    },
+    "display-result" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"CHECK_LOG_MATCHED_GROUPS=$CHECK_LOG_MATCHED_GROUPS\"\necho \"CHECK_LOG_MATCHES=$CHECK_LOG_MATCHES\"\necho \"CHECK_LOG_MATCH_COUNT=$CHECK_LOG_MATCH_COUNT\"\necho \"CHECK_LOG_GROUPS_MATCHES_COUNT=$CHECK_LOG_GROUPS_MATCHES_COUNT\"\necho \"CHECK_LOG_GROUP_COUNT=$CHECK_LOG_GROUP_COUNT\"        \n",
+        "env" : {
+          "CHECK_LOG_MATCHED_GROUPS" : "$js7CheckLogMatchedGroups",
+          "CHECK_LOG_MATCHES" : "$js7CheckLogMatches",
+          "CHECK_LOG_MATCH_COUNT" : "$js7CheckLogMatchCount",
+          "CHECK_LOOG_GROUPS_MATCHES_COUNT" : "$js7CheckLogGroupsMatchesCount",
+          "CHECK_LOG_GROUP_COUNT" : "$js7CheckLogGroupCount"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

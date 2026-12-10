@@ -1,0 +1,107 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "renameCalendar",
+        "label" : "createCalendar"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "checkCalendar",
+        "label" : "checkCalendar"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "renameCalendar_back-try",
+        "label" : "renameCalendar_back-try"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "If",
+        "predicate" : "$is_renamed.toNumber > 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "renameCalendar_back-catch",
+            "label" : "renameCalendar_back-catch"
+          } ]
+        }
+      }, {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "renameCalendar_back-catch" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\nRename-JS7InventoryItem -Path $env:DPL_FOLDER/DPL-1.3.11-renamed -Type 'WORKINGDAYSCALENDAR' -NewPath $env:DPL_FOLDER/DPL-1.3.11\n\nPublish-JS7ReleasableItem -Path $env:DPL_FOLDER/DPL-1.3.11 -Type 'WORKINGDAYSCALENDAR'\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "renameCalendar" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nAdd-Content -Path $env:JS7_RETURN_VALUES -Value \"is_renamed=0\"\n\nConnect-JS7 @JS7_Connect_Arguments\n\nRename-JS7InventoryItem -Path $env:DPL_FOLDER/DPL-1.3.11 -Type WORKINGDAYSCALENDAR -NewPath $env:DPL_FOLDER/DPL-1.3.11-renamed\n\nPublish-JS7ReleasableItem -Path $env:DPL_FOLDER/DPL-1.3.11-renamed -Type 'WORKINGDAYSCALENDAR'\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "checkCalendar" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\nGet-JS7InventoryItem -Path $env:DPL_FOLDER/DPL-1.3.11-renamed -Type WORKINGDAYSCALENDAR\nif ($?) {\n    Add-Content -Path $env:JS7_RETURN_VALUES -Value \"is_renamed=1\"\n    Disconnect-JS7\n} else {\n    Disconnect-JS7\n    exit 9\n}",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "renameCalendar_back-try" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\nRename-JS7InventoryItem -Path $env:DPL_FOLDER/DPL-1.3.11-renamed -Type 'WORKINGDAYSCALENDAR' -NewPath $env:DPL_FOLDER/DPL-1.3.11\n\nPublish-JS7ReleasableItem -Path $env:DPL_FOLDER/DPL-1.3.11 -Type 'WORKINGDAYSCALENDAR'\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

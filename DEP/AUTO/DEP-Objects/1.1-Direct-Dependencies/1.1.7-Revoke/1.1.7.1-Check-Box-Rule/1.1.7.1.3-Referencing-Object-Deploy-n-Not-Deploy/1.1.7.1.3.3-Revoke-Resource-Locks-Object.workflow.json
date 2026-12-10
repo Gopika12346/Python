@@ -1,0 +1,328 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "1.1.7.1.3.3",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-check-Resource-Locks",
+        "label" : "Deploy-check-Resource-Locks"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$deploy_state.toBoolean == true",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-commit_id-refrencing-w1",
+            "label" : "get-commit_id-refrencing-w1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-commit_id-refrencing-w3",
+            "label" : "get-commit_id-refrencing-w3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-commit_id-related-fos",
+            "label" : "get-commit_id-related-fos"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Revoke-resource_lock",
+            "label" : "Revoke-resource_lock"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10",
+            "label" : "sleep_for_10s"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-check",
+            "label" : "Deployable-check"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$deploy_state.toBoolean == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies-then",
+                "label" : "Check-Dependencies-then"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-then",
+                "label" : "Match-Dependenies-then"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "else" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Echo-Notdeployed",
+            "label" : "Echo-Notdeployed"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$deploy_state.toBoolean == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies-else",
+                "label" : "Check-Dependencies-else"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-DEP-WF1_else",
+                "label" : "Match-Dependenies-DEP-WF1_else"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "DEP-Referencing-Object-Resource_locks" ]
+      }, {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  }, {
+    "TYPE" : "PostNotices",
+    "noticeBoardNames" : [ "DEP-Referencing-Object-Resource_locks" ]
+  } ],
+  "jobs" : {
+    "Deploy-check-Resource-Locks" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock1\\\",\\n    \\\"objectType\\\": \\\"LOCK\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n{\\n    \\\"name\\\": \\\"resource_lock_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-commit_id-refrencing-w1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W1\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n{\\n    \\\"name\\\": \\\"referencing-w1_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-commit_id-refrencing-w3" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W3_FileOrderSource\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n{\\n    \\\"name\\\": \\\"referencing-w3_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-commit_id-related-fos" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-FileOrderSource\\\",\\n    \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n{\\n    \\\"name\\\": \\\"related-fos_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Revoke-resource_lock" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/revoke\\\",\\n  \\\"body\\\": {\\n\\\"controllerIds\\\": [\\n      \\\"$js7ControllerId\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"deployConfigurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock1\\\",\\n          \\\"objectType\\\": \\\"LOCK\\\",\\n          \\\"commitId\\\": \\\"$('${resource_lock_commitId}')\\\"\\n        }\\n      },\\n     {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W3_FileOrderSource\\\",\\n           \\\"objectType\\\": \\\"WORKFLOW\\\",\\n          \\\"commitId\\\": \\\"$('${referencing-w3_commitId}')\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-FileOrderSource\\\",\\n           \\\"objectType\\\": \\\"FILEORDERSOURCE\\\",\\n          \\\"commitId\\\": \\\"$('${related-fos_commitId}')\\\"\\n        }\\n      },\\n       {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W1\\\",\\n           \\\"objectType\\\": \\\"WORKFLOW\\\",\\n          \\\"commitId\\\": \\\"$('${referencing-w1_commitId}')\\\"\\n        }\\n      }\\n    ]\\n  }\\n}\\n\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"revoke_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-check" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock1\\\",\\n    \\\"objectType\\\": \\\"LOCK\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n{\\n    \\\"name\\\": \\\"resource_lock_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies-then" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-ResourceLock1\\\",\\n        \\\"type\\\": \\\"LOCK\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"DEPLOY\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"full_response\\\",\\n    \\\"path\\\": \\\".\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-then" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nAPI_RESPONSE=\"$full_response\"\nITEM_ID=$(echo \"$API_RESPONSE\" | jq -r '.requestedItems[0]')\nREFS_JSON=$(echo \"$API_RESPONSE\" | jq -c \".objects[\\\"$ITEM_ID\\\"].references\")\n\n# Extract actual dependencies\nactual_dependencies=()\nwhile read -r REF_ID; do\n    NAME=$(echo \"$API_RESPONSE\" | jq -r \".objects[\\\"$REF_ID\\\"].name\")\n    actual_dependencies+=(\"$NAME\")\ndone < <(echo \"$REFS_JSON\" | jq -r '.[]')\n\n# Expected dependencies\nexpected=(\"DEP-W3_FileOrderSource\" \"DEP-W1\")\n\necho \"=== Dependency Validation ===\"\necho \"requestedItems ID: $ITEM_ID\"\necho \"\"\necho \"Expected dependencies (${#expected[@]}):\"\nprintf '  %s\\n' \"${expected[@]}\"\necho \"\"\necho \"Actual dependencies from API (${#actual_dependencies[@]}):\"\nprintf '  %s\\n' \"${actual_dependencies[@]}\"\necho \"\"\n\n# Compare\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_actual=($(printf '%s\\n' \"${actual_dependencies[@]}\" | sort))\n\nmissing=$(comm -23 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\nextra=$(comm -13 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\n\nif [ -z \"$missing\" ] && [ -z \"$extra\" ]; then\n    echo \"RESULT: PASS - All dependencies match\"\n    exit 0\nelse\n    echo \"RESULT: FAIL - Dependency mismatch\"\n    [ -n \"$missing\" ] && echo \"***Missing from API-RESPONSE:*** $missing\"\n    [ -n \"$extra\" ] && echo \"***Extra from API-RESPONSE:*** $extra\"\n    exit 1\nfi",
+        "env" : {
+          "full_response" : "$full_response"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Echo-Notdeployed" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Already revoked\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies-else" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-ResourceLock1\\\",\\n        \\\"type\\\": \\\"LOCK\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"DEPLOY\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"full_response\\\",\\n    \\\"path\\\": \\\".\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-DEP-WF1_else" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nAPI_RESPONSE=\"$full_response\"\nITEM_ID=$(echo \"$API_RESPONSE\" | jq -r '.requestedItems[0]')\nREFS_JSON=$(echo \"$API_RESPONSE\" | jq -c \".objects[\\\"$ITEM_ID\\\"].references\")\n\n# Extract actual dependencies\nactual_dependencies=()\nwhile read -r REF_ID; do\n    NAME=$(echo \"$API_RESPONSE\" | jq -r \".objects[\\\"$REF_ID\\\"].name\")\n    actual_dependencies+=(\"$NAME\")\ndone < <(echo \"$REFS_JSON\" | jq -r '.[]')\n\n# Expected dependencies\nexpected=(\"DEP-W3_FileOrderSource\" \"DEP-W1\")\n\necho \"=== Dependency Validation ===\"\necho \"requestedItems ID: $ITEM_ID\"\necho \"\"\necho \"Expected dependencies (${#expected[@]}):\"\nprintf '  %s\\n' \"${expected[@]}\"\necho \"\"\necho \"Actual dependencies from API (${#actual_dependencies[@]}):\"\nprintf '  %s\\n' \"${actual_dependencies[@]}\"\necho \"\"\n\n# Compare\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_actual=($(printf '%s\\n' \"${actual_dependencies[@]}\" | sort))\n\nmissing=$(comm -23 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\nextra=$(comm -13 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\n\nif [ -z \"$missing\" ] && [ -z \"$extra\" ]; then\n    echo \"RESULT: PASS - All dependencies match\"\n    exit 0\nelse\n    echo \"RESULT: FAIL - Dependency mismatch\"\n    [ -n \"$missing\" ] && echo \"***Missing from API-RESPONSE:*** $missing\"\n    [ -n \"$extra\" ] && echo \"***Extra from API-RESPONSE:*** $extra\"\n    exit 1\nfi",
+        "env" : {
+          "full_response" : "$full_response"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

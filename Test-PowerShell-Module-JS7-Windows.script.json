@@ -1,0 +1,5 @@
+{
+  "version" : "1.9.2",
+  "title" : "PowerShell Shebang for Windows",
+  "script" : "@@setlocal enabledelayedexpansion & set NO_COLOR=1 & set f=%RANDOM%.ps1 & @@findstr/v \"^@@[fs].*&\" \"%~f0\" > !f! & powershell.exe -ExecutionPolicy Bypass -NonInteractive -File !f! & set e=!errorlevel! & del /q !f! & exit !e!/b&\n\nImport-Module JS7\n\n$credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $env:JOC_API_USER, ($env:JOC_API_PASSWORD | ConvertTo-SecureString -AsPlainText -Force)\n\n$JS7_Connect_Arguments = @{}\n$JS7_Connect_Arguments.add('Url', \"$env:JS7_JOC_URL\")\n$JS7_Connect_Arguments.add('Id', \"$env:JS7_CONTROLLER_ID\")\n$JS7_Connect_Arguments.add('Credential', $credential)\n\n# Write-Output \".. Agent home directory: $env:JS7_AGENT_HOME\"\n# Write-Output \".. Agent config directory: $env:JS7_AGENT_CONFIG_DIR\""
+}

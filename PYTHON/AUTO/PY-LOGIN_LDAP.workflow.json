@@ -1,0 +1,52 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "login_jobresource" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "LOGIN",
+    "label" : "LOGIN"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\n\nWHEEL=\"/tmp/js7_client_python-2.0.17-py3-none-any.whl\"\nPKG_NAME=\"js7-client-python\"\nPKG_VERSION=\"2.0.17\"\nVENV_DIR=\"${HOME}/js7_python_venv\"\n\necho \"Target venv: $VENV_DIR\"\n\n# 1. Create the venv once, if it isn't there yet.\nif [ ! -x \"$VENV_DIR/bin/python3\" ]; then\n    echo \"Creating venv...\"\n    mkdir -p \"$(dirname \"$VENV_DIR\")\"\n    python3 -m venv \"$VENV_DIR\"\n    \"$VENV_DIR/bin/python3\" -m pip install --upgrade pip\nelse\n    echo \"Venv already exists, reusing.\"\nfi\n\nPY=\"$VENV_DIR/bin/python3\"\nPIP=\"$VENV_DIR/bin/pip\"\n\n# 2. Skip install if the correct version is already present.\nINSTALLED_VERSION=\"$(\"$PIP\" show \"$PKG_NAME\" 2>/dev/null | awk '/^Version:/ {print $2}' || true)\"\n\nif [ \"$INSTALLED_VERSION\" = \"$PKG_VERSION\" ]; then\n    echo \"$PKG_NAME==$PKG_VERSION already installed, nothing to do.\"\nelse\n    if [ ! -f \"$WHEEL\" ]; then\n        echo \"ERROR: wheel not found at $WHEEL\" >&2\n        exit 1\n    fi\n\n    echo \"Installing $WHEEL ...\"\n    \"$PIP\" install \"$WHEEL\"\nfi\n\n# 3. Install requests\necho \"Installing requests...\"\n\"$PIP\" install requests\n\n# 4. Smoke-test package imports\necho \"Verifying installed modules...\"\n\n\"$PY\" -c \"import js7, os, requests; print('JS7:', getattr(js7, '__version__', 'unknown')); print('OS: OK'); print('Requests:', requests.__version__)\"\n\n# 5. Configure global Python imports\necho \"Configuring sitecustomize.py...\"\n\nSITE_PACKAGES=$(\"$PY\" -c \"import site; print(site.getsitepackages()[0])\")\n\ncat > \"$SITE_PACKAGES/sitecustomize.py\" <<'PYEOF'\nimport os\nimport js7\nimport requests\nimport builtins\n\nbuiltins.os = os\nbuiltins.js7 = js7\nbuiltins.requests = requests\nPYEOF\n\n# 6. Verify automatic imports\necho \"Testing automatic imports...\"\n\n\"$PY\" - <<'PY'\nprint(\"os:\", os.__name__)\nprint(\"js7:\", js7.__name__)\nprint(\"requests:\", requests.__name__)\nprint(\"Automatic imports successful!\")\nPY\n\n# 7. Publish interpreter path\nif [ -n \"${JS7_RETURN_VALUES:-}\" ]; then\n    echo \"python_bin=$PY\" > \"$JS7_RETURN_VALUES\"\n    echo \"Python interpreter path published.\"\nfi\n\necho \"======================================\"\necho \"Installation completed successfully!\"\necho \"Python interpreter: $PY\"\necho \"JS7 version: $PKG_VERSION\"\necho \"======================================\"\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "LOGIN" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\necho \"DEBUG python_bin=[${python_bin:-}]\"\nenv | grep -i '^python' || echo \"DEBUG: koi python* env variable nahi mila\"\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\nmissing = [k for k in (\"JOC_HOST\", \"JOC_PORT\", \"USERNAME\", \"PASSWORD\") if not os.environ.get(k)]\nif missing:\n    print(\"ERROR: missing env variables: \" + \", \".join(missing), file=sys.stderr)\n    sys.exit(1)\n\ntry:\n    client = js7.Client(\n        http_config=js7.model.HTTPConfiguration(\n            host=os.environ[\"JOC_HOST\"],\n            port=int(os.environ[\"JOC_PORT\"])\n        ),\n        auth_config=js7.model.AuthConfiguration(\n            basic_auth=js7.model.BasicAuth(\n                username=os.environ[\"USERNAME\"],\n                password=os.environ[\"PASSWORD\"]\n            )\n        )\n    )\nexcept Exception as e:\n    print(f\"ERROR: login failed for user {os.environ['USERNAME']}: {e}\", file=sys.stderr)\n    sys.exit(1)\n\nprint(f\"LOGIN OK: user={os.environ['USERNAME']} host={os.environ['JOC_HOST']}:{os.environ['JOC_PORT']}\")\nclient.logout()\nprint(\"LOGOUT OK\")\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

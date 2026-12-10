@@ -1,0 +1,144 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "secret_value" : {
+        "type" : "String",
+        "default" : "\"my_secret\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default", "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "create-local-test-data",
+        "label" : "create-local-test-data"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "encrypt-configuration_file",
+        "label" : "encrypt-configuration-file"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "decrypt-configuration-file",
+        "label" : "decrypt-configuration-file"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$secret_value != $outfile_value_var",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Decrypted value does not match.",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove-local-test-data",
+        "label" : "remove-local-test-data"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "create-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nprivate_key_path=/tmp/enc-${ORDER_ID}-agent.key\ncertificate_path=/tmp/enc-${ORDER_ID}-agent.crt\ncertificate_signing_request_path=/tmp/enc-${ORDER_ID}-agent.csr\n\n# create Private Key\nopenssl ecparam -name secp384r1 -genkey -noout -out $private_key_path\n \n# create Certificate Signing Request\nopenssl req -new -sha512 -nodes -key $private_key_path -out $certificate_signing_request_path -subj \"/C=DE/ST=Berlin/L=Berlin/O=SOS/OU=IT/CN=Agent\"\n \n# create Certificate\nopenssl x509 -req -sha512 -days 1825 -signkey $private_key_path -in $certificate_signing_request_path -out $certificate_path -extfile <(printf \"keyUsage=critical,keyEncipherment,keyAgreement\\n\")\n\nprivate_key=$(cat $private_key_path | base64 | tr -d '\\n')\ncertificate=$(cat $certificate_path | base64 | tr -d '\\n')\n\necho \"private key: $private_key_path\"\necho $private_key\n\necho \"certfiicate: $certificate_path\"\necho $certificate\n\necho \"private_key=${private_key}\" >> $JS7_RETURN_VALUES\necho \"certificate=${certificate}\" >> $JS7_RETURN_VALUES\n\necho \"private_key_path=${private_key_path}\" >> $JS7_RETURN_VALUES\necho \"certificate_path=${certificate_path}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "ENC-CreateLocalTestData",
+        "hash" : "476618b4f6986a7cb7e858969bce1e41a4f3be5429c120d1cc9318ff55353a6b"
+      },
+      "isNotRestartable" : false
+    },
+    "encrypt-configuration_file" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nsecret_file=/tmp/agent-${ORDER_ID}-test_secret.txt\nencrypted_file=${secret_file}.encrypted\n\necho \"$SECRET_VALUE\" > \"$secret_file\"\n\necho \"--------------------\"\necho \"CERTIFICATE_PATH=$CERTIFICATE_PATH\"\necho \"secret_file=$secret_file\"\necho \"encrypted_file=$encrypted_file\"\necho \"--------------------\"\n\n# encrypt configuration file and return result\nresult=$($JS7_AGENT_HOME/bin/js7_encrypt.sh \\\n  --cert=\"$CERTIFICATE_PATH\" \\\n  --infile=\"$secret_file\" \\\n  --outfile=\"$encrypted_file\")\n\necho \"result=$result\" >> \"$JS7_RETURN_VALUES\"\necho \"secret_file=$secret_file\" >> \"$JS7_RETURN_VALUES\"\necho \"encrypted_file=$encrypted_file\" >> \"$JS7_RETURN_VALUES\"\n",
+        "env" : {
+          "SECRET_VALUE" : "$secret_value",
+          "CERTIFICATE_PATH" : "$certificate_path"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "decrypt-configuration-file" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\ndecrypted_file=\"${ENCRYPTED_FILE}\".decrypted\n\necho \"encryption result: $RESULT\"\n\n> \"$decrypted_file\"\n\n$JS7_AGENT_HOME/bin/js7_decrypt.sh \\\n  --key=\"$PRIVATE_KEY_PATH\" \\\n  --in=\"$RESULT\" \\\n  --infile=\"$ENCRYPTED_FILE\" \\\n  --outfile=\"$decrypted_file\"\n\noutfile_value_var=$(cat \"$decrypted_file\")\necho \"--------Content of encrypted file after decryption: $outfile_value_var\"\necho \"outfile_value_var=$outfile_value_var\" >> \"$JS7_RETURN_VALUES\"\n",
+        "env" : {
+          "RESULT" : "$result",
+          "PRIVATE_KEY_PATH" : "$private_key_path",
+          "ORDER_ID" : "$js7OrderId",
+          "ENCRYPTED_FILE" : "$encrypted_file"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrm -f /tmp/enc-\"${ORDER_ID}\"*\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "ENC-RemoveLocalTestData",
+        "hash" : "01b7535c868430958ef8e54951486db317859d9337d33f5edf46fef625533013"
+      },
+      "isNotRestartable" : false
+    }
+  }
+}

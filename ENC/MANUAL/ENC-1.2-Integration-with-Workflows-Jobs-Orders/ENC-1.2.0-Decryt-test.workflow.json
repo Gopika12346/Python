@@ -1,0 +1,70 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "encrypted_var" : {
+        "type" : "String",
+        "default" : "\"Paste_Encrypted-code_here\""
+      },
+      "private_key_path" : {
+        "type" : "String",
+        "default" : "\"Paste_private_key_path\""
+      },
+      "original_secret" : {
+        "type" : "String",
+        "default" : "\"Enter_your_original_secret_value\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "decrypt-secret-from-workflow-variable",
+        "label" : "decrypt-secret-from-workflow-variable"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$original_secret != $decrypted_var",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Decrypted value does not match.",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "decrypt-secret-from-workflow-variable" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\necho \"encrypted value: $ENCRYPTED_VAR\"\n\n# encrypted result is assumed being available from encrypted_var environment variable\nsecret=$($JS7_AGENT_HOME/bin/js7_decrypt.sh \\\n  --key=\"$PRIVATE_KEY_PATH\" \\\n  --in=\"$ENCRYPTED_VAR\")\n\necho \"-------------------------------\"\necho \"------decrypted value: $secret\"\necho \"decrypted_var=$secret\" >> \"$JS7_RETURN_VALUES\"\n",
+        "env" : {
+          "ENCRYPTED_VAR" : "$encrypted_var",
+          "PRIVATE_KEY_PATH" : "$private_key_path"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

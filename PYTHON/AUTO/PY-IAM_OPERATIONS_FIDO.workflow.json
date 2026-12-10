@@ -1,0 +1,393 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Kolkata",
+  "jobResourceNames" : [ "iam_fido" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store-identity-service",
+    "label" : "store-identity-service"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_identity_services",
+    "label" : "get_identity_services"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_identity_service_settings",
+    "label" : "store_identity_service_settings"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_identity_service_settings",
+    "label" : "get_identity_service_settings"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store-role",
+    "label" : "store-role"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "set-permissions",
+    "label" : "set-permissions"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_permissions",
+    "label" : "get_permissions"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "rename_permission",
+    "label" : "rename_permission"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_permissions",
+    "label" : "remove_permissions"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "set_folder_permissions",
+    "label" : "set_folder_permissions"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_folder_permissions",
+    "label" : "get_folder_permissions"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_folder_permissions",
+    "label" : "remove_folder_permissions"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "rename_identity_service",
+    "label" : "rename_identity_service"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_identity_service",
+    "label" : "remove_identity_service"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n##!include installPythonModules ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store-identity-service" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \nok = client.iam.manage.store_identity_service(\n    identity_service=(\n        js7.model.IdentityService(\n            identity_service_name=os.environ.get(\"IDENTITY_SERVICE_NAME\"),\n            identity_service_type=os.environ.get(\"IDENTITY_SERVICE_TYPE\"),\n            service_authentication_scheme=os.environ.get(\"SERVICE_AUTHENTICATION_SCHEME\"),\n            disabled=os.environ.get(\"DISABLED\"),\n            required=os.environ.get(\"REQUIRED\"),\n            ordering=int(os.environ.get(\"ORDERING\"))\n    )\n)\n)\n\nprint(\"Stored Identity Service:\", ok)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_identity_services" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\n# list ALL services (asking for one missing name gives JOC-002) and check ours are there\nservices = client.iam.manage.get_identity_services()\nfor s in services:\n    print(s.identity_service_name, s.identity_service_type, s.service_authentication_scheme,\n          \"second_factor_service:\", s.second_factor_identity_service_name, \"ordering:\", s.ordering)\n\nnames = [s.identity_service_name for s in services]\nfor name in (os.environ[\"IDENTITY_SERVICE_NAME\"],):\n    if name not in names:\n        print(\"ERROR: identity service not found:\", name, file=sys.stderr)\n        sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_identity_service_settings" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\n# FIDO settings. The HTML mail bodies stay here: their ${...} placeholders are filled by JOC,\n# in a job resource JS7 itself would try to replace them.\ndef flag(name):\n    return os.environ[name].strip().lower() == \"true\"\n\nbody_registration = \"\"\"<html><body>\n<h3>Registration for access to JS7 JobScheduler is pending</h3>\n<p>E-Mail Address: ${REGISTRATION_EMAIL_ADDRESS}</p>\n<p>Identity Service: ${FIDO_IDENTITY_SERVICE}</p>\n<p>To complete registration, confirm your e-mail address:\n<a href=\"${REGISTRATION_VERIFY_LINK}\">${REGISTRATION_VERIFY_LINK}</a></p>\n</body></html>\"\"\"\nbody_access = \"\"\"<html><body>\n<h3>Registration for access to JS7 JobScheduler is completed</h3>\n<p>E-Mail Address: ${REGISTRATION_EMAIL_ADDRESS}</p>\n<p>Identity Service: ${FIDO_IDENTITY_SERVICE}</p>\n<p><a href=\"${JOC_HREF}\">${JOC_HREF}</a></p>\n</body></html>\"\"\"\nbody_confirmed = \"\"\"<html><body>\n<h3>Confirmation of E-Mail address received</h3>\n<p>E-Mail Address: ${REGISTRATION_EMAIL_ADDRESS}</p>\n<p>Identity Service: ${FIDO_IDENTITY_SERVICE}</p>\n<p><a href=\"${JOC_HREF}\">${JOC_HREF}</a></p>\n</body></html>\"\"\"\n\nsettings = {\n    \"fido\": {\n        \"iamFidoProtocolType\": os.environ[\"FIDO_PROTOCOL_TYPE\"],\n        \"iamFidoTimeout\": int(os.environ[\"FIDO_TIMEOUT\"]),\n        \"iamFidoRequireAccount\": flag(\"FIDO_REQUIRE_ACCOUNT\"),\n        \"iamFidoTransports\": [t.strip() for t in os.environ[\"FIDO_TRANSPORTS\"].split(\",\") if t.strip()],\n        \"iamFidoUserVerification\": os.environ[\"FIDO_USER_VERIFICATION\"],\n        \"iamFidoResidentKey\": os.environ[\"FIDO_RESIDENT_KEY\"],\n        \"iamFidoEmailSettings\": {\n            \"nameOfJobResource\": os.environ[\"EMAIL_JOB_RESOURCE\"],\n            \"contentType\": os.environ[\"EMAIL_CONTENT_TYPE\"],\n            \"charset\": os.environ[\"EMAIL_CHARSET\"],\n            \"encoding\": os.environ[\"EMAIL_ENCODING\"],\n            \"priority\": os.environ[\"EMAIL_PRIORITY\"],\n            \"ccRegistration\": os.environ.get(\"EMAIL_CC\", \"\"),\n            \"bccRegistration\": os.environ.get(\"EMAIL_BCC\", \"\"),\n            \"ccAccess\": os.environ.get(\"EMAIL_CC\", \"\"),\n            \"bccAccess\": os.environ.get(\"EMAIL_BCC\", \"\"),\n            \"subjectRegistration\": os.environ[\"EMAIL_SUBJECT_REGISTRATION\"],\n            \"subjectAccess\": os.environ[\"EMAIL_SUBJECT_ACCESS\"],\n            \"subjectConfirmed\": os.environ[\"EMAIL_SUBJECT_CONFIRMED\"],\n            \"bodyRegistration\": body_registration,\n            \"bodyAccess\": body_access,\n            \"bodyConfirmed\": body_confirmed,\n            \"sendMailToConfirm\": flag(\"SEND_MAIL_TO_CONFIRM\"),\n            \"sendMailToNotifySuccessfulRegistration\": flag(\"SEND_MAIL_REGISTRATION_DONE\"),\n            \"sendMailToNotifyConfirmationReceived\": flag(\"SEND_MAIL_TO_ADMIN\"),\n        },\n    }\n}\n\nok = client.iam.manage.store_identity_service_settings(\n    identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n    identity_service_type=os.environ[\"IDENTITY_SERVICE_TYPE\"],\n    settings=settings\n)\nprint(\"Stored identity service settings:\", ok)\nif not ok:\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_identity_service_settings" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\nsettings = client.iam.manage.get_identity_service_settings(\n    identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n    identity_service_type=os.environ[\"IDENTITY_SERVICE_TYPE\"]\n)\nprint(\"Identity service settings:\", settings)\nif not settings:\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store-role" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\nservice = os.environ[\"IDENTITY_SERVICE_NAME\"]\nfor role in (os.environ[\"ROLE_NAME_1\"], os.environ[\"ROLE_NAME_2\"]):\n    ok = client.iam.manage.store_role(\n        identity_service_name=service,\n        role_name=role,\n        ordering=int(os.environ[\"ORDERING\"])\n    )\n    print(\"Stored role\", role, \":\", ok)\n    if not ok:\n        sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "set-permissions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\n# PERMISSIONS_x = \"path:excluded,path:excluded\"  (true = permission is EXCLUDED/denied)\ndef parse_permissions(text):\n    result = []\n    for item in text.split(\",\"):\n        if item.strip():\n            path, excluded = item.strip().rsplit(\":\", 1)\n            result.append((path, excluded.lower() == \"true\"))\n    return result\n\nfor role, perms in ((os.environ[\"ROLE_NAME_1\"], os.environ[\"PERMISSIONS_1\"]),\n                    (os.environ[\"ROLE_NAME_2\"], os.environ[\"PERMISSIONS_2\"])):\n    ok = client.iam.manage.set_permissions(\n        identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n        role_name=role,\n        controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n        permissions=parse_permissions(perms)\n    )\n    print(\"Set permissions for\", role, \":\", ok)\n    if not ok:\n        sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_permissions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\nfor role in (os.environ[\"ROLE_NAME_1\"], os.environ[\"ROLE_NAME_2\"]):\n    permissions = client.iam.manage.get_permissions(\n        identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n        role_name=role,\n        controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n        without_excluded=os.environ[\"WITHOUT_EXCLUDED\"].lower() == \"true\"\n    )\n    print(\"Permissions of\", role, \"(path, excluded):\")\n    for path, excluded in permissions:\n        print(\"   \", path, excluded)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "rename_permission" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\nok = client.iam.manage.rename_permission(\n    identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n    role_name=os.environ[\"ROLE_NAME_2\"],\n    controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n    permission_path=os.environ[\"OLD_PERMISSION_PATH\"],\n    new_permission=(os.environ[\"NEW_PERMISSION_PATH\"], os.environ[\"NEW_PERMISSION_EXCLUDED\"].lower() == \"true\")\n)\nprint(\"Renamed\", os.environ[\"OLD_PERMISSION_PATH\"], \"->\", os.environ[\"NEW_PERMISSION_PATH\"], \":\", ok)\nif not ok:\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_permissions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\npaths = [p.strip() for p in os.environ[\"PERMISSIONS_TO_REMOVE\"].split(\",\") if p.strip()]\nok = client.iam.manage.remove_permissions(\n    identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n    role_name=os.environ[\"ROLE_NAME_2\"],\n    controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n    permission_paths=paths\n)\nprint(\"Removed permissions\", paths, \":\", ok)\nif not ok:\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "set_folder_permissions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\n# FOLDERS = \"/path:recursive,/path:recursive\"\nfolders = []\nfor item in os.environ[\"FOLDERS\"].split(\",\"):\n    if item.strip():\n        path, recursive = item.strip().rsplit(\":\", 1)\n        folders.append(js7.model.Folder(folder_path=path, recursive=recursive.lower() == \"true\"))\n\nok = client.iam.manage.set_folder_permissions(\n    identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n    role_name=os.environ[\"ROLE_NAME_1\"],\n    controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n    folders=folders\n)\nprint(\"Set folder permissions:\", ok)\nif not ok:\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_folder_permissions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\nfolders = client.iam.manage.get_folder_permissions(\n    identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n    role_name=os.environ[\"ROLE_NAME_1\"],\n    controller_id=os.environ[\"JS7_CONTROLLER_ID\"]\n)\nprint(\"Folders of\", os.environ[\"ROLE_NAME_1\"], \":\")\nfor f in folders:\n    print(\"   \", f.folder_path, \"recursive:\", f.recursive)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_folder_permissions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\nnames = [f.strip() for f in os.environ[\"FOLDERS_TO_REMOVE\"].split(\",\") if f.strip()]\nok = client.iam.manage.remove_folder_permissions(\n    identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n    role_name=os.environ[\"ROLE_NAME_1\"],\n    controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n    folder_names=names\n)\nprint(\"Removed folders\", names, \":\", ok)\nif not ok:\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "rename_identity_service" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n##!include agent_register_scriptinclude\n\nok = client.iam.manage.rename_identity_service(\n    identity_service_name=os.environ[\"IDENTITY_SERVICE_NAME\"],\n    new_identity_service_name=os.environ[\"NEW_IDENTITY_SERVICE_NAME\"]\n)\nprint(\"Renamed\", os.environ[\"IDENTITY_SERVICE_NAME\"], \"->\", os.environ[\"NEW_IDENTITY_SERVICE_NAME\"], \":\", ok)\nif not ok:\n    sys.exit(1)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_identity_service" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \nok=client.iam.manage.remove_identity_service(\n    identity_service_name=os.environ.get(\"NEW_IDENTITY_SERVICE_NAME\")\n)\nprint(\"Identity service removed:\", ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

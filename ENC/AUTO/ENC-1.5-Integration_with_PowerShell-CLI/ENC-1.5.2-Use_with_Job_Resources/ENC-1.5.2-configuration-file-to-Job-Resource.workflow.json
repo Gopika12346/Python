@@ -1,0 +1,157 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "secret_value" : {
+        "type" : "String",
+        "default" : "\"my_secret\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default", "Test-Default", "ENC-JobResources" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "create-local-test-data",
+        "label" : "create-local-test-data"
+      }, {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "encrypt-configuration-file-to-Job-Resource",
+            "label" : "encrypt-configuration-file-to"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "decrypt-configuration-file-from-Job-Resource",
+            "label" : "decrypt-configuration-file"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "ENC-1.5.2-Resource-Lock"
+        }, {
+          "lockName" : "ENC-GlobalResourceLock"
+        } ]
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$infile_value_var != $outfile_value_var",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Decrypted value does not match.",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove-local-test-data",
+        "label" : "remove-local-test-data"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "create-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nprivate_key_path=/tmp/enc-${ORDER_ID}-agent.key\ncertificate_path=/tmp/enc-${ORDER_ID}-agent.crt\ncertificate_signing_request_path=/tmp/enc-${ORDER_ID}-agent.csr\n\n# create Private Key\nopenssl ecparam -name secp384r1 -genkey -noout -out $private_key_path\n \n# create Certificate Signing Request\nopenssl req -new -sha512 -nodes -key $private_key_path -out $certificate_signing_request_path -subj \"/C=DE/ST=Berlin/L=Berlin/O=SOS/OU=IT/CN=Agent\"\n \n# create Certificate\nopenssl x509 -req -sha512 -days 1825 -signkey $private_key_path -in $certificate_signing_request_path -out $certificate_path -extfile <(printf \"keyUsage=critical,keyEncipherment,keyAgreement\\n\")\n\nprivate_key=$(cat $private_key_path | base64 | tr -d '\\n')\ncertificate=$(cat $certificate_path | base64 | tr -d '\\n')\n\necho \"private key: $private_key_path\"\necho $private_key\n\necho \"certfiicate: $certificate_path\"\necho $certificate\n\necho \"private_key=${private_key}\" >> $JS7_RETURN_VALUES\necho \"certificate=${certificate}\" >> $JS7_RETURN_VALUES\n\necho \"private_key_path=${private_key_path}\" >> $JS7_RETURN_VALUES\necho \"certificate_path=${certificate_path}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "ENC-CreateLocalTestData",
+        "hash" : "476618b4f6986a7cb7e858969bce1e41a4f3be5429c120d1cc9318ff55353a6b"
+      },
+      "isNotRestartable" : false
+    },
+    "encrypt-configuration-file-to-Job-Resource" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\nWrite-Output \"------------------------------\"\nWrite-Output \"you can update below mentioned values from the Job Resources: Default, Test-Default\"\nWrite-Output \"JOC Cockpit URL = $env:JS7_JOC_URL\"\nWrite-Output \"Controller ID = $env:JS7_CONTROLLER_ID\"\nWrite-Output \"JOC Cockpit API username = $env:JOC_API_USER\"\nWrite-Output \"JOC Cockpit API password = $env:JOC_API_PASSWORD\"\nWrite-Output \"-------------------------------\"\n\n$jobResource = $env:ENC_JOB_RESOURCE_1_5_2\n\n$secret_file=\"/tmp/agent-$($env:ORDER_ID)-secret.txt\"\n\"$env:SECRET_VALUE\" | Set-Content -Path \"$secret_file\"\n\nSet-JS7JobResource `\n  -Path $jobResource `\n  -Key 'encrypted_configfile_var' `\n  -File \"$secret_file\" `\n  -EnvVar 'ENCRYPTED_CONFIGFILE_VAR' `\n  -EncryptCertificatePath \"$env:CERTIFICATE_PATH\" `\n  -JavaLib \"$env:JS7_AGENT_HOME/lib\"\n\nPublish-JS7DeployableItem -ControllerId $env:JS7_CONTROLLER_ID -Path $jobResource -Type 'JOBRESOURCE'\n\n$infile_value_var = Get-Content \"$secret_file\"\nWrite-Output \"Original content of secret file: $infile_value_var\"\n\"infile_value_var=$infile_value_var\" | Out-File $env:JS7_RETURN_VALUES -Append\n\nDisconnect-JS7",
+        "env" : {
+          "SECRET_VALUE" : "$secret_value",
+          "CERTIFICATE_PATH" : "$certificate_path",
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "decrypt-configuration-file-from-Job-Resource" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$outfile=\"/tmp/agent-$($env:ORDER_ID)-secret-decrypt.txt\"\nNew-Item -Path \"$outfile\" -ItemType File -Force\n\nWrite-Output \"--------------------------\"\nWrite-Output \"ENCRYPTED_CONFIGFILE_VAR=$env:ENCRYPTED_CONFIGFILE_VAR\"\nWrite-Output \"ENCRYPTED_CONFIGFILE_VAR_KEY=$env:ENCRYPTED_CONFIGFILE_VAR_KEY\"\nWrite-Output \"PRIVATE_KEY_PATH=$env:PRIVATE_KEY_PATH\"\nWrite-Output \"outfile=$outfile\"\nWrite-Output \"--------------------------\"\n\nInvoke-JS7Decrypt `\n  -Value \"$env:ENCRYPTED_CONFIGFILE_VAR_KEY\" `\n  -File \"$env:ENCRYPTED_CONFIGFILE_VAR\" `\n  -OutFile \"$outfile\" `\n  -KeyPath \"$env:PRIVATE_KEY_PATH\" `\n  -JavaLib \"$env:JS7_AGENT_HOME/lib\"\n\n$outfile_value_var = Get-Content \"$outfile\"\nWrite-Output \"--------Content of decrypted file: $outfile_value_var\"\n\"outfile_value_var=$outfile_value_var\" | Out-File $env:JS7_RETURN_VALUES -Append\n\nDisconnect-JS7",
+        "env" : {
+          "PRIVATE_KEY_PATH" : "$private_key_path",
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "ENC-1.5.2-Job-Resource" ],
+      "isNotRestartable" : false
+    },
+    "remove-local-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrm -f /tmp/enc-\"${ORDER_ID}\"*\n",
+        "env" : {
+          "ORDER_ID" : "$js7OrderId"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "ENC-RemoveLocalTestData",
+        "hash" : "01b7535c868430958ef8e54951486db317859d9337d33f5edf46fef625533013"
+      },
+      "isNotRestartable" : false
+    }
+  }
+}

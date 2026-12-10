@@ -1,0 +1,254 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "var1" : {
+        "type" : "String",
+        "default" : "'\\\"${var1}\\\"'"
+      },
+      "num1" : {
+        "type" : "String",
+        "default" : "'\\\"${num1}\\\"'"
+      },
+      "bool1" : {
+        "type" : "String",
+        "default" : "'\\\"${bool1}\\\"'"
+      },
+      "script" : {
+        "type" : "String",
+        "default" : "'#!/bin/bash\\necho \\\"${var1}\\\"\\necho \\\"${num1}\\\"\\necho \\\"${bool1}\\\"'"
+      },
+      "var_folder" : {
+        "type" : "String",
+        "default" : "\"/Test/VAR\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Configure",
+        "label" : "Configure"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-Workflow",
+        "label" : "Deploy-Workflow"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Workflow-Deployed",
+            "label" : "Check-Workflow-Deployed"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($wf_deployed) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Workflow VAR-Modify-Variables not IN_SYNC with the Controller, state ' ++ ${wf_state}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 5 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Order-Workflow-Var",
+        "label" : "Add-Order-Workflow-Var"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Order-Order-Var",
+        "label" : "Add-Order-Order-Var"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-History",
+            "label" : "Check-History"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$wf_state != 'SUCCESSFUL' || $ord_state != 'SUCCESSFUL' || toBoolean($wf_ok) == false || toBoolean($ord_ok) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Workflow-default order ' ++ ${wf_order_id} ++ ' [' ++ ${wf_state} ++ '] arguments ' ++ ${wf_args} ++ ' | order-variable order ' ++ ${ord_order_id} ++ ' [' ++ ${ord_state} ++ '] arguments ' ++ ${ord_args}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 5 ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Testcase failed - see the Fail message above in the order log",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Configure" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "var1" : "$var1",
+          "num1" : "$num1",
+          "bool1" : "\"bool1\"",
+          "script" : "$script",
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"${script}\\\",\\n            \\\"env\\\": {\\n              \\\"var1\\\": \\\"${var1}\\\",\\n              \\\"num1\\\": \\\"${num1}\\\",\\n              \\\"bool1\\\": \\\"${bool1}\\\"\\n            },\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {\\n        \\\"parameters\\\": {\\n          \\\"var1\\\": {\\n            \\\"type\\\": \\\"String\\\",\\n            \\\"default\\\": \\\"\\\\\\\"value1\\\\\\\"\\\"\\n          },\\n          \\\"num1\\\": {\\n            \\\"type\\\": \\\"Number\\\",\\n            \\\"default\\\": \\\"10\\\"\\n          },\\n          \\\"bool1\\\": {\\n            \\\"type\\\": \\\"Boolean\\\",\\n            \\\"default\\\": \\\"false\\\"\\n          },\\n          \\\"list1\\\": {\\n          \\\"type\\\": \\\"List\\\",\\n          \\\"listParameters\\\": {\\n            \\\"list1-1\\\": {\\n              \\\"type\\\": \\\"String\\\",\\n              \\\"default\\\": \\\"list1-1_value\\\"\\n            },\\n            \\\"list1-2\\\": {\\n              \\\"type\\\": \\\"Number\\\",\\n              \\\"default\\\": 10\\n            },\\n            \\\"list1-3\\\": {\\n              \\\"type\\\": \\\"Boolean\\\",\\n              \\\"default\\\": false\\n            }\\n          }\\n        },\\n        \\\"map1\\\": {\\n          \\\"type\\\": \\\"Map\\\",\\n          \\\"listParameters\\\": {\\n            \\\"map1-1\\\": {\\n              \\\"type\\\": \\\"String\\\",\\n              \\\"default\\\": \\\"map1-1_value\\\"\\n            },\\n            \\\"map1-2\\\": {\\n              \\\"type\\\": \\\"Number\\\",\\n              \\\"default\\\": 10\\n            },\\n            \\\"map1-3\\\": {\\n              \\\"type\\\": \\\"Boolean\\\",\\n              \\\"default\\\": false\\n            }\\n          }\\n        }\\n      },\\n        \\\"allowUndeclared\\\": false\\n      },\\n      \\\"jobResourceNames\\\": [],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"${var_folder}/VAR-Modify-Variables\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-Workflow" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-Modify-Variables: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/VAR-Modify-Variables\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Workflow-Deployed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/VAR-Modify-Variables\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_deployed\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select((.path | split(\\\\\\\"/\\\\\\\") | last) == \\\\\\\"VAR-Modify-Variables\\\\\\\" and .state._text == \\\\\\\"IN_SYNC\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_state\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | ((.state._text // .state // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Order-Workflow-Var" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-Modify-Variables: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"VAR-Modify-Variables\\\",\\n        \\\"orderName\\\": \\\"Using_workflow_var\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"priority\\\": 0,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"list1\\\": [\\n            {\\n              \\\"list1-1\\\": \\\"list1-1_value\\\",\\n              \\\"list1-2\\\": 10,\\n              \\\"list1-3\\\": false\\n            }\\n          ],\\n          \\\"map1\\\": {\\n            \\\"map1-1\\\": \\\"map1-1_value\\\",\\n            \\\"map1-2\\\": 10,\\n            \\\"map1-3\\\": false\\n          }\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_order_id\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Order-Order-Var" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-Modify-Variables: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"VAR-Modify-Variables\\\",\\n        \\\"orderName\\\": \\\"Using_order_var\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"priority\\\": 0,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"list1\\\": [\\n            {\\n              \\\"list1-1\\\": \\\"list1-1_value-updated\\\",\\n              \\\"list1-2\\\": 20,\\n              \\\"list1-3\\\": true\\n            }\\n          ],\\n          \\\"map1\\\": {\\n            \\\"map1-1\\\": \\\"map1-1_value-updated\\\",\\n            \\\"map1-2\\\": 20,\\n            \\\"map1-3\\\": true\\n          },\\n          \\\"var1\\\": \\\"value1-updated\\\",\\n          \\\"num1\\\": 20,\\n          \\\"bool1\\\": true\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ord_order_id\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-History" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"VAR-Modify-Variables\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 20\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_state\\\",\\n    \\\"path\\\": \\\"[.history[]? | select(.orderId == \\\\\\\"${wf_order_id}\\\\\\\")][0].state._text // \\\\\\\"n/a\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ord_state\\\",\\n    \\\"path\\\": \\\"[.history[]? | select(.orderId == \\\\\\\"${ord_order_id}\\\\\\\")][0].state._text // \\\\\\\"n/a\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_args\\\",\\n    \\\"path\\\": \\\"([.history[]? | select(.orderId == \\\\\\\"${wf_order_id}\\\\\\\")][0].arguments // {} | {var1, num1, bool1, list1, map1})\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ord_args\\\",\\n    \\\"path\\\": \\\"([.history[]? | select(.orderId == \\\\\\\"${ord_order_id}\\\\\\\")][0].arguments // {} | {var1, num1, bool1, list1, map1})\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_ok\\\",\\n    \\\"path\\\": \\\"([.history[]? | select(.orderId == \\\\\\\"${wf_order_id}\\\\\\\")][0].arguments // {} | {var1, num1, bool1, list1, map1}) == {\\\\\\\"list1\\\\\\\": [{\\\\\\\"list1-1\\\\\\\": \\\\\\\"list1-1_value\\\\\\\", \\\\\\\"list1-2\\\\\\\": 10, \\\\\\\"list1-3\\\\\\\": false}], \\\\\\\"map1\\\\\\\": {\\\\\\\"map1-1\\\\\\\": \\\\\\\"map1-1_value\\\\\\\", \\\\\\\"map1-2\\\\\\\": 10, \\\\\\\"map1-3\\\\\\\": false}, \\\\\\\"var1\\\\\\\": \\\\\\\"value1\\\\\\\", \\\\\\\"num1\\\\\\\": 10, \\\\\\\"bool1\\\\\\\": false}\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ord_ok\\\",\\n    \\\"path\\\": \\\"([.history[]? | select(.orderId == \\\\\\\"${ord_order_id}\\\\\\\")][0].arguments // {} | {var1, num1, bool1, list1, map1}) == {\\\\\\\"list1\\\\\\\": [{\\\\\\\"list1-1\\\\\\\": \\\\\\\"list1-1_value-updated\\\\\\\", \\\\\\\"list1-2\\\\\\\": 20, \\\\\\\"list1-3\\\\\\\": true}], \\\\\\\"map1\\\\\\\": {\\\\\\\"map1-1\\\\\\\": \\\\\\\"map1-1_value-updated\\\\\\\", \\\\\\\"map1-2\\\\\\\": 20, \\\\\\\"map1-3\\\\\\\": true}, \\\\\\\"var1\\\\\\\": \\\\\\\"value1-updated\\\\\\\", \\\\\\\"num1\\\\\\\": 20, \\\\\\\"bool1\\\\\\\": true}\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

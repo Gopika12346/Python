@@ -1,0 +1,390 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Kolkata",
+  "jobResourceNames" : [ "git_operations" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "git_store_credentials",
+    "label" : "git_store_credentials"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_git_credentials",
+    "label" : "get_git_credentials"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "git_clone",
+    "label" : "git_clone"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_configuration",
+    "label" : "store_configuration"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "update_repository_configuration",
+    "label" : "update_repository_configuratio"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "read_from_local_repository",
+    "label" : "read_from_local_repository"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "git_add",
+    "label" : "git_add"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "git_commit",
+    "label" : "git_commit"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "git_push",
+    "label" : "git_push"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "git_checkout",
+    "label" : "git_checkout"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "git_pull",
+    "label" : "git_pull"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_repository_configuration",
+    "label" : "remove_repository_configuratio"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_repository_configuration_copy_1",
+    "label" : "remove_repository_configuration_copy_1"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "5"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_git_credentials",
+    "label" : "remove_git_credentials"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n##!include installPythonModules ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "git_store_credentials" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\ncredentials = js7.model.GitCredentials(\n    git_account=need(\"GIT_ACCOUNT\"),\n    git_server=need(\"GIT_SERVER\"),\n    username=need(\"GIT_USERNAME\"),\n    email=need(\"EMAIL\"),\n    personal_access_token=need(\"PERSONAL_ACCESS_TOKEN\"),\n)\n\ntry:\n    ok = client.inventory.manage.repository.store_git_credentials(credentials=credentials)\nexcept js7.model.error.http.joc_exceptions.JocOperationFailed as e:\n    if \"already exist\" not in str(e):\n        raise\n    # credentials for this server are already stored: replace them (e.g. new token)\n    print(\"Credentials for\", credentials.git_server, \"already exist -> replacing them\")\n    removed = client.inventory.manage.repository.remove_git_credentials(git_server=credentials.git_server)\n    print(\"Removed old credentials:\", removed)\n    ok = client.inventory.manage.repository.store_git_credentials(credentials=credentials)\nprint(\"Store git credentials:\", ok)\nif not ok:\n    fail(\"store_git_credentials failed\")\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_git_credentials" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\ncredentials = client.inventory.manage.repository.get_git_credentials()\nif not credentials:\n    fail(\"no git credentials found\")\n\n# Print only safe fields, never the token\nfor c in credentials:\n    print(\"Git credential: account=%s, server=%s, username=%s\" % (c.git_account, c.git_server, c.username))\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "git_clone" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\nremote_url = need(\"REMOTE_URL\")\nfolder_path = need(\"FOLDER_PATH\")\ncategory1 = need(\"CATEGORY1\")\ncategory2 = need(\"CATEGORY2\")\n\nfor category in (category1, category2):\n    # Clean an old local copy from a previous run, otherwise clone fails.\n    # This only removes JOC's local repository copy, not the remote repo\n    # and not the inventory.\n    try:\n        removed = client.inventory.manage.repository.remove_repository_configuration(\n            configurations=[js7.model.Configuration(\n                path=folder_path,\n                object_type=js7.model.ObjectType.FOLDER\n            )],\n            category=category\n        )\n        print(category, \"old local copy removed:\", removed)\n    except Exception as e:\n        print(category, \"SKIP: no old local copy to remove (\" + str(e).splitlines()[0] + \")\")\n\n    ok = client.inventory.manage.repository.git_clone(\n        remote_url=remote_url,\n        folder_path=folder_path,\n        category=category\n    )\n    print(\"Cloned for\", category, \":\", ok)\n    if not ok:\n        fail(\"git_clone failed for \" + category)\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\ncontroller_id = need(\"JS7_CONTROLLER_ID\")\nfolder_path = need(\"FOLDER_PATH\")\ncategory1 = need(\"CATEGORY1\")\ncategory2 = need(\"CATEGORY2\")\n\nconfig = js7.model.DeployConfiguration(\n    path=folder_path,\n    recursive=True,\n    object_type=js7.model.DeployObjectType.FOLDER\n)\nconfig2 = js7.model.ReleaseConfiguration(\n    path=folder_path,\n    recursive=True,\n    object_type=js7.model.ReleaseObjectType.FOLDER\n)\nconfig3 = js7.model.DraftConfiguration(\n    path=folder_path,\n    recursive=True,\n    object_type=js7.model.DeployObjectType.FOLDER\n)\n\nfor category in (category2, category1):\n    ok = client.inventory.manage.repository.store_repository_configuration(\n        controller_id=controller_id,\n        category=category,\n        configurations=[config, config2, config3]\n    )\n    print(category, \"Store status:\", ok)\n    if not ok:\n        fail(\"store_repository_configuration failed for \" + category)\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "update_repository_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\npath = need(\"DEPLOY_PATH\")\nobject_type = js7.model.ObjectType[need(\"DEPLOY_OBJECT_TYPE\").strip().upper()]\ncategory = need(\"CATEGORY1\")\n\nok = client.inventory.manage.repository.update_repository_configuration(\n    configurations=[js7.model.Configuration(path=path, object_type=object_type)],\n    category=category\n)\nprint(\"Update status:\", ok)\nif not ok:\n    fail(\"update_repository_configuration failed for \" + path)\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "read_from_local_repository" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\nfolder_path = need(\"FOLDER_PATH\")\ncategory = need(\"CATEGORY1\")\n\nitems = client.inventory.manage.repository.read_from_local_repository(\n    folder_path=folder_path,\n    category=category\n)\nprint(\"Objects in local repository (%s): %d\" % (category, len(items or [])))\nfor item in items or []:\n    print(\" -\", item.path, item.object_type)\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "git_add" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\nfolder_path = need(\"FOLDER_PATH\")\ncategory = need(\"CATEGORY1\")\n\nok = client.inventory.manage.repository.git_add(folder_path=folder_path, category=category)\nprint(\"git add:\", ok)\nif not ok:\n    fail(\"git_add failed\")\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "git_commit" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\n# The client only returns True/False for git commit, so read git's own answer from JOC\nfrom js7.client.action.inventory.git_commit_action import _build_v_2_6_5_request\nfrom js7.api.joc.http.v_2_6_5.inventory.repository.git.commit import commit, EndpointCall\n\nfolder_path = need(\"FOLDER_PATH\")\ncategory = need(\"CATEGORY1\")\nmessage = os.environ.get(\"COMMIT_MESSAGE\") or \"Commit from JS7 workflow\"\n\nctx = client.inventory.manage._ctx\nresult = commit(EndpointCall(\n    http_service=ctx.http_service,\n    access_token=ctx.auth_provider.login(),\n    payload=_build_v_2_6_5_request(\n        message=message,\n        folder_path=folder_path,\n        category=category,\n        audit_log=None\n    )\n))\ngit_output = ((result.std_out or \"\") + \"\\n\" + (result.std_err or \"\")).strip()\nprint(\"git command  :\", result.command)\nprint(\"git exit code:\", result.exit_code)\nprint(\"git output   :\", git_output)\n\nif result.exit_code == 0:\n    print(\"git commit: True\")\nelif \"nothing to commit\" in git_output.lower() or \"nothing added to commit\" in git_output.lower():\n    print(\"SKIP: nothing to commit, repository is already up to date\")\nelse:\n    fail(\"git_commit failed: \" + git_output)\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "git_push" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\nfolder_path = need(\"FOLDER_PATH\")\ncategory = need(\"CATEGORY1\")\n\nok = client.inventory.manage.repository.git_push(folder_path=folder_path, category=category)\nprint(\"Pushed Successfully:\", ok)\nif not ok:\n    fail(\"git_push failed\")\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "git_checkout" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\nfolder_path = need(\"FOLDER_PATH\")\ncategory = need(\"CATEGORY1\")\nbranch = need(\"BRANCH\")\n\nok = client.inventory.manage.repository.git_checkout(\n    folder_path=folder_path,\n    category=category,\n    branch=branch\n)\nprint(\"git checkout\", branch, \":\", ok)\nif not ok:\n    fail(\"git_checkout failed\")\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "git_pull" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\nfolder_path = need(\"FOLDER_PATH\")\ncategory = need(\"CATEGORY1\")\n\nok = client.inventory.manage.repository.git_pull(folder_path=folder_path, category=category)\nprint(\"git pull:\", ok)\nif not ok:\n    fail(\"git_pull failed\")\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_repository_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\nfolder_path = need(\"FOLDER_PATH\")\ncategory = need(\"CATEGORY1\")\n\nok = client.inventory.manage.repository.remove_repository_configuration(\n    configurations=[js7.model.Configuration(\n        path=folder_path,\n        object_type=js7.model.ObjectType[need(\"DEPLOY_OBJECT_TYPE\").strip().upper()]\n    )],\n    category=category\n)\nprint(category, \"Deleted:\", ok)\nif not ok:\n    fail(\"remove_repository_configuration failed for \" + category)\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_repository_configuration_copy_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\nfolder_path = need(\"FOLDER_PATH\")\ncategory = need(\"CATEGORY2\")\n\nok = client.inventory.manage.repository.remove_repository_configuration(\n    configurations=[js7.model.Configuration(\n        path=folder_path,\n        object_type=js7.model.ObjectType[need(\"DEPLOY_OBJECT_TYPE\").strip().upper()]\n    )],\n    category=category\n)\nprint(category, \"Deleted:\", ok)\nif not ok:\n    fail(\"remove_repository_configuration failed for \" + category)\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_git_credentials" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport sys\n\n##!include agent_register_scriptinclude\n\ndef fail(msg):\n    print(\"ERROR: \" + msg, file=sys.stderr)\n    sys.exit(1)\n\ndef need(name):\n    value = os.environ.get(name)\n    if not value:\n        fail(name + \" environment variable is missing\")\n    return value\n\ngit_server = need(\"GIT_SERVER\")\n\nok = client.inventory.manage.repository.remove_git_credentials(git_server=git_server)\nprint(\"Remove git credentials:\", ok)\nif not ok:\n    fail(\"remove_git_credentials failed\")\nprint(\"Done.\")\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

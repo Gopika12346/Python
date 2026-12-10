@@ -1,0 +1,126 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Execute remote SSH command and display results",
+  "orderPreparation" : {
+    "parameters" : {
+      "host" : {
+        "type" : "String"
+      },
+      "port" : {
+        "type" : "Number",
+        "default" : "22"
+      },
+      "user" : {
+        "type" : "String"
+      },
+      "required_authentications" : {
+        "type" : "String",
+        "default" : "\"''\"",
+        "list" : [ "\"publickey;password\"", "\"password;publickey\"", "''" ]
+      },
+      "preferred_authentications" : {
+        "type" : "String",
+        "default" : "\"''\"",
+        "list" : [ "\"publickey;password\"", "\"password;publickey\"", "''" ]
+      },
+      "auth_method" : {
+        "type" : "String",
+        "default" : "\"''\"",
+        "list" : [ "\"password\"", "\"publickey\"", "''" ]
+      },
+      "password" : {
+        "type" : "String",
+        "default" : "\"''\""
+      },
+      "auth_file" : {
+        "type" : "String",
+        "default" : "\"''\""
+      },
+      "command" : {
+        "type" : "String",
+        "default" : "'echo \"printing environment variables\"\nprintenv | sort\necho \"adding hostname $HOSTNAME to variable remote_hostname\"\necho \"remote_hostname=$HOSTNAME\" >> $JS7_RETURN_VALUES\nexit 127'"
+      },
+      "create_env_vars" : {
+        "type" : "Boolean",
+        "default" : "true"
+      },
+      "exit_codes_to_ignore" : {
+        "type" : "String",
+        "default" : "\"127;99\""
+      },
+      "log_level" : {
+        "type" : "String",
+        "default" : "\"info\"",
+        "list" : [ "\"info\"", "\"debug\"", "\"trace\"" ]
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "execute-ssh",
+        "label" : "execute-ssh"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "display-results",
+        "label" : "display-results"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "execute-ssh" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.ssh.SSHJob",
+        "internalType" : "JITL",
+        "returnCodeMeaning" : {
+          "warning" : "127,99"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Execute SSH remote command and provide return values",
+      "isNotRestartable" : false
+    },
+    "display-results" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"using workflow: $JS7_WORKFLOW_NAME\"\necho \"running job: $JS7_JOB_NAME\"\n\necho \"remote hostname: $REMOTE_HOSTNAME\"\necho \"last return code: $RETURN_CODE\"\n",
+        "env" : {
+          "REMOTE_HOSTNAME" : "$remote_hostname",
+          "RETURN_CODE" : "$returnCode"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "title" : "Display Results",
+      "isNotRestartable" : false
+    }
+  }
+}

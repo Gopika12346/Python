@@ -1,0 +1,258 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "1.1.1.1.1.1",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deployable-Workflow",
+        "label" : "Deployable-Workflow"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$deploy_state.toBoolean == true",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Revoke-Workflow",
+            "label" : "Revoke-Workflow"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10",
+            "label" : "sleep_for_10s"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-check",
+            "label" : "Deployable-check"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$deploy_state.toBoolean == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies-then",
+                "label" : "Check-Dependencies-then"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-then",
+                "label" : "Match-Dependenies-then"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            },
+            "label" : "Nested-If-After-Revoke"
+          } ]
+        },
+        "else" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Echo-Notdeployed",
+            "label" : "Echo-Notdeployed"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$deploy_state.toBoolean == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies-Else",
+                "label" : "Check-Dependencies-Else"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-Else",
+                "label" : "Match-Dependenies-Else"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            },
+            "label" : "Nested-If-Else-Check"
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "DEP-Referenced-Workflow-Object" ]
+      }, {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  }, {
+    "TYPE" : "PostNotices",
+    "noticeBoardNames" : [ "DEP-Referenced-Workflow-Object" ]
+  } ],
+  "jobs" : {
+    "Deployable-Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W1\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"workflow_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Revoke-Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/revoke\\\",\\n  \\\"body\\\": {\\n\\\"controllerIds\\\": [\\n      \\\"$js7ControllerId\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"deployConfigurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W1\\\",\\n          \\\"objectType\\\": \\\"WORKFLOW\\\",\\n          \\\"commitId\\\": \\\"$('${workflow_commitId}')\\\"\\n        }\\n      }\\n    ]\\n  }\\n}\\n\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"revoke_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deployable-check" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W1\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"workflow_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow_commitId\\\",\\n    \\\"path\\\": \\\".deployable?.deployablesVersions?[0]?.commitId // \\\\\\\"\\\\\\\"\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies-then" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-W1\\\",\\n        \\\"type\\\": \\\"WORKFLOW\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"DEPLOY\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"full_response\\\",\\n    \\\"path\\\": \\\".\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-then" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nAPI_RESPONSE=\"$full_response\"\nITEM_ID=$(echo \"$API_RESPONSE\" | jq -r '.requestedItems[0]')\nREFS_JSON=$(echo \"$API_RESPONSE\" | jq -c \".objects[\\\"$ITEM_ID\\\"].enforcedReferences\")\n\n\n# Extract actual dependencies\nactual_dependencies=()\nwhile read -r REF_ID; do\n    NAME=$(echo \"$API_RESPONSE\" | jq -r \".objects[\\\"$REF_ID\\\"].name\")\n    actual_dependencies+=(\"$NAME\")\ndone < <(echo \"$REFS_JSON\" | jq -r '.[]')\n\n# Expected dependencies\nexpected=(\"DEP-NoticeBoard1\" \"DEP-ResourceLock1\" \"DEP-W2\" \"DEP-JobResource_workflow\" \"DEP-NoticeBoard2\" \"DEP-ScriptIncludes\" \"DEP-JobResource1\")\n\necho \"=== Dependency Validation ===\"\necho \"requestedItems ID: $ITEM_ID\"\necho \"\"\necho \"Expected dependencies (${#expected[@]}):\"\nprintf '  %s\\n' \"${expected[@]}\"\necho \"\"\necho \"Actual dependencies from API (${#actual_dependencies[@]}):\"\nprintf '  %s\\n' \"${actual_dependencies[@]}\"\necho \"\"\n\n# Compare\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_actual=($(printf '%s\\n' \"${actual_dependencies[@]}\" | sort))\n\nmissing=$(comm -23 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\nextra=$(comm -13 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\n\nif [ -z \"$missing\" ] && [ -z \"$extra\" ]; then\n    echo \"RESULT: PASS - All dependencies match\"\n    exit 0\nelse\n    echo \"RESULT: FAIL - Dependency mismatch\"\n    [ -n \"$missing\" ] && echo \"***Missing from API-RESPONSE:*** $missing\"\n    [ -n \"$extra\" ] && echo \"***Extra from API-RESPONSE:*** $extra\"\n    exit 1\nfi",
+        "env" : {
+          "full_response" : "$full_response"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Echo-Notdeployed" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Already in not deployed state\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies-Else" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-W1\\\",\\n        \\\"type\\\": \\\"WORKFLOW\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"DEPLOY\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"full_response\\\",\\n    \\\"path\\\": \\\".\\\"\\n  }\\n]\\n\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-Else" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nAPI_RESPONSE=\"$full_response\"\nITEM_ID=$(echo \"$API_RESPONSE\" | jq -r '.requestedItems[0]')\nREFS_JSON=$(echo \"$API_RESPONSE\" | jq -c \".objects[\\\"$ITEM_ID\\\"].enforcedReferences\")\n\n# Extract actual dependencies\nactual_dependencies=()\nwhile read -r REF_ID; do\n    NAME=$(echo \"$API_RESPONSE\" | jq -r \".objects[\\\"$REF_ID\\\"].name\")\n    actual_dependencies+=(\"$NAME\")\ndone < <(echo \"$REFS_JSON\" | jq -r '.[]')\n\n# Expected dependencies\nexpected=(\"DEP-NoticeBoard1\" \"DEP-ResourceLock1\" \"DEP-W2\" \"DEP-JobResource_workflow\" \"DEP-NoticeBoard2\" \"DEP-ScriptIncludes\" \"DEP-JobResource1\")\n\necho \"=== Dependency Validation ===\"\necho \"requestedItems ID: $ITEM_ID\"\necho \"\"\necho \"Expected dependencies (${#expected[@]}):\"\nprintf '  %s\\n' \"${expected[@]}\"\necho \"\"\necho \"Actual dependencies from API (${#actual_dependencies[@]}):\"\nprintf '  %s\\n' \"${actual_dependencies[@]}\"\necho \"\"\n\n# Compare\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_actual=($(printf '%s\\n' \"${actual_dependencies[@]}\" | sort))\n\nmissing=$(comm -23 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\nextra=$(comm -13 <(printf '%s\\n' \"${sorted_expected[@]}\") <(printf '%s\\n' \"${sorted_actual[@]}\"))\n\nif [ -z \"$missing\" ] && [ -z \"$extra\" ]; then\n    echo \"RESULT: PASS - All dependencies match\"\n    exit 0\nelse\n    echo \"RESULT: FAIL - Dependency mismatch\"\n    [ -n \"$missing\" ] && echo \"***Missing from API-RESPONSE:*** $missing\"\n    [ -n \"$extra\" ] && echo \"***Extra from API-RESPONSE:*** $extra\"\n    exit 1\nfi",
+        "env" : {
+          "full_response" : "$full_response"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

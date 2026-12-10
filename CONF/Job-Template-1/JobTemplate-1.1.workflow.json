@@ -1,0 +1,63 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Kolkata",
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "job",
+    "defaultArguments" : {
+      "var" : "\"testing\""
+    },
+    "label" : "job"
+  } ],
+  "jobs" : {
+    "job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "Testing",
+        "env" : {
+          "var" : "\"testing\""
+        },
+        "v1Compatible" : false
+      },
+      "admissionTimeScheme" : {
+        "restrictedSchemes" : [ {
+          "restriction" : {
+            "TYPE" : "MonthRestriction",
+            "months" : [ 9 ]
+          },
+          "periods" : [ {
+            "TYPE" : "WeekdayPeriod",
+            "secondOfWeek" : 169200,
+            "duration" : 86400
+          }, {
+            "TYPE" : "WeekdayPeriod",
+            "secondOfWeek" : 255600,
+            "duration" : 86400
+          } ]
+        } ]
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 10,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "Job-Template",
+        "hash" : "22221e94d5989c0823281540c3f73f77016f589c5fd2ce083aaedc7bfa32b986"
+      },
+      "jobResourceNames" : [ "jobr" ],
+      "title" : "This is a jobtemplate",
+      "notification" : {
+        "types" : [ "WARNING", "SUCCESS" ],
+        "mail" : {
+          "to" : "hellogopika@gmail.com"
+        }
+      },
+      "isNotRestartable" : false
+    }
+  }
+}

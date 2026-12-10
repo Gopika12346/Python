@@ -1,0 +1,9 @@
+{
+  "TYPE" : "Board",
+  "boardType" : "GLOBAL",
+  "postOrderToNoticeId" : "'ok'",
+  "endOfLife" : "$js7EpochMilli + 24 * 60 * 60 * 1000",
+  "expectOrderToNoticeId" : "'ok'",
+  "version" : "1.9.2",
+  "title" : "Synchronize workflows by user intervention from a global Notice Board"
+}

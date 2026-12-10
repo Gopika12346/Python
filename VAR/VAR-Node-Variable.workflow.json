@@ -1,0 +1,36 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "job",
+    "defaultArguments" : {
+      "var1" : "\"var1_value\"",
+      "var2" : "\"var2_value\""
+    },
+    "label" : "job"
+  } ],
+  "jobs" : {
+    "job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\necho var1 - \"${var1}\"\necho var2 - \"${var2}\"",
+        "env" : {
+          "var1" : "\"${var1}\"",
+          "var2" : "\"${var2}\""
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

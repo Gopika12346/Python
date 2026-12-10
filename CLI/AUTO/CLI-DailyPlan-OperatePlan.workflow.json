@@ -1,0 +1,296 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "days_in_future" : {
+        "type" : "Number",
+        "default" : "60"
+      },
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"CLI-DailyPlan-Workflow\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "init",
+        "label" : "init"
+      }, {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-submitted-order-init",
+            "label" : "get-submitted-order-init"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_ids != \"\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "cancel-order",
+                "label" : "cancel-order-init"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "3"
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-planned-order-init",
+            "label" : "get-planed-order-init"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_ids != \"\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "delete-order",
+                "label" : "delete-order-init"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "3"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "delete-submission",
+                "label" : "delete-submission-init"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "3"
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "generate-order",
+            "label" : "generate-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "submit-order",
+            "label" : "submit-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "30"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-order",
+            "label" : "get-order"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "cancel-order",
+            "label" : "cancel-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "30"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete-order",
+            "label" : "delete-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "15"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete-submission",
+            "label" : "delete-submission"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "CLI-DailyPlan"
+        } ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "init" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\ndaily_plan_date=\"$(date --date=\"+${DAYS_IN_FUTURE} days\" +'%Y-%m-%d')\"\necho \"daily_plan_date: $daily_plan_date\"\necho \"daily_plan_date=${daily_plan_date}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAYS_IN_FUTURE" : "$days_in_future"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-submitted-order-init" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\norders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --state=SUBMITTED | jq '.')\necho \"orders: $orders\"\n\norder_ids=$(echo \"${orders}\" | jq '.[] | .orderId')\necho \"order ids: $order_ids\"\n\necho \"order_ids=$order_ids\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date",
+          "WORKFLOW" : "$workflow"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "cancel-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# cancel orders for daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh cancel-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-planned-order-init" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\norders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" --state=PLANNED | jq '.')\necho \"orders: $orders\"\n\norder_ids=$(echo \"${orders}\" | jq '.[] | .orderId')\necho \"order ids: $order_ids\"\n\necho \"order_ids=$order_ids\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date",
+          "WORKFLOW" : "$workflow"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# delete orders from daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh delete-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete-submission" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# delete submissions for daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh delete-submission \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "generate-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# generate orders for daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh generate-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "submit-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n# submit orders for daily plan date\n$CLI_SCRIPT_HOME/operate-daily-plan.sh submit-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\necho \"number of orders in daily plan for $DAILY_PLAN_DATE:\"\n$CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\" | jq '. | length'\n\necho \"\"\necho \"orders in daily plan for $DAILY_PLAN_DATE:\"\n$CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${DAILY_PLAN_DATE}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATE" : "$daily_plan_date"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

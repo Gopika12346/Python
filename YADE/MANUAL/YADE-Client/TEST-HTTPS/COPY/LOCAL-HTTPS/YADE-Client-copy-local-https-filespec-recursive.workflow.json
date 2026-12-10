@@ -1,0 +1,52 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Calcutta",
+  "orderPreparation" : {
+    "parameters" : {
+      "YADE_PROFILE" : {
+        "type" : "String",
+        "default" : "\"test-https-copy-local-https-copy-source-filespec-recursive\n\n\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "YADE-Client-manual-test-http" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job",
+        "label" : "job"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include YADE-SetOptions \n\n$JS7_YADE_BIN \\\n  --settings=\"$HTTPS\" \\\n  --profile=\"$YADE_PROFILE\"",
+        "env" : {
+          "YADE_PROFILE" : "$YADE_PROFILE"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

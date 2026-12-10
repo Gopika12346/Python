@@ -1,0 +1,261 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"FEAT-RunningTaskLog-Unix\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "add-order",
+    "label" : "add-order"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "3"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get-order-history",
+    "label" : "get-order-history"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get-order-log",
+    "label" : "get-order-log"
+  }, {
+    "TYPE" : "If",
+    "predicate" : "! $completed.toBoolean",
+    "then" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "no running logs",
+        "unsuccessful" : true
+      } ]
+    }
+  }, {
+    "TYPE" : "If",
+    "predicate" : "1 == 0",
+    "then" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-task-log",
+        "label" : "get-task-log"
+      } ]
+    },
+    "else" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-task-lop-shell",
+        "label" : "get-task-lop-shell"
+      } ]
+    }
+  }, {
+    "TYPE" : "If",
+    "predicate" : "1 == 0",
+    "then" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-running-order-log",
+        "label" : "get-running-order-log"
+      } ]
+    }
+  }, {
+    "TYPE" : "Cycle",
+    "cycleWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "If",
+        "predicate" : "$complete.toBoolean",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Break"
+          } ]
+        }
+      }, {
+        "TYPE" : "Fork",
+        "branches" : [ {
+          "id" : "branch1",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Execute.Named",
+              "jobName" : "get-running-task-log",
+              "label" : "get-running-task-log-1"
+            } ],
+            "result" : {
+              "complete" : "$complete",
+              "event_id" : "$event_id"
+            }
+          }
+        }, {
+          "id" : "branch2",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Execute.Named",
+              "jobName" : "get-running-task-log",
+              "label" : "get-running-task-log-2"
+            } ]
+          }
+        } ],
+        "joinIfFailed" : false
+      } ]
+    },
+    "schedule" : {
+      "schemes" : [ {
+        "repeat" : {
+          "TYPE" : "Continuous",
+          "pause" : 0,
+          "limit" : 32
+        },
+        "admissionTimeScheme" : {
+          "periods" : [ {
+            "TYPE" : "DailyPeriod",
+            "secondOfDay" : 0,
+            "duration" : 86400
+          } ]
+        }
+      } ]
+    },
+    "onlyOnePeriod" : false
+  } ],
+  "jobs" : {
+    "add-order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"RunningTaskLog-1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"1 order added to workflow [${workflow}] by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_id\\\",\\n    \\\"path\\\": \\\".orderIds[]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-history" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderId\\\": ${order_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"task_id\\\",\\n    \\\"path\\\": \\\".children[0].task.taskId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"history_id\\\",\\n    \\\"path\\\": \\\".historyId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-log" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/log\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${history_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"complete\\\",\\n    \\\"path\\\": \\\".complete\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"other_history_id\\\",\\n    \\\"path\\\": \\\".historyId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"event_id\\\",\\n    \\\"path\\\": \\\".eventId\\\"\\n  },\\n  {\\n    \\\"_name\\\": \\\"task_id\\\",\\n    \\\"_path\\\": \\\".logEvents[-1].taskId  select(.logEvent == \\\\\\\"OrderProcessingStarted\\\\\\\") | .taskId \\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-task-log" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/task/log\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"taskId\\\": ${task_id}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-running-order-log" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/log/running\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${history_id},\\n    \\\"eventId\\\": ${event_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"complete\\\",\\n    \\\"path\\\": \\\".complete\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"history_id\\\",\\n    \\\"path\\\": \\\".historyId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"event_id\\\",\\n    \\\"path\\\": \\\".eventId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-running-task-log" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/task/log/running\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"taskId\\\": ${task_id},\\n    \\\"eventId\\\": ${event_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"complete\\\",\\n    \\\"path\\\": \\\".complete\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"event_id\\\",\\n    \\\"path\\\": \\\".eventId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"log\\\",\\n    \\\"path\\\": \\\".log\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-task-lop-shell" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#/bin/bash\n\ncurl curl -k -L -s -S -X POST -m 15 --user ap:ap -H \"Accept: application/json\" -H \"Content-Type: application/json\" ${joc_url}/joc/api/authentication/login\nresponse_json=$(curl \"${curl_options[@]}\" -H \"Accept: application/json\" -H \"Content-Type: application/json\" http://joc-2-0-primary:4446/joc/api/authentication/login)\naccess_token=$(echo \"${response_json}\" | jq -r '.accessToken // empty' | sed 's/^\"//' | sed 's/\"$//')\n\ncurl -k -L -s -S -X POST -m 15 --user ap:ap -H \"Accept: application/json\" -H \"Content-Type: application/json\" -d { \"controllerId\": \"${js7ControllerId}\", \"taskId\": ${task_id} } http://joc-2-0-primary:4446/joc/api/task/log",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "list1" : {
+        "type" : "List",
+        "listParameters" : {
+          "l1" : {
+            "type" : "String"
+          },
+          "l2" : {
+            "type" : "Number"
+          },
+          "l3" : {
+            "type" : "Boolean"
+          }
+        }
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ForkList",
+        "children" : "list1",
+        "childToId" : "l1",
+        "subagentIdVariable" : "js7ForkListSubagentId",
+        "workflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Display_Variable_Job",
+            "label" : "Display_Variable_Job"
+          } ]
+        },
+        "joinIfFailed" : false
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Display_Variable_Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\necho \"Value of List variable l1 of String type\"= $l1\necho \"Value of List variable l2 of Number type\"= $l2\necho \"Value of List variable l3 of Boolean type\"= $l3",
+        "env" : {
+          "l1" : "$l1",
+          "l2" : "$l2",
+          "l3" : "$l3"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

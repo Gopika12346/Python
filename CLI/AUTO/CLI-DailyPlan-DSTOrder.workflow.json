@@ -1,0 +1,351 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Create Daily Plan orders for DST switch period",
+  "orderPreparation" : {
+    "parameters" : {
+      "days_in_future" : {
+        "type" : "Number",
+        "default" : "60"
+      },
+      "years_ahead" : {
+        "type" : "Number",
+        "default" : "3"
+      },
+      "folder" : {
+        "type" : "String",
+        "default" : "\"/Test/CLI/AUTO/DailyPlan-StartTimes-DST\""
+      },
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"CLI-DailyPlan-WorkflowDST\""
+      },
+      "calendar" : {
+        "type" : "String",
+        "default" : "\"Test-AllDays\""
+      },
+      "time_zone" : {
+        "type" : "String",
+        "default" : "\"Europe/Berlin\""
+      },
+      "offset" : {
+        "type" : "Number",
+        "default" : "3600"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "create-schedule",
+            "label" : "create-schedule"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-submitted-order",
+            "label" : "get-submitted-order"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_ids != \"\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "cancel-order",
+                "label" : "cancel-order-init"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "3"
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-planned-order",
+            "label" : "get-planned-order"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_ids != \"\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "delete-order",
+                "label" : "delete-order-init"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "3"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "delete-submission",
+                "label" : "delete-submission-init"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "3"
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "generate-order",
+            "label" : "generate-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-order-generated",
+            "label" : "get-order-generated"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "submit-order",
+            "label" : "submit-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-order-submitted",
+            "label" : "get-order-submitted"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "cancel-order",
+            "label" : "cancel-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete-order",
+            "label" : "delete-order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete-submission",
+            "label" : "delete-submission"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "CLI-DailyPlan"
+        } ]
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Test case failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "create-schedule" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\nnormalized_time_zone=\"$(echo \"${TIME_ZONE}\" | tr '/' '-')\"\n\nGet_Schedule_Template()\n{\n    IFS='' read -r -d '' template << EOF\n{\n  \"version\": \"1.8.1\",\n  \"workflowNames\": [\n    \"workflow-name\"\n  ],\n  \"submitOrderToControllerWhenPlanned\": true,\n  \"planOrderAutomatically\": true,\n  \"calendars\": [\n    {\n      \"calendarName\": \"calendar-name\",\n      \"timeZone\": \"time-zone\",\n      \"includes\": {\n        \"dates\": [\n          \"date\"\n        ]\n      },\n      \"periods\": [\n        {\n          \"singleStart\": \"start-time\",\n          \"whenHoliday\": \"IGNORE\"\n        }\n      ]\n    }\n  ],\n  \"orderParameterisations\": [\n    {\n      \"orderName\": \"order-name\",\n      \"variables\": {},\n      \"positions\": {},\n      \"tags\": [],\n      \"priority\": 0\n    }\n  ]\n}\nEOF\n\n    echo \"${template}\"\n}\n\nCreate_Schedule_Calendar_Period()\n{\n    jq -n \"{\n        singleStart: \\\"${order_start_time}\\\", whenHoliday: \\\"IGNORE\\\"\n    }\"\n}\n\nCreate_Schedule_Calendar_Period_Repeat()\n{\n    jq -n \"{\n        begin: \\\"${first_order_start_time}\\\", end: \\\"${last_order_start_time}\\\", repeat: \\\"00:15:00\\\", whenHoliday: \\\"IGNORE\\\"\n    }\"\n}\n\nCreate_Schedule_Calendar()\n{\n    jq -n \"{\n        calendarName: \\\"${CALENDAR}\\\",\n        timeZone: \\\"${TIME_ZONE}\\\",\n        includes: { dates:  [ \\\"${order_start_date}\\\" ] },\n        periods: [ ${periods} ]\n    }\"\n}\n\nCreate_Schedule()\n{\n    Get_Schedule_Template | jq \". \n        | .workflowNames |= [ \\\"${WORKFLOW}\\\" ] \n        | .calendars |= [ ${calendars} ] \n        | .orderParameterisations[].orderName |= \\\"${order_name}\\\" \n        | .orderParameterisations[].variables |= { start_date: \\\"${order_start_date}\\\", start_time: \\\"${order_start_time}\\\", time_zone: \\\"${TIME_ZONE}\\\" } \n        | .\"\n}\n\nPublish_Schedule()\n{\n    order_name=\"DST-${normalized_time_zone}\"\n    temp_file=/tmp/${JS7_WORKFLOW_NAME}-$$.json\n\n   # unreliable: this will not give us jq errors\n   # Create_Schedule > ${temp_file}\n\n    new_schedule=$(Create_Schedule)\n    echo \"${new_schedule}\" > \"${temp_file}\"\n\n    echo \"schedule:\"\n    cat \"${temp_file}\"\n\n    $CLI_SCRIPT_HOME/deploy-workflow.sh store \"${request_options[@]}\" \\\n        --path=\"${FOLDER}/${WORKFLOW}-${normalized_time_zone}\" --type=SCHEDULE --file=\"${temp_file}\"\n\n    $CLI_SCRIPT_HOME/deploy-workflow.sh release \"${request_options[@]}\" \\\n        --path=\"${FOLDER}/${WORKFLOW}-${normalized_time_zone}\" --type=SCHEDULE --date-from=\"now\"\n\n    rm -f \"${temp_file}\"\n}\n\nProcess()\n{\n    daily_plan_dates=\n    calendars=\n    is_dst=0\n    prev_line=\n    dst_dates=$(zdump -c $(date --date=\"1 year\" +'%Y'),$(date --date=\"${YEARS_AHEAD} year\" +'%Y') -V \"${TIME_ZONE}\")\n\n    while read -r line\n    do\n        echo \"$line\"\n        if [ -n \"${prev_line}\" ] && [ \"$(echo \"${prev_line}\" | tr -s ' ' | cut -f 3,4,6 -d ' ')\" = \"$(echo \"${line}\" | tr -s ' ' | cut -f 3,4,6 -d ' ')\" ]\n        then\n            periods=\n\n            if echo \"${line}\" | grep -E \"isdst=1\" \n            then\n                # is daylight saving time\n    \n                if echo \"${prev_line}\" | grep -E \"isdst=1\"\n                then\n                    >&2 echo \"ERROR: found isdst=1 twice\"\n                    exit 1\n                fi\n                \n                # UTC time zone\n                # dst_date_time=$(date --date=\"$(echo \"${line}\" | tr -s ' ' | cut -f 3,4,5,6 -d ' ')\" +'%Y-%m-%d %H:%M:%S')\n                # nondst_date_time=$(date --date=\"$(echo \"${prev_line}\" | tr -s ' ' | cut -f 3,4,5,6 -d ' ')\" +'%Y-%m-%d %H:%M:%S')\n    \n                # local time zone\n                dst_date_time=$(date --date=\"$(echo \"${line}\" | tr -s ' ' | cut -f 10,11,12,13 -d ' ')\" +'%Y-%m-%d %H:%M:%S')\n                nondst_date_time=$(date --date=\"$(echo \"${prev_line}\" | tr -s ' ' | cut -f 10,11,12,13 -d ' ')\" +'%Y-%m-%d %H:%M:%S')\n                \n                dst_timestamp=$(date --date=\"${dst_date_time}\" +'%s')\n                nondst_timestamp=$(date --date=\"${nondst_date_time}\" +'%s')\n                \n                if [ \"${dst_timestamp}\" -gt \"${nondst_timestamp}\" ]\n                then\n                    is_dst=1\n                else\n                    is_dst=0\n                fi\n            else\n                # is not daylight saving time\n    \n                if echo \"${prev_line}\" | grep -E \"isdst=0\"\n                then\n                    >&2 echo \"ERROR: found isdst=0 twice\"\n                    exit 1\n                fi\n\n                # UTC time zone\n                # dst_date_time=$(date --date=\"$(echo \"${prev_line}\" | tr -s ' ' | cut -f 3,4,5,6 -d ' ')\" +'%Y-%m-%d %H:%M:%S')\n                # nondst_date_time=$(date --date=\"$(echo \"${line}\" | tr -s ' ' | cut -f 3,4,5,6 -d ' ')\" +'%Y-%m-%d %H:%M:%S')\n\n                # local time zone\n                dst_date_time=$(date --date=\"$(echo \"${prev_line}\" | tr -s ' ' | cut -f 10,11,12,13 -d ' ')\" +'%Y-%m-%d %H:%M:%S')\n                nondst_date_time=$(date --date=\"$(echo \"${line}\" | tr -s ' ' | cut -f 10,11,12,13 -d ' ')\" +'%Y-%m-%d %H:%M:%S')\n               \n                dst_timestamp=$(date --date=\"${dst_date_time}\" +'%s')\n                nondst_timestamp=$(date --date=\"${nondst_date_time}\" +'%s')\n    \n                if [ \"${dst_timestamp}\" -gt \"${nondst_timestamp}\" ]\n                then\n                    is_dst=0\n                else\n                    is_dst=1\n                fi\n            fi\n    \n            if [ \"${is_dst}\" -eq 1 ]\n            then\n                order_start_date=$(date --date=@\"${dst_timestamp}\" +'%Y-%m-%d')\n                echo \"DST begin on $order_start_date\"\n    \n                order_start_time=$(date --date=@\"${nondst_timestamp}\" +'%H:%M:%S')\n                echo \"order scheduled for 1s before DST switch begin: $order_start_time\"\n                first_order_start_time=\"${order_start_time}\"\n\n                if [ -z \"${periods}\" ]\n                then\n                    periods=$(Create_Schedule_Calendar_Period)\n                else\n                    periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n                fi\n\n                order_start_time=$(date --date=@\"$((nondst_timestamp + 1))\" +'%H:%M:%S')\n                echo \"order scheduled for DST switch begin: $order_start_time\"\n                periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n\n                order_start_time=$(date --date=@\"$((nondst_timestamp + 1801))\" +'%H:%M:%S')\n                echo \"order scheduled 30 minutes after DST switch begin: $order_start_time\"\n                periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n\n                order_start_time=$(date --date=@\"$((dst_timestamp - 1))\" +'%H:%M:%S')\n                echo \"order scheduled for 1s before DST switch end: $order_start_time\"\n                periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n\n                order_start_time=$(date --date=@\"${dst_timestamp}\" +'%H:%M:%S')\n                echo \"order scheduled for DST switch end: $order_start_time\"\n                periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n\n                order_start_time=$(date --date=@\"$((dst_timestamp + 1800))\" +'%H:%M:%S')\n                echo \"order scheduled 30 minutes after DST switch end: $order_start_time\"\n                periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n                last_order_start_time=\"${order_start_time}\"\n            else\n                order_start_date=$(date --date=@\"${nondst_timestamp}\" +'%Y-%m-%d')\n                echo \"DST end on $order_start_date\"\n\n                order_start_time=$(date --date=@\"${dst_timestamp}\" +'%H:%M:%S')\n                echo \"order scheduled for 1s before DST switch begin: $order_start_time\"\n                first_order_start_time=\"${order_start_time}\"\n\n                if [ -z \"${periods}\" ]\n                then\n                    periods=\"$(Create_Schedule_Calendar_Period)\"\n                else\n                    periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n                fi\n\n                order_start_time=$(date --date=@\"$((dst_timestamp + 1))\" +'%H:%M:%S')\n                echo \"order scheduled for DST switch begin: $order_start_time\"\n                periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n\n                order_start_time=$(date --date=@\"$((dst_timestamp + 1801))\" +'%H:%M:%S')\n                echo \"order scheduled 30 minutes after DST switch begin: $order_start_time\"\n                periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n\n                # order_start_time=$(date --date=@\"$((nondst_timestamp + OFFSET - 1))\" +'%H:%M:%S')\n                # echo \"order scheduled for 1s before DST switch end: $order_start_time\"\n                # periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n\n                # order_start_time=$(date --date=@\"$((nondst_timestamp + OFFSET + 1800))\" +'%H:%M:%S')\n                # echo \"order scheduled for DST switch end: $order_start_time\"\n                # periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n\n                # order_start_time=$(date --date=@\"$((nondst_timestamp + OFFSET + 1800))\" +'%H:%M:%S')\n                # echo \"order scheduled 30 minutes after DST switch end: $order_start_time\"\n                # periods=\"${periods},$(Create_Schedule_Calendar_Period)\"\n                \n                last_order_start_time=\"${order_start_time}\"                \n            fi\n\n            periods=\"${periods},$(Create_Schedule_Calendar_Period_Repeat)\"\n\n            if [ -z \"${daily_plan_dates}\" ]\n            then\n                daily_plan_dates=\"${order_start_date}\"\n            else\n                daily_plan_dates=\"${daily_plan_dates},${order_start_date}\"\n            fi\n\n            if [ -z \"${calendars}\" ]\n            then\n                calendars=\"$(Create_Schedule_Calendar)\"\n            else\n                calendars=\"${calendars},$(Create_Schedule_Calendar)\"\n            fi\n\n            echo \" \"\n            prev_line=\n        else\n            prev_line=\"${line}\"\n        fi\n    done < <(printf '%s\\n' \"$dst_dates\")\n\n    Publish_Schedule\n    echo \"daily_plan_dates=${daily_plan_dates}\" >> $JS7_RETURN_VALUES\n}\n\nProcess\n",
+        "env" : {
+          "YEARS_AHEAD" : "$years_ahead",
+          "FOLDER" : "$folder",
+          "WORKFLOW" : "$workflow",
+          "CALENDAR" : "$calendar",
+          "TIME_ZONE" : "$time_zone",
+          "OFFSET" : "$offset"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-submitted-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\norder_ids=\n\nset -- \"$(echo \"${DAILY_PLAN_DATES}\" | sed -r 's/[,]+/ /g')\"\nfor i in $@; do\n    echo \"getting submitted orders for daily plan date: $i\"\n    orders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${i}\" --state=SUBMITTED | jq '.')\n    echo \"orders: $orders\"\n\n    if [ -n \"${orders}\" ]\n    then\n        if [ -n \"${order_ids}\" ]\n        then\n            order_ids=\"${order_ids},$(echo \"${orders}\" | jq '.[] | .orderId')\"\n        else\n            order_ids=$(echo \"${orders}\" | jq '.[] | .orderId')\n        fi\n    fi\ndone\n\necho \"order ids: $order_ids\"\necho \"order_ids=$order_ids\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATES" : "$daily_plan_dates",
+          "WORKFLOW" : "$workflow"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "cancel-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n$CLI_SCRIPT_HOME/operate-daily-plan.sh cancel-order \"${request_options[@]}\" --order-id=\"${ORDER_IDS}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATES" : "$daily_plan_dates",
+          "ORDER_IDS" : "$order_ids"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-planned-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\norder_ids=\n\nset -- \"$(echo \"${DAILY_PLAN_DATES}\" | sed -r 's/[,]+/ /g')\"\nfor i in $@; do\n    echo \"getting planned orders for daily plan date: $i\"\n    orders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${i}\" --state=PLANNED | jq '.')\n    echo \"orders: $orders\"\n\n    if [ -n \"${orders}\" ]\n    then\n        if [ -n \"${order_ids}\" ]\n        then\n            order_ids=\"${order_ids},$(echo \"${orders}\" | jq '.[] | .orderId')\"\n        else\n            order_ids=$(echo \"${orders}\" | jq '.[] | .orderId')\n        fi\n    fi\ndone\n\necho \"order ids: $order_ids\"\necho \"order_ids=$order_ids\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATES" : "$daily_plan_dates",
+          "WORKFLOW" : "$workflow"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\nset -- \"$(echo \"${DAILY_PLAN_DATES}\" | sed -r 's/[,]+/ /g')\"\nfor i in $@; do\n    echo \"deleting orders from daily plan date: $i\"\n    $CLI_SCRIPT_HOME/operate-daily-plan.sh delete-order \"${request_options[@]}\" --date-from=\"${i}\"\ndone\n",
+        "env" : {
+          "DAILY_PLAN_DATES" : "$daily_plan_dates"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete-submission" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\nset -- \"$(echo \"${DAILY_PLAN_DATES}\" | sed -r 's/[,]+/ /g')\"\nfor i in $@; do\n    echo \"deleting submissions for daily plan date: $i\"\n    $CLI_SCRIPT_HOME/operate-daily-plan.sh delete-submission \"${request_options[@]}\" --date-from=\"${i}\"\ndone\n",
+        "env" : {
+          "DAILY_PLAN_DATES" : "$daily_plan_dates"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "generate-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\nset -- \"$(echo \"${DAILY_PLAN_DATES}\" | sed -r 's/[,]+/ /g')\"\nfor i in $@; do\n    echo \"generating orders for daily plan date: $i\"\n    $CLI_SCRIPT_HOME/operate-daily-plan.sh generate-order \"${request_options[@]}\" --date-from=\"${i}\" --workflow=\"${WORKFLOW}\" --non-auto-plan\ndone\n",
+        "env" : {
+          "DAILY_PLAN_DATES" : "$daily_plan_dates",
+          "WORKFLOW" : "$workflow"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "Test-Default" ],
+      "isNotRestartable" : false
+    },
+    "get-order-generated" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\nnum_of_orders=0\norder_ids=\n\nset -- \"$(echo \"${DAILY_PLAN_DATES}\" | sed -r 's/[,]+/ /g')\"\nfor i in $@; do\n    echo \"getting generated orders for daily plan date: $i\"\n    orders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --date-from=\"${i}\" --workflow=\"${WORKFLOW}\" | jq '.')\n    echo \"orders: $orders\"\n\n    if [ -n \"${order_ids}\" ]\n    then\n        order_ids=\"${order_ids},$(echo \"${orders}\" | jq -r '[.[] | .orderId] | join(\",\")')\"\n    else\n        order_ids=$(echo \"${orders}\" | jq -r '[.[] | .orderId] | join(\",\")')\n    fi\n\n    status=$(echo \"${orders}\" | jq -r '[.[] | .state._text] | unique | join(\",\")')\n\n    if [ ! \"${status}\" = \"PLANNED\" ]\n    then\n       >&2 echo \"ERROR: erder status does not match, expected: PLANNED, found: ${status}\"\n        exit 1\n    fi\n\n    num_of_orders=$(( num_of_orders + $(echo \"${orders}\" | jq -r '. | length') ))\ndone\n\necho \"num_of_orders: $num_of_orders\"\necho \"order ids: $order_ids\"\necho \"order status: $status\"\n\necho \"order_ids=$order_ids\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAILY_PLAN_DATES" : "$daily_plan_dates",
+          "WORKFLOW" : "$workflow"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "submit-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\n$CLI_SCRIPT_HOME/operate-daily-plan.sh submit-order \"${request_options[@]}\" --order-id=\"${ORDER_IDS}\"\n",
+        "env" : {
+          "DAILY_PLAN_DATES" : "$daily_plan_dates",
+          "ORDER_IDS" : "$order_ids"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-submitted" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\nrequest_options=($CLI_REQUEST_OPTIONS)\n\ndates=( $(echo \"${DAILY_PLAN_DATES}\" | sed -r 's/[,]+/ /g') )\n\norders=$($CLI_SCRIPT_HOME/operate-daily-plan.sh get-order \"${request_options[@]}\" --order-id=\"${ORDER_IDS}\" --date-from=${dates[0]} --date-to=${dates[-1]} | jq '.')\necho \"orders: $orders\"\n\norder_ids=$(echo \"${orders}\" | jq -r '[.[] | .orderId] | join(\",\")')\n\nstatus=$(echo \"${orders}\" | jq -r '[.[] | .state._text] | unique | join(\",\")')\n    num_of_orders=$(echo \"${orders}\" | jq -r '. | length')\n\necho \"num_of_orders: $num_of_orders\"\necho \"order ids: $order_ids\"\necho \"order status: $status\"\n\nif [ ! \"${status}\" = \"SUBMITTED\" ]\nthen\n    >&2 echo \"ERROR: erder status does not match, expected: SUBMITTED, found: ${status}\"\n    exit 1\nfi\n",
+        "env" : {
+          "DAILY_PLAN_DATES" : "$daily_plan_dates",
+          "ORDER_IDS" : "$order_ids"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

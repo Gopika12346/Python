@@ -1,0 +1,115 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "file" : {
+        "type" : "String",
+        "default" : "\"*\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "EXP-JobResource-01-level-1.1.2" ],
+  "instructions" : [ {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job1",
+        "label" : "job1"
+      }, {
+        "TYPE" : "AddOrder",
+        "workflowName" : "EXP-Workflow-02-level-1.1.2",
+        "remainWhenTerminated" : false,
+        "forceJobAdmission" : false
+      }, {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "EXP-NoticeBoard-02-level-1.1.2" ]
+      }, {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'EXP-NoticeBoard-01-level-1.1.2'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "job2",
+            "label" : "job2"
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "EXP-ResourceLock-01-level-1.1.2",
+      "count" : 1
+    } ]
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "cleanup-test-data",
+    "label" : "cleanup-test-data"
+  } ],
+  "jobs" : {
+    "job1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include EXP-ScriptInclude-01-level-1.1.2\n\necho \"VAR_1 = $VAR_1\"\necho \"VAR_2 = $VAR_2\"\n\nsleep 1",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "EXP-JobTemplate-01-level-1.1.2",
+        "hash" : "9953fb6ea6f1dc367cf304a74cb3566ff001cde84d23eb4f9fd12d46309652fe"
+      },
+      "jobResourceNames" : [ "EXP-JobResource-01-level-1.1.2" ],
+      "isNotRestartable" : true
+    },
+    "job2" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include EXP-ScriptInclude-01-level-1.1.2\n\necho \"VAR_1 = $VAR_1\"\necho \"VAR_2 = $VAR_2\"\n\nsleep 1",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "EXP-JobTemplate-01-level-1.1.2",
+        "hash" : "9953fb6ea6f1dc367cf304a74cb3566ff001cde84d23eb4f9fd12d46309652fe"
+      },
+      "jobResourceNames" : [ "EXP-JobResource-01-level-1.1.2" ],
+      "isNotRestartable" : true
+    },
+    "cleanup-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nif [ ! \"${FILE}\" = \"*\" ] && [ -f \"${FILE}\" ]\nthen\n  rm -f \"${FILE}\"\nfi\n",
+        "env" : {
+          "FILE" : "$file"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

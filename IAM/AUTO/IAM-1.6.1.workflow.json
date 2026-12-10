@@ -1,0 +1,293 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'IAM-1.5.5'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-OIDC-JOC-Identity-Service",
+            "label" : "1.6.1.1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Certificate-Identity-Service-Second-Factor",
+            "label" : "Create-Certificate-IS"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-OIDC-JOC-Identity-Service-Two-Factor-Auth-Certificate",
+            "label" : "1.6.1.2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-FIDO-Identity-Service-Second-Factor",
+            "label" : "Create-FIDO-IS"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-OIIDC-JOC-Identity-Service-Two-Factor-Auth-FIDO",
+            "label" : "1.6.1.3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Ordering-OIDC-JOC-Identity-Service",
+            "label" : "1.6.1.5"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Disable-OIDC-JOC-Identity-Service",
+            "label" : "1.6.1.7"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Enable-OIDC-JOC-Identity-Service",
+            "label" : "1.6.1.8"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-OIDC-JOC-Identity-Service",
+            "label" : "1.6.1.11"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-OIDC-JOC-FIDO-Identity-Service",
+            "label" : "Two_Factor_OIDC_JOC_FIDO"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-OIDC-JOC-Cert-Identity-Service",
+            "label" : "Two_Factor_OIDC_JOC_Certificat"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-FIDO-Second-Factor-Identity-Service",
+            "label" : "Test_Second_Factor_FIDO"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Second-Factor-Cert-Identity-Service",
+            "label" : "Test_Second_Factor_Certificate"
+          }, {
+            "TYPE" : "PostNotices",
+            "noticeBoardNames" : [ "IAM-1.6.1" ]
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "IAM-1.6.1" ]
+      }, {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Create-OIDC-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_OIDC_JOC\"\n\ntry {\n    Set-JS7IAMService -Service $serviceName -Type 'OIDC-JOC' -SingleFactorPassword -Ordering 2\n    Write-Host \"Service '$serviceName' created successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create service: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-Certificate-Identity-Service-Second-Factor" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_Second_Factor_Certificate\"\n\ntry {\n    Set-JS7IAMService -Service $serviceName -Type 'CERTIFICATE' -SingleFactorCertificate  -SecondFactor -Ordering 10\n    Write-Host \"Service '$serviceName' created successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create service: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-OIDC-JOC-Identity-Service-Two-Factor-Auth-Certificate" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Two_Factor_OIDC_JOC_Certificate\"\n$secondFactorService = \"Test_Second_Factor_Certificate\"\n\ntry {\n    Set-JS7IAMService -Service $serviceName -Type 'OIDC-JOC' -AuthenticationScheme 'TWO-FACTOR' -SecondFactorService $secondFactorService -Ordering 2\n    Write-Host \"Service '$serviceName' created successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create service: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-FIDO-Identity-Service-Second-Factor" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_Second_Factor_FIDO\"\n\ntry {\n    Set-JS7IAMService -Service $serviceName -SingleFactorPassword -Type 'FIDO' -SecondFactor -Ordering 6\n    Write-Host \"Service '$serviceName' created successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create service: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-OIIDC-JOC-Identity-Service-Two-Factor-Auth-FIDO" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Two_Factor_OIDC_JOC_FIDO\"\n$secondFactorService = \"Test_Second_Factor_FIDO\"\n\ntry {\n    Set-JS7IAMService -Service $serviceName -Type 'OIDC-JOC' -AuthenticationScheme 'TWO-FACTOR' -SecondFactorService $secondFactorService -Ordering 2\n    Write-Host \"Service '$serviceName' created successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create service: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Ordering-OIDC-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_OIDC_JOC\"\n$newOrdering = 1 \n\n$old_service = Get-JS7IAMService -Service $serviceName\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nWrite-Output \"Ordering before change: $($old_service.Ordering)\"\n\ntry {\n    $old_service | Set-JS7IAMService -Ordering $newOrdering -SingleFactorPassword $old_service.identityServiceName\n    Write-Host \"Ordering changed to $newOrdering successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to change ordering: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$new_service = Get-JS7IAMService -Service $serviceName\nWrite-Output \"Ordering after change: $($new_service.Ordering)\"\n\nif ($new_service.Ordering -ne $newOrdering) {\n    Write-Warning \"Ordering verification failed. Expected: $newOrdering, Found: $($new_service.Ordering)\"\n    exti 1\n} else {\n    Write-Host \"Ordering verification successful: $newOrdering\" -ForegroundColor Green\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Disable-OIDC-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_OIDC_JOC\"\n\n$old_service = Get-JS7IAMService -Service $serviceName\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nWrite-Output \"Is Identity service disabled : $($old_service.disabled)\"\n\nif($old_service.disabled){\nWrite-Host \"Service is already disabled :\"\nDisconnect-JS7\n    exit 1\n}\n\ntry {\n   $new_service = $old_service | Set-JS7IAMService -Disabled -SingleFactorPassword \n    Write-Host \"Service has been disabled\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to disable the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Enable-OIDC-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n$serviceName = \"Test_OIDC_JOC\"\n$old_service = Get-JS7IAMService -Service $serviceName\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$newValue = -not ($old_service.Disabled)\nWrite-Output \"Is Identity service Enabled : $newValue\"\n\nif ($newValue) {\n    Write-Host \"Service is already Enabled.\"\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n    $new_service =Set-JS7IAMService -Type OIDC-JOC -SingleFactorPassword $old_service.identityServiceName\n    Write-Host \"Service has been Enabled\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to enable the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-OIDC-JOC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_OIDC_JOC\"\n$old_service = Get-JS7IAMService -Service $serviceName\n\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n     Remove-JS7IAMService -Service $old_service.identityServiceName\n    Write-Host \"$serviceName Service has been Removed\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-OIDC-JOC-FIDO-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Two_Factor_OIDC_JOC_FIDO\"\n$old_service = Get-JS7IAMService -Service $serviceName\n\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n     Remove-JS7IAMService -Service $old_service.identityServiceName\n    Write-Host \"$serviceName Service has been Removed\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-OIDC-JOC-Cert-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Two_Factor_OIDC_JOC_Certificate\"\n$old_service = Get-JS7IAMService -Service $serviceName\n\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n     Remove-JS7IAMService -Service $old_service.identityServiceName\n    Write-Host \"$serviceName Service has been Removed\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-FIDO-Second-Factor-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_Second_Factor_FIDO\"\n$old_service = Get-JS7IAMService -Service $serviceName\n\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n     Remove-JS7IAMService -Service $old_service.identityServiceName\n    Write-Host \"$serviceName Service has been Removed\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Second-Factor-Cert-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_Second_Factor_Certificate\"\n$old_service = Get-JS7IAMService -Service $serviceName\n\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n     Remove-JS7IAMService -Service $old_service.identityServiceName\n    Write-Host \"$serviceName Service has been Removed\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

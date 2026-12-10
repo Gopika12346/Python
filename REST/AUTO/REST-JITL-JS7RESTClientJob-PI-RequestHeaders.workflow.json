@@ -1,0 +1,154 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "checks processing of request headers",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-request-header",
+        "label" : "get-request-header"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$request_header_lower_case_long_option != \"application/json\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"request header 'accept' from return variable 'request_header_lower_case_long_option' expected value 'application/json', found: ${rrequest_header_lower_case_long_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$request_header_mixed_case_long_option != \"application/json\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"request header 'accept' from return variable 'request_header_mixed_case_long_option' expected value 'application/json', found: ${request_header_mixed_case_long_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$request_header_lower_case_short_option != \"application/json\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"request header 'accept' from return variable 'request_header_lower_case_short_option' expected value 'application/json', found: ${request_header_lower_case_short_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$request_header_mixed_case_short_option != \"application/json\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"request header 'accept' from return variable 'request_header_mixed_case_short_option' expected value 'application/json', found: ${request_header_mixed_case_short_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$request_header_private_lower_case_long_option != \"private-header\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"request header 'X-Private-Header' from return variable 'request_header_private_lower_case_long_option' expected value 'private-header', found: ${rrequest_header_private_lower_case_long_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$request_header_private_mixed_case_long_option != \"private-header\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"request header 'X-Private-Header' from return variable 'request_header_private_mixed_case_long_option' expected value 'private-header', found: ${rrequest_header_private_mixed_case_long_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$request_header_private_lower_case_short_option != \"private-header\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"request header 'X-Private-Header' from return variable 'request_header_private_mixed_case_long_option' expected value 'private-header', found: ${rrequest_header_private_mixed_case_long_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$request_header_private_mixed_case_short_option != \"private-header\"",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"request header 'X-Private-Header' from return variable 'request_header_private_mixed_case_short_option' expected value 'private-header', found: ${rrequest_header_private_mixed_case_short_option}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Test case failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "get-request-header" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "returnCodeMeaning" : {
+          "warning" : "0"
+        },
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/joc/license\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"Content-Type\\\",\\n      \\\"value\\\": \\\"application/json\\\"\\n    },\\n    {\\n      \\\"key\\\": \\\"Accept\\\",\\n      \\\"value\\\": \\\"application/json\\\"\\n    },\\n    {\\n      \\\"key\\\": \\\"Accept-Language\\\",\\n      \\\"value\\\": \\\"en-US,en\\\"\\n    },\\n    {\\n      \\\"key\\\": \\\"X-Private-Header\\\",\\n      \\\"value\\\": \\\"private-header\\\"\\n    }\\n  ],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\" [\\n    {\\n        \\\"name\\\": \\\"request_header_lower_case_long_option\\\",\\n        \\\"path\\\": \\\"< --request-header=accept || .js7RequestHeader.\\\\\\\"accept\\\\\\\" || --raw-output\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"request_header_mixed_case_long_option\\\",\\n        \\\"path\\\": \\\"< --request-header=Accept || .js7RequestHeader.\\\\\\\"accept\\\\\\\" || --raw-output\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"request_header_lower_case_short_option\\\",\\n        \\\"path\\\": \\\"< -q=accept || .js7RequestHeader.\\\\\\\"accept\\\\\\\" || -r\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"request_header_mixed_case_short_option\\\",\\n        \\\"path\\\": \\\"< -q=Accept || .js7RequestHeader.\\\\\\\"accept\\\\\\\" || -r\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"request_header_private_lower_case_long_option\\\",\\n        \\\"path\\\": \\\"< --request-header=x-private-header || .js7RequestHeader.\\\\\\\"x-private-header\\\\\\\" || --raw-output\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"request_header_private_mixed_case_long_option\\\",\\n        \\\"path\\\": \\\"< --request-header=X-Private-Header || .js7RequestHeader.\\\\\\\"x-private-header\\\\\\\" || --raw-output\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"request_header_private_lower_case_short_option\\\",\\n        \\\"path\\\": \\\"< -q=x-private-header || .js7RequestHeader.\\\\\\\"x-private-header\\\\\\\" || -r\\\"\\n    },\\n    {\\n        \\\"name\\\": \\\"request_header_private_mixed_case_short_option\\\",\\n        \\\"path\\\": \\\"< -q=X-Private-Header || .js7RequestHeader.\\\\\\\"x-private-header\\\\\\\" || -r\\\"\\n    },\\n    {\\n        \\\"_comment\\\": \\\"does not work\\\",\\n        \\\"_name\\\": \\\"request_header_multi_long_option\\\",\\n        \\\"_path\\\": \\\"< --request-header || .js7RequestHeader.\\\\\\\"x-private-header\\\\\\\", .js7RequestHeader.\\\\\\\"accept\\\\\\\"\\\"\\n    },\\n    {\\n        \\\"_comment\\\": \\\"does not work\\\",\\n        \\\"_name\\\": \\\"request_header_multi_short_option\\\",\\n        \\\"_path\\\": \\\"< -q || .js7RequestHeader.\\\\\\\"x-private-header\\\\\\\", .js7RequestHeader.\\\\\\\"accept\\\\\\\"\\\"\\n    }\\n]\"",
+          "log_level" : "\"info\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

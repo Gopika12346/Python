@@ -1,0 +1,86 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "title" : "Sample workflow",
+  "orderPreparation" : {
+    "parameters" : {
+      "duration" : {
+        "type" : "Number",
+        "default" : "30"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Cycle",
+    "cycleWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job1",
+        "label" : "job1"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job2",
+        "label" : "job2"
+      } ]
+    },
+    "schedule" : {
+      "schemes" : [ {
+        "repeat" : {
+          "TYPE" : "Continuous",
+          "pause" : 5,
+          "limit" : 1000
+        },
+        "admissionTimeScheme" : {
+          "periods" : [ {
+            "TYPE" : "DailyPeriod",
+            "secondOfDay" : 54940,
+            "duration" : 7200
+          } ]
+        }
+      } ]
+    },
+    "onlyOnePeriod" : false
+  } ],
+  "jobs" : {
+    "job1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"sleeping for ${DURATION} seconds\"\nsleep \"${DURATION}\"\n",
+        "env" : {
+          "DURATION" : "$duration"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "job2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"sleeping for ${DURATION} seconds\"\nsleep \"${DURATION}\"\n",
+        "env" : {
+          "DURATION" : "$duration"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

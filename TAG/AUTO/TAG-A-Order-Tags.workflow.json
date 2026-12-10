@@ -1,0 +1,269 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy",
+        "label" : "Deploy"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "add-orders",
+        "label" : "add-orders"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Order-Tag1",
+        "label" : "Check-Order-Tag1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Order-Tag2",
+        "label" : "Check-Order-Tag2"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Order-Tag3",
+        "label" : "Check-Order-Tag3"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Check-Order-Tag-Filter",
+        "label" : "Check-Order-Tag-Filter"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Order-Tag-Search",
+        "label" : "Order-Tag-Search"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Compare-values",
+        "label" : "Compare-values"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toBoolean($valid_var) != true",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Check-Order-Filter-job Failed",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$tag_name1 != '\"Order-A-Tag\"' ||\n$tag_name2 != '\"Order-A-Tag\"' ||\n$tag_name3 != '\"Order-A-Tag\"'",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Check-Order-Tag Job failed",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$order_tag_name != '\"Order-A-Tag\"' ||\ntoNumber($ordering) != 1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Order-Tag-Search job failed",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Deploy" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\\"${js7ControllerId}\\\"],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/TAG/TAG-Order-Tags-1\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/TAG/TAG-Order-Tags-2\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/TAG/TAG-Order-Tags-3\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "add-orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"TAG-Order-Tags-1\\\",\\n        \\\"orderName\\\": \\\"OrderTag-1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [\\\"Order-A-Tag\\\"],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"TAG-Order-Tags-2\\\",\\n        \\\"orderName\\\": \\\"OrderTag-2\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [\\\"Order-A-Tag\\\"],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"TAG-Order-Tags-3\\\",\\n        \\\"orderName\\\": \\\"OrderTag-3\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [\\\"Order-A-Tag\\\"],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Order-Tag1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"TAG-Order-Tags-1\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 1\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"tag_name1\\\",\\n    \\\"path\\\": \\\".history[0].tags[0]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Order-Tag2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"TAG-Order-Tags-2\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 1\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"tag_name2\\\",\\n    \\\"path\\\": \\\".history[0].tags[0]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Order-Tag3" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"TAG-Order-Tags-3\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 1\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"tag_name3\\\",\\n    \\\"path\\\": \\\".history[0].tags[0]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Order-Tag-Filter" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"orderTags\\\": [\\n      \\\"Order-A-Tag\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"path_1\\\",\\n    \\\"path\\\": \\\".workflows[0].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"path_2\\\",\\n    \\\"path\\\": \\\".workflows[1].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"path_3\\\",\\n    \\\"path\\\": \\\".workflows[2].path\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Order-Tag-Search" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/tag/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"search\\\": \\\"Order-A-Tag\\\",\\n    \\\"controllerId\\\": \\\"testsuite\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ordering\\\",\\n    \\\"path\\\": \\\".results[0].ordering\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_tag_name\\\",\\n    \\\"path\\\": \\\".results[0].name\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Compare-values" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nALLOWED_1='\"/Test/TAG/TAG-Order-Tags-1\"'\nALLOWED_2='\"/Test/TAG/TAG-Order-Tags-2\"'\nALLOWED_3='\"/Test/TAG/TAG-Order-Tags-3\"'\n\nvalid=false\n\nis_allowed() {\n  local value=\"$1\"\n  [[ \"$value\" == \"$ALLOWED_1\" || \"$value\" == \"$ALLOWED_2\" || \"$value\" == \"$ALLOWED_3\" ]]\n}\n\nif is_allowed \"$path_1\" &&\n   is_allowed \"$path_2\" &&\n   is_allowed \"$path_3\"\nthen\n  valid=true\n  echo $valid\nelse\n  echo $valid\nfi\necho valid_var=$valid >> $JS7_RETURN_VALUES",
+        "env" : {
+          "path_1" : "$path_1",
+          "path_2" : "$path_2",
+          "path_3" : "$path_3"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

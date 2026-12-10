@@ -1,0 +1,95 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "CanWriteJob: gracious=true accepts an empty result set from the regex",
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "setup",
+        "label" : "setup"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "can-write",
+        "label" : "can-write"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup_safety"
+      }, {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "setup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nmkdir -p ./incoming/canwrite-gracious\nfor f in a.txt b.txt; do echo content > ./incoming/canwrite-gracious/$f; chmod 644 ./incoming/canwrite-gracious/$f; done\nls -l ./incoming/canwrite-gracious\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Directory with .txt files only",
+      "isNotRestartable" : false
+    },
+    "can-write" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.file.CanWriteJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "source_file" : "\"./incoming/canwrite-gracious\"",
+          "file_spec" : "'.*\\.xml'",
+          "gracious" : "true",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "CanWriteJob: empty result set tolerated via gracious=true",
+      "documentationName" : "CanWriteJob",
+      "isNotRestartable" : false
+    },
+    "cleanup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\ncase './incoming/canwrite-gracious' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-gracious' ;; esac\nexit 0\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Remove test directory",
+      "isNotRestartable" : false
+    }
+  }
+}

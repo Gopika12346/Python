@@ -1,0 +1,613 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Export/Import per object type",
+  "orderPreparation" : {
+    "parameters" : {
+      "folder" : {
+        "type" : "String",
+        "default" : "\"/Test/EXP/AUTO/ExportImport\""
+      },
+      "folder_count" : {
+        "type" : "Number",
+        "default" : "5"
+      },
+      "recursive" : {
+        "type" : "Boolean",
+        "default" : "true"
+      },
+      "object_types" : {
+        "type" : "String",
+        "default" : "\"WORKFLOW JOBRESOURCE NOTICEBOARD LOCK REPORT INCLUDESCRIPT SCHEDULE WORKINGDAYSCALENDAR NONWORKINGDAYSCALENDAR JOBTEMPLATE\""
+      },
+      "unused_object_types" : {
+        "type" : "String",
+        "default" : "\"WORKFLOW FILEORDERSOURCE JOBRESOURCE NOTICEBOARD LOCK REPORT INCLUDESCRIPT SCHEDULE WORKINGDAYSCALENDAR NONWORKINGDAYSCALENDAR JOBTEMPLATE\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "init-export",
+            "label" : "init-export"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "export-inventory",
+            "label" : "export-inventory"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "check-export",
+            "label" : "check-export"
+          }, {
+            "TYPE" : "Cycle",
+            "cycleWorkflow" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "get-orders",
+                "label" : "get-orders"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "$order_get_count.toNumber == 0",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Break"
+                  } ]
+                }
+              } ]
+            },
+            "schedule" : {
+              "schemes" : [ {
+                "repeat" : {
+                  "TYPE" : "Continuous",
+                  "pause" : 10,
+                  "limit" : 12
+                },
+                "admissionTimeScheme" : {
+                  "periods" : [ {
+                    "TYPE" : "DailyPeriod",
+                    "secondOfDay" : 0,
+                    "duration" : 86400
+                  } ]
+                }
+              } ]
+            },
+            "onlyOnePeriod" : false
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_get_count.toNumber > 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "cancel-orders",
+                "label" : "cancel-orders"
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "revoke-inventory",
+            "label" : "revoke-inventory"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "import-inventory",
+            "label" : "import-inventory"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-inventory-includescript",
+            "label" : "get-inv-include-try"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "release-inventory-includescript",
+            "label" : "release-inv-include-try"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "revalidate-inventory",
+            "label" : "revalidate-inventory-try"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "15"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "deploy-inventory",
+            "label" : "deploy-inventory-try"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "release-inventory",
+            "label" : "release-inventory-try"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$object_types == \"WORKFLOW\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Sleep",
+                "duration" : "15"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "$recursive",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Execute.Named",
+                    "jobName" : "add-orders-recursive",
+                    "label" : "add-orders-recursive"
+                  } ]
+                },
+                "else" : {
+                  "instructions" : [ {
+                    "TYPE" : "Execute.Named",
+                    "jobName" : "add-orders-nonrecursive",
+                    "label" : "add-ordersv-nonrecursive"
+                  } ]
+                }
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "display-results",
+                "label" : "display-results"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "get-running-orders",
+                "label" : "get-running-orders"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "$order_running_count.toNumber != $order_added_count.toNumber",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Fail",
+                    "message" : "'number of added orders [${order_added_count}] does not match number of running orders: [${order_running_count}]'",
+                    "outcome" : {
+                      "returnCode" : 0
+                    },
+                    "uncatchable" : false
+                  } ]
+                }
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "remove-export-file",
+            "label" : "remove-export-file"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "get-inventory-includescript",
+                "label" : "get-inv-include-catch"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "release-inventory-includescript",
+                "label" : "release-inv-include-catch"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "revalidate-inventory",
+                "label" : "revalidate-inventory-catch"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "15"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "deploy-inventory",
+                "label" : "deploy-inventory-catch"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "release-inventory",
+                "label" : "release-inventory-catch"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "display-results-catch",
+                "label" : "display-results-catch"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ ]
+            }
+          }, {
+            "TYPE" : "Finish",
+            "message" : "testcase failed",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "EXP-export-import"
+    } ]
+  } ],
+  "jobs" : {
+    "get-inventory-includescript" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/read/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"${folder}\\\",\\n    \\\"objectTypes\\\": [\\\"INCLUDESCRIPT\\\"],\\n    \\\"recursive\\\": $recursive\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"includeScripts\\\",\\n    \\\"path\\\": \\\"[.includeScripts[].path | { path: ., objectType: \\\\\\\"INCLUDESCRIPT\\\\\\\"} ]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"include_script_count\\\",\\n    \\\"path\\\": \\\"[.includeScripts[].path] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "release-inventory-includescript" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": ${includeScripts},\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"${include_script_count} Include Scripts released for folder: ${folder}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revalidate-inventory" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/revalidate/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"${folder}\\\",\\n    \\\"recursive\\\": $recursive,\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"objects revalidated for folder: ${folder}\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "deploy-inventory" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n        \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"store\\\": {\\n        \\\"draftConfigurations\\\": [\\n            {\\n                \\\"configuration\\\": {\\n                    \\\"path\\\": \\\"${folder}\\\",\\n                    \\\"objectType\\\": \\\"FOLDER\\\",\\n                    \\\"recursive\\\": $recursive\\n                }\\n            }\\n        ],\\n        \\\"deployConfigurations\\\": [\\n            {\\n                \\\"configuration\\\": {\\n                    \\\"path\\\": \\\"${folder}\\\",\\n                    \\\"objectType\\\": \\\"FOLDER\\\",\\n                    \\\"recursive\\\": $recursive\\n                }\\n            }\\n        ]\\n    },\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"objects deployed for folder: ${folder}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"folder_deployed_count\\\",\\n    \\\"path\\\": \\\"[.deliveryDate] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "release-inventory" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [\\n        {\\n            \\\"path\\\": \\\"${folder}\\\",\\n            \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\",\\n            \\\"recursive\\\": $recursive\\n        },\\n        {\\n            \\\"path\\\": \\\"${folder}\\\",\\n            \\\"objectType\\\": \\\"NONWORKINGDAYSCALENDAR\\\",\\n            \\\"recursive\\\": $recursive\\n        },\\n        {\\n            \\\"path\\\": \\\"${folder}\\\",\\n            \\\"objectType\\\": \\\"SCHEDULE\\\",\\n            \\\"recursive\\\": $recursive\\n        },\\n        {\\n            \\\"path\\\": \\\"${folder}\\\",\\n            \\\"objectType\\\": \\\"INCLUDESCRIPT\\\",\\n            \\\"recursive\\\": $recursive\\n        },\\n        {\\n            \\\"path\\\": \\\"${folder}\\\",\\n            \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n            \\\"recursive\\\": $recursive\\n        },\\n        {\\n            \\\"path\\\": \\\"${folder}\\\",\\n            \\\"objectType\\\": \\\"REPORT\\\",\\n            \\\"recursive\\\": $recursive\\n        }\\n    ],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"objects released for folder: ${folder}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"folder_released_count\\\",\\n    \\\"path\\\": \\\"[.deliveryDate] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "display-results-catch" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Delivery Date: $DELIVERY_DATE\"\necho \"Folder restored count: $FOLDER_RESTORED_COUNT\"\n\n",
+        "env" : {
+          "DELIVERY_DATE" : "$delivery_date",
+          "FOLDER_RESTORED_COUNT" : "$folder_restored_count"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "init-export" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"FOLDER = $FOLDER\"\necho \"FOLDER_COUNT = $FOLDER_COUNT\"\necho \"RECURSIVE = $RECURSIVE\"\necho \"OBJECT_TYPES = $OBJECT_TYPES\"\n\nexport_date=$(TZ=Etc/UTC date +'%Y-%m-%d_%H-%M-%S')\nexport_dir=\"$JS7_AGENT_DATA/export\"\nexport_file=\"export_${export_date}.zip\"\nimport_file=\"import_${export_date}.zip\"\n\necho \"export_dir = ${export_dir}\"\necho \"export_file = ${export_file}\"\necho \"import_file = ${import_file}\"\n\nmkdir -p \"${export_dir}\"\n\n\nobject_types_list=($(echo \"${OBJECT_TYPES//,}\"))\nobject_types_num=${#object_types_list[@]}\n\nobject_types_json=\"\"\nfor i in \"${object_types_list[@]}\"\ndo\n   if [ -n \"${object_types_json}\" ]\n   then\n       object_types_json=\"${object_types_json},\"\n   fi\n\n   object_types_json=\"${object_types_json} \\\"$i\\\"\"\ndone\n\necho \"object_types_json = ${object_types_json}\"\n\n\nif [ \"${RECURSIVE}\" = \"true\" ]\nthen\n  folder_count_export=${FOLDER_COUNT}\nelse\n  folder_count_export=1\nfi\n\nfolder_count_parent=$(($(echo \"${FOLDER}\" | tr -cd '/' | wc -c) - 1))\nfile_count_export=$((${folder_count_export} * ${#object_types_list[@]} * 2))\n\n# number of parent folders\necho \"folder_count_parent = ${folder_count_parent}\"\n# number of folders to be exported\necho \"folder_count_export = ${folder_count_export}\"\n# number of files to be exported\necho \"file_count_export = ${file_count_export}\"\n\necho \"export_dir=${export_dir}\" >> \"$JS7_RETURN_VALUES\"\necho \"export_file=${export_file}\" >> \"$JS7_RETURN_VALUES\"\necho \"import_file=${import_file}\" >> \"$JS7_RETURN_VALUES\"\n\necho \"folder_count_parent=${folder_count_parent}\" >> \"$JS7_RETURN_VALUES\"\necho \"folder_count_export=${folder_count_export}\" >> \"$JS7_RETURN_VALUES\"\necho \"file_count_export=${file_count_export}\" >> \"$JS7_RETURN_VALUES\"\n\necho \"folder_removed_count=0\" >> \"$JS7_RETURN_VALUES\"\necho \"folder_restored_count=0\" >> \"$JS7_RETURN_VALUES\"\n\necho \"object_types_json=${object_types_json}\" >> \"$JS7_RETURN_VALUES\"\n",
+        "env" : {
+          "FOLDER" : "$folder",
+          "FOLDER_COUNT" : "$folder_count",
+          "RECURSIVE" : "$recursive",
+          "OBJECT_TYPES" : "$object_types"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "EXP-InitExport",
+        "hash" : "dfaceb6c5fc40248a653ada14b521ced20d5fa8e01ceb70f4aa604d19ab36183"
+      },
+      "isNotRestartable" : false
+    },
+    "export-inventory" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n    \\\"endpoint\\\": \\\"/inventory/export/folder\\\",\\n    \\\"method\\\": \\\"POST\\\",\\n    \\\"headers\\\": [\\n        {\\n            \\\"key\\\": \\\"X-Export-Directory\\\",\\n            \\\"value\\\": \\\"${export_dir}\\\"\\n        }\\n    ],\\n    \\\"body\\\": {\\n        \\\"useShortPath\\\": false,\\n        \\\"exportFile\\\": {\\n            \\\"filename\\\": \\\"${export_file}\\\",\\n            \\\"format\\\": \\\"ZIP\\\"\\n        },\\n        \\\"shallowCopy\\\": {\\n            \\\"objectTypes\\\": [${object_types_json}],\\n            \\\"folders\\\": [\\n                \\\"${folder}\\\"\\n            ],\\n            \\\"recursive\\\": ${recursive},\\n            \\\"onlyValidObjects\\\": false,\\n            \\\"withoutDrafts\\\": false,\\n            \\\"withoutDeployed\\\": false,\\n            \\\"withoutReleased\\\": false\\n        },\\n        \\\"auditLog\\\": {\\n            \\\"comment\\\": \\\"objects exported by workflow [${js7WorkflowPath}] to file: ${export_dir}/${export_file}\\\"\\n        }\\n    }\\n}\"",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-export" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"FOLDER = $FOLDER\"\necho \"FOLDER_COUNT = $FOLDER_COUNT\"\necho \"RECURSIVE = $RECURSIVE\"\necho \"OBJECT_TYPES = $OBJECT_TYPES\"\n\necho \"EXPORT_DIR = $EXPORT_DIR\"\necho \"EXPORT_FILE = $EXPORT_FILE\"\necho \"IMPORT_FILE = $IMPORT_FILE\"\necho \"FOLDER_COUNT_PARENT = $FOLDER_COUNT_PARENT\"\necho \"FOLDER_COUNT_EXPORT = $FOLDER_COUNT_EXPORT\"\necho \"FILE_COUNT_EXPORT = $FILE_COUNT_EXPORT\"\n\n# extract\nextract_dir=${JS7_AGENT_DATA}/tmp-$$\necho \"extracting export file to directory: ${extract_dir}\"\nmkdir -p \"${extract_dir}\"\nunzip -d \"${extract_dir}\" \"${EXPORT_DIR}\"/\"${EXPORT_FILE}\"\necho \"\"\nrm -f \"${extract_dir}\"/meta_inf \"${extract_dir}\"/workflow.tags.json\n\n# check number of exported directories\ndir_count=$(find \"${extract_dir}\" -mindepth 1 ! -name . -type d | wc -l)\nif [ \"${dir_count}\" -ne $((${FOLDER_COUNT_PARENT} + ${FOLDER_COUNT_EXPORT})) ]\nthen\n    >&2 echo \"number of exported folders [${FOLDER_COUNT_PARENT} parent folders, ${FOLDER_COUNT_EXPORT} export folders] does not match number of extracted folders: ${dir_count}\"\nelse\n    echo \"number of exported folders matches number of extracted folders: ${dir_count}\"\nfi\n\n# check number of exported files\nfile_count=$(find \"${extract_dir}\" -mindepth 1 ! -name . -type f | wc -l)\nif [ \"${file_count}\" -ne \"${FILE_COUNT_EXPORT}\" ]\nthen\n    >&2 echo \"number of exported files [${FILE_COUNT_EXPORT}] does not match number of extracted files: ${file_count}\"\nelse\n    echo \"number of exported files matches number of extracted files: ${file_count}\"\nfi\n\n# check exported file types\nobject_types_list=($(echo \"${OBJECT_TYPES//,}\"))\nobject_types_num=${#object_types_list[@]}\n\nfor index in ${!object_types_list[@]}; do\n    object_type=${object_types_list[index]}\n    object_type=\"${object_type%\\\"}\"\n    object_type=\"${object_type#\\\"}\"\n    echo \"checking $(($index+1))/${#object_types_list[@]} object type: ${object_type}\"\n\n    case ${object_type} in\n      WORKFLOW)                 file_type=workflow\n                                ;;\n      FILEORDERSOURCE)          file_type=fileordersource\n                                ;;\n      JOBRESOURCE)              file_type=jobresource\n                                ;;\n      NOTICEBOARD)              file_type=noticeboard\n                                ;;\n      LOCK)                     file_type=lock\n                                ;;\n      REPORT)                   file_type=report\n                                ;;\n      INCLUDESCRIPT)            file_type=script\n                                ;;\n      SCHEDULE)                 file_type=schedule\n                                ;;\n      WORKINGDAYSCALENDAR)      file_type=calendar\n                                ;;\n      NONWORKINGDAYSCALENDAR)   file_type=calendar\n                                ;;\n      JOBTEMPLATE)              file_type=jobtemplate\n                                ;;\n      *)                        >&2 echo \"unknown object type: ${object_type}\"\n                                exit 1\n                                ;;\n    esac\n\n    file_count=$(find \"${extract_dir}\" -mindepth 1 -name \"*.${file_type}.json\" -type f | wc -l)\n\n    if [ \"${file_type}\" = \"calendar\" ] && [ ${#object_types_list[@]} -gt 1 ]\n    then\n        file_copies=4\n    else\n        file_copies=2\n    fi\n    \n    if [ \"${file_count}\" -ne $((${FOLDER_COUNT_EXPORT} * ${file_copies})) ]\n    then\n        >&2 echo \"expected number of files [$((${FOLDER_COUNT_EXPORT} * ${file_copies}))] for file type [${file_type}] does not match number of files found: [${file_count}]\"\n    fi\ndone\n\n# cleanup\nrm -fr \"${extract_dir}\"\n",
+        "env" : {
+          "FOLDER" : "$folder",
+          "FOLDER_COUNT" : "$folder_count",
+          "RECURSIVE" : "$recursive",
+          "OBJECT_TYPES" : "$object_types",
+          "EXPORT_DIR" : "$export_dir",
+          "EXPORT_FILE" : "$export_file",
+          "IMPORT_FILE" : "$import_file",
+          "FOLDER_COUNT_PARENT" : "$folder_count_parent",
+          "FOLDER_COUNT_EXPORT" : "$folder_count_export",
+          "FILE_COUNT_EXPORT" : "$file_count_export"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "EXP-CheckExport",
+        "hash" : "d02ce0f67ed5ca7af5153c851bb53142c89f9298effa5c013d5956f1210955ea"
+      },
+      "isNotRestartable" : false
+    },
+    "get-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n     \\\"folders\\\": [\\n        {\\n            \\\"folder\\\": \\\"${folder}\\\",\\n            \\\"recursive\\\": true\\n        }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orders[].orderId // []\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_get_count\\\",\\n    \\\"path\\\": \\\"[ .orders[] | select([.state._text] | inside([\\\\\\\"RUNNING\\\\\\\",\\\\\\\"BLOCKING\\\\\\\",\\\\\\\"WAITING\\\\\\\",\\\\\\\"SUSPENDED\\\\\\\"])) | .orderId ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "cancel-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids},\\n    \\\"kill\\\": true,\\n    \\\"deep\\\": true,\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"${order_get_count} orders cancelled by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[   \\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revoke-inventory" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/revoke\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n      \\\"controllerIds\\\": [\\\"${js7ControllerId}\\\"],\\n      \\\"deployConfigurations\\\": [\\n          {\\n              \\\"configuration\\\": {\\n                  \\\"path\\\": \\\"${folder}\\\",\\n                  \\\"objectType\\\": \\\"FOLDER\\\",\\n                  \\\"recursive\\\": true\\n               }\\n          }\\n      ],\\n      \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"objects revoked by workflow [${js7WorkflowPath}] from folder: ${folder}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"folder_revoked_count\\\",\\n    \\\"path\\\": \\\"1\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "import-inventory" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/import\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"content-type\\\",\\n      \\\"value\\\": \\\"multipart/form-data\\\"\\n    }\\n  ],\\n  \\\"formData\\\": {\\n    \\\"file\\\":  \\\"${export_dir}/${export_file}\\\",\\n    \\\"format\\\":  \\\"ZIP\\\",\\n    \\\"overwrite\\\":  true,\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"objects imported by workflow [${js7WorkflowPath}] from export file: ${export_file}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"deliveryDate\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "add-orders-recursive" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${folder}/EXP-Workflow-01\\\",\\n        \\\"orderName\\\": \\\"AddOrders-01\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${folder}/ExportImport-level-1.1/EXP-Workflow-01-level-1.1\\\",\\n        \\\"orderName\\\": \\\"AddOrders-01-level-1.1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${folder}/ExportImport-level-1.1/ExportImport-level-1.1.1/EXP-Workflow-01-level-1.1.1\\\",\\n        \\\"orderName\\\": \\\"AddOrders-01-level-1.1.1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${folder}/ExportImport-level-1.1/ExportImport-level-1.1.2/EXP-Workflow-01-level-1.1.2\\\",\\n        \\\"orderName\\\": \\\"AddOrders-01-level-1.1.2\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${folder}/ExportImport-level-1.2/EXP-Workflow-01-level-1.2\\\",\\n        \\\"orderName\\\": \\\"AddOrders-01-level-1.2\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"5 orders added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "add-orders-nonrecursive" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${folder}/EXP-Workflow-01\\\",\\n        \\\"orderName\\\": \\\"AddOrders-01\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"1 order added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "display-results" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Delivery Date: $DELIVERY_DATE\"\necho \"Order added count: $ORDER_ADDED_COUNT\"\necho \"Order IDs: $ORDER_IDS\"\n",
+        "env" : {
+          "DELIVERY_DATE" : "$delivery_date",
+          "ORDER_IDS" : "$order_ids",
+          "ORDER_ADDED_COUNT" : "$order_added_count"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-running-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orders[].orderId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_running_count\\\",\\n    \\\"path\\\": \\\"[ .orders[] | select([.state._text] | inside([\\\\\\\"RUNNING\\\\\\\",\\\\\\\"BLOCKED\\\\\\\",\\\\\\\"WAITING\\\\\\\"])) | .orderId ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove-export-file" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"checking existence of export file: ${EXPORT_DIR}/${EXPORT_FILE}\"\n\nif [ -f \"${EXPORT_DIR}/${EXPORT_FILE}\" ]\nthen\n  echo \"removing export file: ${EXPORT_DIR}/${EXPORT_FILE}\"\n  rm -f \"${EXPORT_DIR}/${EXPORT_FILE}\"\nfi\n",
+        "env" : {
+          "EXPORT_FILE" : "$export_file",
+          "EXPORT_DIR" : "$export_dir"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "EXP-RemoveExportFile",
+        "hash" : "6536c8f52364be26f0e5882bc152ed7d00730014548873b68495dd00e97ce781"
+      },
+      "isNotRestartable" : false
+    }
+  }
+}

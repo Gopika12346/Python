@@ -1,0 +1,429 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Kolkata",
+  "orderPreparation" : {
+    "parameters" : {
+      "agent_name" : {
+        "type" : "String",
+        "default" : "jobResourceVariable( 'daily_plan','AGENT_NAME')"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "daily_plan" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_config",
+    "label" : "store_config"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "recreate_projections",
+    "label" : "recreate_projections"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "run_service",
+    "label" : "run_service"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_projection_dates",
+    "label" : "get_projection_dates"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_calendar_projections",
+    "label" : "get_calendar_projections"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "generate_orders",
+    "label" : "generate_orders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_planned_orders",
+    "label" : "get_planned_orders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "submit_orders",
+    "label" : "submit_orders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_submitted_orders",
+    "label" : "get_submitted_orders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "modify_orders",
+    "label" : "modify_orders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "copy_orders",
+    "label" : "copy_orders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "get_orders",
+    "label" : "get_orders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "cancel_orders",
+    "label" : "cancel_orders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "delete_orders",
+    "label" : "delete_orders"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "delete_submissions",
+    "label" : "delete_submissions"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n##!include installPythonModules ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_config" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\n##!include agent_register_scriptinclude\nagent_name = os.environ.get(\"agent_name\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\ncalendar_path = os.environ.get(\"CALENDAR_PATH\")\nschedule_path = os.environ.get(\"SCHEDULE_PATH\")\ntimezone_name = os.environ.get(\"TIMEZONE\")\n\nworkflow_payload = {\n    \"TYPE\": \"Workflow\", \"version\": \"1.9.0\", \"timeZone\": timezone_name,\n    \"instructions\": [\n        {\"TYPE\": \"Execute.Named\", \"jobName\": \"job1\", \"label\": \"job1_label\"},\n        {\"TYPE\": \"Execute.Named\", \"jobName\": \"job2\", \"label\": \"job2_label\"}\n    ],\n    \"jobs\": {\n        \"job1\": {\"agentName\": agent_name, \"executable\": {\"TYPE\": \"ShellScriptExecutable\", \"script\": \"#!/bin/bash\\necho Hello JS7\\n\"}},\n        \"job2\": {\"agentName\": agent_name, \"executable\": {\"TYPE\": \"ShellScriptExecutable\", \"script\": \"#!/bin/bash\\necho Goodbye JS7\\n\"}}\n    }\n}\ncalendar_payload = {\n    \"version\": \"1.9.0\", \"type\": \"WORKINGDAYSCALENDAR\",\n    \"includes\": {\"weekdays\": [{\"days\": [0, 1, 2, 3, 4, 5, 6]}]}\n}\nschedule_payload = {\n    \"version\": \"1.9.0\", \"workflowNames\": [workflow_path.rsplit(\"/\", 1)[-1]],\n    \"submitOrderToControllerWhenPlanned\": False, \"planOrderAutomatically\": True,\n    \"calendars\": [{\"calendarName\": calendar_path.rsplit(\"/\", 1)[-1],\n                    \"timeZone\": timezone_name,\n                    \"periods\": [{\"singleStart\": os.environ.get(\"SCHEDULE_START_TIME\"), \"whenHoliday\": \"SUPPRESS\"}]}],\n    \"orderParameterisations\": []\n}\n\naudit_log = js7.model.AuditLog(comment=\"DAILY_PLAN workflow: store\")\n\n# ---------- Store: Workflow ----------\nworkflow_stored = client.inventory.manage.store_configuration(\n    configuration=js7.model.Configuration(path=workflow_path, object_type=js7.model.ObjectType.WORKFLOW),\n    payload=workflow_payload,\n    no_invalid=True,\n    audit_log=audit_log\n)\nprint(\"Stored workflow:\", workflow_path, workflow_stored)\n\n# ---------- Store: Calendar ----------\ncalendar_stored = client.inventory.manage.store_configuration(\n    configuration=js7.model.Configuration(path=calendar_path, object_type=js7.model.ObjectType.WORKINGDAYSCALENDAR),\n    payload=calendar_payload,\n    no_invalid=True,\n    audit_log=audit_log\n)\nprint(\"Stored calendar:\", calendar_path, calendar_stored)\n\n# ---------- Store: Schedule ----------\nschedule_stored = client.inventory.manage.store_configuration(\n    configuration=js7.model.Configuration(path=schedule_path, object_type=js7.model.ObjectType.SCHEDULE),\n    payload=schedule_payload,\n    no_invalid=True,\n    audit_log=audit_log\n)\nprint(\"Stored schedule:\", schedule_path, schedule_stored)\n\n# ---------- Deploy: Workflow ----------\ndeployed = client.inventory.deploy.configurations(\n    controller_id=controller_id,\n    deploy=[js7.model.DraftConfiguration(path=workflow_path, object_type=js7.model.DeployObjectType.WORKFLOW)]\n)\nprint(\"Deployed workflow:\", workflow_path, deployed)\n\n# ---------- Release: Calendar ----------\ncalendar_released = client.inventory.manage.release_configuartions(update=[\n    js7.model.ReleaseConfiguration(path=calendar_path, object_type=js7.model.ReleaseObjectType.WORKINGDAYSCALENDAR)\n])\nprint(\"Released calendar:\", calendar_path, calendar_released)\n\n# ---------- Release: Schedule ----------\nschedule_released = client.inventory.manage.release_configuartions(update=[\n    js7.model.ReleaseConfiguration(path=schedule_path, object_type=js7.model.ReleaseObjectType.SCHEDULE)\n])\nprint(\"Released schedule:\", schedule_path, schedule_released)\n\nprint(\"Done.\")\nPYEOF",
+        "env" : {
+          "agent_name" : "$agent_name",
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "recreate_projections" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\n\n##!include agent_register_scriptinclude\nresult = client.daily_plan.manage.recreate_projections()\nprint(\"Recreate projections:\", result)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "run_service" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\n##!include agent_register_scriptinclude\nresult = client.joc.operate.run_service(service_type=os.environ.get(\"SERVICE_TYPE_RUN\"))\nprint(\"Run service:\", result)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_projection_dates" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\n##!include agent_register_scriptinclude\nimport json\nfrom datetime import date\n\nprojections = client.daily_plan.manage.get_projection_dates(\n    filter=js7.model.DailyPlanProjectionsFilter(\n        date_from=date.fromisoformat(os.environ[\"DATE_FROM\"]),\n        date_to=date.fromisoformat(os.environ[\"DATE_TO\"]),\n        schedule_paths=[os.environ[\"SCHEDULE_PATH\"]]\n    )\n)\n\nprint(\"Daily plan projections:\")\nprint(json.dumps(projections, indent=2, default=str))\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_calendar_projections" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport json\nfrom datetime import date\n\n##!include agent_register_scriptinclude\n\nprojections = client.daily_plan.manage.get_calendar_projections(\n    filter=js7.model.DailyPlanProjectionsFilter(\n        date_from=date.fromisoformat(os.environ[\"DATE_FROM\"]),\n        date_to=date.fromisoformat(os.environ[\"DATE_TO\"]),\n        controller_ids=[os.environ[\"JS7_CONTROLLER_ID\"]]\n    )\n)\n\nprint(\"Calendar projections:\")\nprint(json.dumps(projections, indent=2, default=str))\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "generate_orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom datetime import date\n\n##!include agent_register_scriptinclude\n\ndaily_plan_dates = [date.fromisoformat(value.strip()) for value in os.environ[\"DAILY_PLAN_DATES\"].split(\",\")]\n\nresult = client.daily_plan.manage.generate_orders(\n    controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n    daily_plan_dates=daily_plan_dates,\n    schedule_paths=[os.environ[\"SCHEDULE_PATH\"]],\n    overwrite=os.environ.get(\"GENERATE_OVERWRITE\", \"false\").lower() == \"true\",\n    with_submit=False\n)\n\nprint(\"Generate orders:\", result)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_planned_orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom datetime import date\n\n##!include agent_register_scriptinclude\n\ndate_from = date.fromisoformat(os.environ[\"DATE_FROM\"])\ndate_to = date.fromisoformat(os.environ[\"DATE_TO\"])\nschedule_path = os.environ[\"SCHEDULE_PATH\"]\ncontroller_id = os.environ[\"JS7_CONTROLLER_ID\"]\n\n# ---------- PLANNED orders ----------\nplanned = client.daily_plan.manage.get_orders(\n    filter=js7.model.DailyPlanOrdersFilter(\n        date_from=date_from,\n        date_to=date_to,\n        schedule_paths=[schedule_path],\n        controller_ids=[controller_id],\n        states=[\"PLANNED\"]\n    )\n)\n\nprint(\"Planned orders:\")\nfor item in planned.get(\"planned_order_items\", []):\n    print(item)\n\n# ---------- SUBMITTED orders ----------\nsubmitted = client.daily_plan.manage.get_orders(\n    filter=js7.model.DailyPlanOrdersFilter(\n        date_from=date_from,\n        date_to=date_to,\n        schedule_paths=[schedule_path],\n        controller_ids=[controller_id],\n        states=[\"SUBMITTED\"]\n    )\n)\n\nprint(\"Submitted orders:\")\nfor item in submitted.get(\"planned_order_items\", []):\n    print(item)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "submit_orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom datetime import date\n\n##!include agent_register_scriptinclude\n\nresult = client.daily_plan.operate.submit_orders(\n    filter=js7.model.DailyPlanSubmitOrderFilter(\n        date_from=date.fromisoformat(os.environ[\"DATE_FROM\"]),\n        date_to=date.fromisoformat(os.environ[\"DATE_TO\"]),\n        schedule_paths=[os.environ[\"SCHEDULE_PATH\"]],\n        controller_ids=[os.environ[\"JS7_CONTROLLER_ID\"]],\n        order_ids=None\n    ),\n    audit_log=js7.model.AuditLog(comment=\"DAILY_PLAN workflow: submit orders\")\n)\n\nprint(\"Submit orders:\", result)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_submitted_orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom datetime import date\n\n##!include agent_register_scriptinclude\n\nsubmitted = client.daily_plan.manage.get_orders(\n    filter=js7.model.DailyPlanOrdersFilter(\n        date_from=date.fromisoformat(os.environ[\"DATE_FROM\"]),\n        date_to=date.fromisoformat(os.environ[\"DATE_TO\"]),\n        schedule_paths=[os.environ[\"SCHEDULE_PATH\"]],\n        controller_ids=[os.environ[\"JS7_CONTROLLER_ID\"]],\n        states=[\"SUBMITTED\"]\n    )\n)\n\nprint(\"Submitted orders:\")\nfor item in submitted.get(\"planned_order_items\", []):\n    print(item)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "modify_orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom contextlib import suppress\nfrom datetime import date, datetime, time, timezone\nfrom zoneinfo import ZoneInfo\n\n##!include agent_register_scriptinclude\n\ncontroller_id = os.environ[\"JS7_CONTROLLER_ID\"]\n\norders_filter = js7.model.DailyPlanOrdersFilter(\n    date_from=date.fromisoformat(os.environ[\"DATE_FROM\"]),\n    date_to=date.fromisoformat(os.environ[\"DATE_TO\"]),\n    schedule_paths=[os.environ[\"SCHEDULE_PATH\"]],\n    controller_ids=[controller_id],\n    states=[\"SUBMITTED\"]\n)\n\n# ---------- 1. First SUBMITTED order ----------\nsubmitted = client.daily_plan.manage.get_orders(filter=orders_filter)\nsource = submitted[\"planned_order_items\"][0][\"order_id\"]\n\n# ---------- 2. New start time ----------\nlocal_start = datetime.combine(\n    date.fromisoformat(source[1:11]),\n    time.fromisoformat(os.environ[\"MODIFY_START_TIME\"]),\n    tzinfo=ZoneInfo(os.environ[\"TIMEZONE\"])\n)\nprint(\"Modify\", source, \"->\", local_start.isoformat())\n\n# ---------- 3. Modify ----------\nwith suppress(ValueError):\n    client.daily_plan.manage.modify_orders(\n        controller_id=controller_id,\n        order_ids=[source],\n        scheduled_for=js7.model.ScheduleTime.at(local_start.astimezone(timezone.utc)),\n        sticky_daily_plan_date=True,\n        audit_log=js7.model.AuditLog(comment=\"DAILY_PLAN workflow: modify_orders\")\n    )\n\n# ---------- 4. Show orders after modify ----------\nafter = client.daily_plan.manage.get_orders(filter=orders_filter)\nprint(\"SUBMITTED orders after modify:\")\nfor item in after.get(\"planned_order_items\", []):\n    print(item[\"order_id\"], item.get(\"planned_date\"))\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "copy_orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom contextlib import suppress\nfrom datetime import date, datetime, time, timezone\nfrom zoneinfo import ZoneInfo\n\n##!include agent_register_scriptinclude\n\ncontroller_id = os.environ[\"JS7_CONTROLLER_ID\"]\n\norders_filter = js7.model.DailyPlanOrdersFilter(\n    date_from=date.fromisoformat(os.environ[\"DATE_FROM\"]),\n    date_to=date.fromisoformat(os.environ[\"DATE_TO\"]),\n    schedule_paths=[os.environ[\"SCHEDULE_PATH\"]],\n    controller_ids=[controller_id],\n    states=[\"PLANNED\", \"SUBMITTED\"]\n)\n\n# ---------- 1. First order of our schedule ----------\norders = client.daily_plan.manage.get_orders(filter=orders_filter)\nsource = orders[\"planned_order_items\"][0][\"order_id\"]\n\n# ---------- 2. Start time for the copy ----------\nlocal_start = datetime.combine(\n    date.fromisoformat(source[1:11]),\n    time.fromisoformat(os.environ[\"COPY_START_TIME\"]),\n    tzinfo=ZoneInfo(os.environ[\"TIMEZONE\"])\n)\nprint(\"Copy\", source, \"->\", local_start.isoformat())\n\n# ---------- 3. Copy ----------\nwith suppress(ValueError):\n    client.daily_plan.manage.copy_orders(\n        controller_id=controller_id,\n        order_ids=[source],\n        scheduled_for=js7.model.ScheduleTime.at(local_start.astimezone(timezone.utc)),\n        sticky_daily_plan_date=True,\n        audit_log=js7.model.AuditLog(comment=\"DAILY_PLAN workflow: copy_orders\")\n    )\n\n# ---------- 4. Show orders after copy ----------\nafter = client.daily_plan.manage.get_orders(filter=orders_filter)\nprint(\"Orders after copy:\")\nfor item in after.get(\"planned_order_items\", []):\n    print(item[\"order_id\"], item.get(\"planned_date\"))\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get_orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom datetime import date\n\n##!include agent_register_scriptinclude\n\nresult = client.daily_plan.manage.get_orders(\n    filter=js7.model.DailyPlanOrdersFilter(\n        date_from=date.fromisoformat(os.environ[\"DATE_FROM\"]),\n        date_to=date.fromisoformat(os.environ[\"DATE_TO\"]),\n        schedule_paths=[os.environ[\"SCHEDULE_PATH\"]],\n        controller_ids=[os.environ[\"JS7_CONTROLLER_ID\"]],\n        states=[\"PLANNED\", \"SUBMITTED\", \"FINISHED\"]\n    )\n)\n\nprint(\"Daily Plan orders:\")\nfor item in result.get(\"planned_order_items\", []):\n    print(item)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "cancel_orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom datetime import date, datetime, time\n\n##!include agent_register_scriptinclude\n\nresult = client.daily_plan.operate.cancel_orders(\n    filter=js7.model.DailyPlanCancelOrdersFilter(\n        date_from=datetime.combine(date.fromisoformat(os.environ[\"DATE_FROM\"]), time.min),\n        date_to=datetime.combine(date.fromisoformat(os.environ[\"DATE_TO\"]), time.min),\n        schedule_paths=[os.environ[\"SCHEDULE_PATH\"]],\n        controller_ids=[os.environ[\"JS7_CONTROLLER_ID\"]]\n    )\n)\n\nprint(\"Cancel orders:\", result)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete_orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom datetime import date\nfrom js7.model.public.client.filter.daily_plan_order_filters import DailyPlanDeleteOrdersFilter\n\n##!include agent_register_scriptinclude\n\nresult = client.daily_plan.operate.delete_orders(\n    filter=DailyPlanDeleteOrdersFilter(\n        date_from=date.fromisoformat(os.environ[\"DATE_FROM\"]),\n        date_to=date.fromisoformat(os.environ[\"DATE_TO\"]),\n        schedule_paths=[os.environ[\"SCHEDULE_PATH\"]],\n        controller_ids=[os.environ[\"JS7_CONTROLLER_ID\"]],\n        order_ids=None\n    ),\n    audit_log=js7.model.AuditLog(comment=\"DAILY_PLAN workflow: delete\")\n)\n\nprint(\"Delete orders:\", result)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "delete_submissions" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nfrom datetime import date\n\n##!include agent_register_scriptinclude\n\nresult = client.daily_plan.manage.delete_submissions(\n    controller_id=os.environ[\"JS7_CONTROLLER_ID\"],\n    filter_date_from=date.fromisoformat(os.environ[\"DATE_FROM\"]),\n    filter_date_to=date.fromisoformat(os.environ[\"DATE_TO\"]),\n    audit_log=js7.model.AuditLog(comment=\"DAILY_PLAN workflow: delete submissions\")\n)\n\nprint(\"Delete submissions:\", result)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

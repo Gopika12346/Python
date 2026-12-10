@@ -1,0 +1,104 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "checks processing of returnCode variable",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-return-code-static",
+        "label" : "get-return-code-static"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode != 42",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"expected retrunr code [>0] not matched: ${returnCode}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-return-code-from-response",
+        "label" : "get-return-code-from-response"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode == 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"expected retrunr code [>0] not matched: ${returnCode}\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Test case failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "get-return-code-static" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "returnCodeMeaning" : {
+          "warning" : "0"
+        },
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/joc/license\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n    {\\n        \\\"name\\\": \\\"returnCode\\\",\\n        \\\"path\\\": \\\"42\\\"\\n    }\\n]\"",
+          "log_level" : "\"info\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-return-code-from-response" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "returnCodeMeaning" : {
+          "warning" : "0"
+        },
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/joc/license\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n    {\\n        \\\"name\\\": \\\"returnCode\\\",\\n        \\\"path\\\": \\\"< --response-header=content-length || .js7ResponseHeader.\\\\\\\"content-length\\\\\\\" || -r\\\"\\n    }\\n]\"",
+          "log_level" : "\"info\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

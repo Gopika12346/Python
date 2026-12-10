@@ -1,0 +1,33 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "job",
+    "label" : "job"
+  } ],
+  "jobs" : {
+    "job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.runreports.RunReportJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "report_paths" : "\"/Test/RPT/MANUAL/Report-Templates/01-top-n-failed-workflows/RPT-01-check-details-on-card-view;/Test/RPT/MANUAL/Report-Templates/02-top-n-failed-jobs/RPT-02-check-details-on-card-view;/Test/RPT/MANUAL/Report-Templates/04-top-n-critical-failed-jobs/RPT-04-check-details-on-card-view\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Generate Reports",
+      "documentationName" : "RunReportJob",
+      "isNotRestartable" : false
+    }
+  }
+}

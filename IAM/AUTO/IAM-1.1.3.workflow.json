@@ -1,0 +1,153 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'IAM-1.1.2'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Certificate-Identity-Service",
+            "label" : "Create-Certificate-Identity-Service"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Roles-Certificate-Identity-Service",
+            "label" : "Create_Roles"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Grant-Permissions-Roles-Certificate-Identity-Service",
+            "label" : "1.1.3.1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deny-Permissions-Roles-Certificate-Identity-Service",
+            "label" : "1.31.2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Add-Folder-To-Roles-Certificate-Identity-Service",
+            "label" : "1.1.3.3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Certificate-Identity-Service_created",
+            "label" : "Remove_generated_service"
+          }, {
+            "TYPE" : "PostNotices",
+            "noticeBoardNames" : [ "IAM-1.1.3" ]
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "IAM-1.1.3" ]
+      }, {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Create-Certificate-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_Certificate\"\n\ntry {\n    Set-JS7IAMService -Service $serviceName -Type 'CERTIFICATE' -SingleFactorCertificate -Ordering 10\n    Write-Host \"Service '$serviceName' created successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create service: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n   exit 1\n}\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-Roles-Certificate-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_Certificate\"\n$CreateRole = \"1.1.3-role\"\n\ntry {\n    Set-JS7IAMRole -Service $serviceName -Role $CreateRole \n    Write-Host \"Role: $CreateRole has been created.\"\n} catch {\n    Write-Host \"Failed to create role: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$role = Get-JS7IAMRole -Service $serviceName \n\nif ($role.roleName -contains $CreateRole) {\n    Write-Host \"'Role:$CreateRole' has been created successfully.\" -\n} else {\n    Write-Warning \"Role'$CreateRole' was not found.\"\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Grant-Permissions-Roles-Certificate-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_Certificate\"\n$role = \"1.1.3-role\"\n$permission = @('sos:products')\n\ntry {\n    Set-JS7IAMPermission -Service $serviceName -Role $role -Permission $permission\n    Write-Host \"Assign Permission=> $permission to Role=> $role.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to assign permissiosns to role: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n   exit 1\n}\n\n$permissions = Get-JS7IAMPermission -Service $serviceName -Role $role\n\n$missingPermissions = $permission | Where-Object { $permissions.permissions.permissionPath -notcontains $_ }\n\nif ($missingPermissions.Count -eq 0) {\n    Write-Host \"All assigned permissions are successfully set.\" -ForegroundColor Green\n} else {\n    Write-Warning \"The following permissions were not assigned: $($missingPermissions -join ', ')\"\n    exit 1\n}\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Deny-Permissions-Roles-Certificate-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_Certificate\"\n$role = \"1.1.3-role\"\n$permission = @('sos:products:controller:agents:view')\n\ntry {\nSet-JS7IAMPermission -Service $serviceName -Role $role -Permission $permission -Excluded\n  Write-Host \"Unassigning Permission=> $permission to Role=> $role.\" -ForegroundColor Green\n  }\n  catch {\n   Write-Host \"Failed to unassign permissiosns to role: $($_.Exception.Message)\" -ForegroundColor Red\n Disconnect-JS7\n   exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Add-Folder-To-Roles-Certificate-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_Certificate\"\n$roleName = \"1.1.3-role\"\n$folder = \"/Test/IAM\"\n\ntry {\n  Set-JS7IAMFolder -Service $serviceName -Folder $folder -Role $roleName -Recursive\n  Write-Host \"Folder=> $folder is added to the role=> $roleName\" -ForegroundColor Green\n}\ncatch {\n  Write-Host \"Failed to assign folder permissions: $($_.Exception.Message)\" -ForegroundColor Red\n  Disconnect-JS7\n  exit 1\n}\n\n$assigned_folder = Get-JS7IAMFolder -Service $serviceName -Role $roleName\n\n  if ($assigned_folder.folder -eq $folder) {\n    Write-Host \"Folder is successfully assigned.\" -ForegroundColor Green\n  } else {\n    Write-Host \"Folder is not assigned.\" -ForegroundColor Yellow\n  }\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Certificate-Identity-Service_created" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n$serviceName = \"Test_Certificate\"\n$old_service = Get-JS7IAMService -Service $serviceName\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n   exit 1\n}\n\ntry {\n     Remove-JS7IAMService -Service $old_service.identityServiceName\n    Write-Host \"Service has been Removed\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

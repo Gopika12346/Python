@@ -1,0 +1,12 @@
+{
+  "TYPE" : "FileWatch",
+  "version" : "1.9.2",
+  "workflowName" : "TAG-Order-Tags-File-Order-Source",
+  "agentName" : "primaryAgent",
+  "directoryExpr" : "\"/var/sos-berlin.com/js7/agent/var_4445/files/file_order_source_tags\"",
+  "pattern" : ".*",
+  "timeZone" : "Europe/Berlin",
+  "delay" : 2,
+  "priority" : 0,
+  "tags" : [ "Order-A-Tag-FileOrder" ]
+}

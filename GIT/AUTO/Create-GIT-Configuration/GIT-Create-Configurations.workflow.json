@@ -1,0 +1,883 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "notice_life" : {
+        "type" : "String",
+        "default" : "'$js7EpochMilli + 100'"
+      },
+      "file_pattern" : {
+        "type" : "String",
+        "default" : "'.*\\\\.noext$'"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "GIT-JobResource" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'GIT-Clone-Local' && 'GIT-Clone-Rollout' && 'GIT-Update-Notice-Local'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-Resources-Values",
+            "label" : "Get-Resources-Values"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Calendar-Objects",
+            "label" : "Create-Calendar-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-Calendar-Configuration",
+            "label" : "Store-Calendar-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-ScriptIncludes-Objects",
+            "label" : "Create-ScriptIncludes-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-ScriptIncludes-Configuration",
+            "label" : "Store-ScriptIncludes-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-JobTemplate-Objects",
+            "label" : "Create-JobTemplate-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-JobTemplate-Configuration",
+            "label" : "Store-JobTemplate-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Locks-Objects",
+            "label" : "Create-Locks-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-Locks-Configuration",
+            "label" : "Store-Locks-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Notices-1-Objects",
+            "label" : "Create-Notices-1-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-Notices-1-Configuration",
+            "label" : "Store-Notices-1-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Notices-2-Objects",
+            "label" : "Create-Notices-2-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-Notices-2-Configuration",
+            "label" : "Store-Notices-2-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-JobResources-1-Objects",
+            "label" : "Create-JobResources-1-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-JobResources-1-Configuration",
+            "label" : "Store-JobResources-1-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-JobResources-2-Objects",
+            "label" : "Create-JobResources-2-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-JobResources-2-Configuration",
+            "label" : "Store-JobResources-2-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Workflows-1-Objects",
+            "label" : "Create-Workflows-1-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-Workflow-1-Configuration",
+            "label" : "Store-Workflow-1-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Workflows-2-Objects",
+            "label" : "Create-Workflows-2-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-Workflow-2-Configuration",
+            "label" : "Store-Workflow-2-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Workflows-3-Objects",
+            "label" : "Create-Workflows-3-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-Workflow-3-Configuration",
+            "label" : "Store-Workflow-3-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Schedules-Objects-1",
+            "label" : "Create-Schedules-Objects-1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-Schedules-Configuration-1",
+            "label" : "Store-Schedules-Configuration-1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Schedules-Objects-2",
+            "label" : "Create-Schedules-Objects-2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-Schedules-Configuration-2",
+            "label" : "Store-Schedules-Configuration-2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-FileOrder-Objects",
+            "label" : "Create-FileOrder-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Store-FileOrder-Configuration",
+            "label" : "Store-FileOrder-Configuration"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Inventory-Revalidate-Folder-Objects",
+            "label" : "Inventory-Revalidate-Folder-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Release-Objects",
+            "label" : "Release-Objects"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deploy-Objects",
+            "label" : "Deploy-Objects"
+          }, {
+            "TYPE" : "PostNotices",
+            "noticeBoardNames" : [ "GIT-Create-Configurations" ]
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Configuration is not create successful.",
+        "unsuccessful" : true
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Create-Github-Folder",
+        "label" : "Create-Github-Folder"
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Create-Github-Folder" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"FOLDER\\\",\\n    \\\"path\\\": \\\"$InventoryPath\\\",\\n    \\\"configuration\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-Resources-Values" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Clone_Git_Repository=$Clone_Git_Repository\" >> $JS7_RETURN_VALUES\necho \"InventoryPath=$InventoryPath\" >> $JS7_RETURN_VALUES\necho \"controllerId=$controllerId\" >> $JS7_RETURN_VALUES\necho \"InventoryDeployPath=$InventoryDeployPath\" >> $JS7_RETURN_VALUES\ncurrent_date=$(date +\"%d-%m-%Y\")\necho \"DATE=$current_date\" >> $JS7_RETURN_VALUES\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-Calendar-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Calendar-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Calendar-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"type\\\": \\\"WORKINGDAYSCALENDAR\\\",\\n      \\\"includes\\\": {\\n        \\\"weekdays\\\": [\\n          {\\n            \\\"days\\\": [\\n              0,\\n              1,\\n              2,\\n              3,\\n              4,\\n              5,\\n              6\\n            ]\\n          }\\n        ]\\n      }\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Calendar-JS7\\\",\\n    \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-ScriptIncludes-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"INCLUDESCRIPT\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-ScriptInclude-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-ScriptIncludes-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"script\\\": \\\"echo \\\\\\\"Hello\\\\\\\"\\\"\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-ScriptInclude-JS7\\\",\\n    \\\"objectType\\\": \\\"INCLUDESCRIPT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-JobTemplate-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"JOBTEMPLATE\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Job-Template-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-JobTemplate-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"executable\\\": {\\n        \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n        \\\"script\\\": \\\"echo \\\\\\\"$DATE\\\\\\\"\\\",\\n        \\\"v1Compatible\\\": false\\n      },\\n      \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n      \\\"parallelism\\\": 1,\\n      \\\"graceTimeout\\\": 1,\\n      \\\"failOnErrWritten\\\": false,\\n      \\\"warnOnErrWritten\\\": false,\\n      \\\"arguments\\\": {},\\n      \\\"isNotRestartable\\\": false\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Job-Template-JS7\\\",\\n    \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Locks-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"LOCK\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-ResourceLock-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Locks-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"limit\\\": 1\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-ResourceLock-JS7\\\",\\n    \\\"objectType\\\": \\\"LOCK\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Notices-1-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-NoticeBoard-1-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Notices-1-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "notice_life" : "$notice_life",
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"boardType\\\": \\\"GLOBAL\\\",\\n      \\\"postOrderToNoticeId\\\": \\\"'GitHub'\\\",\\n      \\\"expectOrderToNoticeId\\\": \\\"'GitHub'\\\",\\n      \\\"endOfLife\\\": \\\"${notice_life}\\\"\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-NoticeBoard-1-JS7\\\",\\n    \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Notices-2-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"WORKFLOW\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-2-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Notices-2-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "notice_life" : "$notice_life",
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"boardType\\\": \\\"GLOBAL\\\",\\n      \\\"postOrderToNoticeId\\\": \\\"'GitHub'\\\",\\n      \\\"expectOrderToNoticeId\\\": \\\"'GitHub'\\\",\\n      \\\"endOfLife\\\": \\\"${notice_life}\\\"\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-NoticeBoard-2-JS7\\\",\\n    \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-JobResources-1-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Job-Resource-1-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-JobResources-1-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"arguments\\\": {\\n        \\\"NAME\\\": \\\"\\\\\\\"$DATE\\\\\\\"\\\"\\n      }\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Job-Resource-1-JS7\\\",\\n    \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-JobResources-2-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"WORKFLOW\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-2-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-JobResources-2-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"arguments\\\": {\\n        \\\"NAME\\\": \\\"\\\\\\\"$DATE\\\\\\\"\\\"\\n      }\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Job-Resource-2-JS7\\\",\\n    \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Workflows-1-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"WORKFLOW\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-1-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Workflow-1-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n      \\\"jobResourceNames\\\": [\\n        \\\"GIT-Job-Resource-1-JS7\\\"\\n      ],\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Try\\\",\\n          \\\"try\\\": {\\n            \\\"instructions\\\": [\\n              {\\n                \\\"TYPE\\\": \\\"Lock\\\",\\n                \\\"lockedWorkflow\\\": {\\n                  \\\"instructions\\\": [\\n                    {\\n                      \\\"TYPE\\\": \\\"Execute.Named\\\",\\n                      \\\"jobName\\\": \\\"job1\\\",\\n                      \\\"label\\\": \\\"job1\\\"\\n                    }\\n                  ]\\n                },\\n                \\\"demands\\\": [\\n                  {\\n                    \\\"lockName\\\": \\\"GIT-ResourceLock-JS7\\\"\\n                  }\\n                ]\\n              },\\n              {\\n                \\\"TYPE\\\": \\\"ExpectNotices\\\",\\n                \\\"noticeBoardNames\\\": \\\"'GIT-NoticeBoard-1-JS7'\\\",\\n                \\\"whenNotAnnounced\\\": \\\"Wait\\\"\\n              },\\n              {\\n                \\\"TYPE\\\": \\\"Execute.Named\\\",\\n                \\\"jobName\\\": \\\"job2\\\",\\n                \\\"label\\\": \\\"job2\\\"\\n              },\\n              {\\n                \\\"TYPE\\\": \\\"PostNotices\\\",\\n                \\\"noticeBoardNames\\\": [\\n                  \\\"GIT-NoticeBoard-2-JS7\\\"\\n                ]\\n              },\\n              {\\n                \\\"TYPE\\\": \\\"Execute.Named\\\",\\n                \\\"jobName\\\": \\\"job1_copy_1\\\",\\n                \\\"label\\\": \\\"job1_copy_1\\\"\\n              }\\n            ]\\n          },\\n          \\\"catch\\\": {\\n            \\\"instructions\\\": [\\n              {\\n                \\\"TYPE\\\": \\\"Finish\\\",\\n                \\\"unsuccessful\\\": true\\n              }\\n            ]\\n          }\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job1\\\": {\\n          \\\"agentName\\\": \\\"LinuxAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"##!include GIT-ScriptInclude-JS7 \\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        },\\n        \\\"job2\\\": {\\n          \\\"agentName\\\": \\\"LinuxAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"echo \\\\\\\"Hello\\\\\\\"\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        },\\n        \\\"job1_copy_1\\\": {\\n          \\\"agentName\\\": \\\"LinuxAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"echo \\\\\\\"Hello\\\\\\\"\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"jobTemplate\\\": {\\n            \\\"name\\\": \\\"GIT-Job-Template-JS7\\\",\\n            \\\"hash\\\": \\\"d8058a4593b3e63a111ea0ebc7363e99a428dd52bff35352882379c4ed1301ff\\\"\\n          },\\n          \\\"isNotRestartable\\\": false\\n        }\\n      }\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-1-JS7\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Workflows-2-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"WORKFLOW\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-2-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Workflow-2-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Try\\\",\\n          \\\"try\\\": {\\n            \\\"instructions\\\": [\\n              {\\n                \\\"TYPE\\\": \\\"Lock\\\",\\n                \\\"lockedWorkflow\\\": {\\n                  \\\"instructions\\\": [\\n                    {\\n                      \\\"TYPE\\\": \\\"Execute.Named\\\",\\n                      \\\"jobName\\\": \\\"job1\\\",\\n                      \\\"label\\\": \\\"job1\\\"\\n                    },\\n                    {\\n                      \\\"TYPE\\\": \\\"PostNotices\\\",\\n                      \\\"noticeBoardNames\\\": [\\n                        \\\"GIT-NoticeBoard-2-JS7\\\"\\n                      ]\\n                    }\\n                  ]\\n                },\\n                \\\"demands\\\": [\\n                  {\\n                    \\\"lockName\\\": \\\"GIT-ResourceLock-JS7\\\"\\n                  }\\n                ]\\n              },\\n              {\\n                \\\"TYPE\\\": \\\"Execute.Named\\\",\\n                \\\"jobName\\\": \\\"job2\\\",\\n                \\\"label\\\": \\\"job2\\\"\\n              }\\n            ]\\n          },\\n          \\\"catch\\\": {\\n            \\\"instructions\\\": [\\n              {\\n                \\\"TYPE\\\": \\\"Finish\\\",\\n                \\\"unsuccessful\\\": true\\n              }\\n            ]\\n          }\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job1\\\": {\\n          \\\"agentName\\\": \\\"LinuxAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"echo \\\\\\\"Hello\\\\\\\"\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        },\\n        \\\"job2\\\": {\\n          \\\"agentName\\\": \\\"LinuxAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"echo \\\\\\\"Hello\\\\\\\"\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {},\\n      \\\"jobResourceNames\\\": [\\n        \\\"GIT-Job-Resource-2-JS7\\\"\\n      ],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-2-JS7\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Workflows-3-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"WORKFLOW\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-FileOrderSource-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Workflow-3-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n      \\\"orderPreparation\\\": {\\n        \\\"parameters\\\": {\\n          \\\"file\\\": {\\n            \\\"type\\\": \\\"String\\\"\\n          }\\n        },\\n        \\\"allowUndeclared\\\": false\\n      },\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"LinuxAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"echo \\\\\\\"Hello\\\\\\\"\\\",\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      }\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-FileOrderSource-JS7\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Schedules-Objects-1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"SCHEDULE\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Schedule-1-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Schedules-Configuration-1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"workflowNames\\\": [\\n        \\\"GIT-Workflow-1-JS7\\\"\\n      ],\\n      \\\"submitOrderToControllerWhenPlanned\\\": false,\\n      \\\"planOrderAutomatically\\\": false,\\n      \\\"calendars\\\": [\\n        {\\n          \\\"calendarName\\\": \\\"GIT-Calendar-JS7\\\",\\n          \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n          \\\"periods\\\": [\\n            {\\n              \\\"singleStart\\\": \\\"20:00:00\\\",\\n              \\\"whenHoliday\\\": \\\"SUPPRESS\\\"\\n            }\\n          ]\\n        }\\n      ],\\n      \\\"orderParameterisations\\\": []\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Schedule-1-JS7\\\",\\n    \\\"objectType\\\": \\\"SCHEDULE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Schedules-Objects-2" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"SCHEDULE\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Schedule-2-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Schedules-Configuration-2" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"workflowNames\\\": [\\n        \\\"GIT-Workflow-2-JS7\\\"\\n      ],\\n      \\\"submitOrderToControllerWhenPlanned\\\": false,\\n      \\\"planOrderAutomatically\\\": false,\\n      \\\"calendars\\\": [\\n        {\\n          \\\"calendarName\\\": \\\"GIT-Calendar-JS7\\\",\\n          \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n          \\\"periods\\\": [\\n            {\\n              \\\"singleStart\\\": \\\"20:00:00\\\",\\n              \\\"whenHoliday\\\": \\\"SUPPRESS\\\"\\n            }\\n          ]\\n        }\\n      ],\\n      \\\"orderParameterisations\\\": []\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-Schedule-2-JS7\\\",\\n    \\\"objectType\\\": \\\"SCHEDULE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-FileOrder-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"GET\\\",\\n  \\\"body\\\": {\\n    \\\"objectType\\\": \\\"FILEORDERSOURCE\\\",\\n    \\\"path\\\": \\\"${InventoryPath}GIT-File-Order-Source-JS7\\\",\\n    \\\"valid\\\": false,\\n    \\\"configuration\\\": {\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-FileOrder-Configuration" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "file_pattern" : "$file_pattern",
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"version\\\": \\\"1.8.0\\\",\\n      \\\"workflowName\\\": \\\"GIT-Workflow-FileOrderSource-JS7\\\",\\n      \\\"agentName\\\": \\\"LinuxAgent\\\",\\n      \\\"directoryExpr\\\": \\\"'/tmp'\\\",\\n      \\\"pattern\\\": \\\"${file_pattern}\\\",\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n      \\\"delay\\\": 2,\\n      \\\"priority\\\": 0\\n    },\\n    \\\"valid\\\": true,\\n    \\\"path\\\": \\\"${InventoryPath}GIT-File-Order-Source-JS7\\\",\\n    \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"valid_status\\\",\\n    \\\"path\\\": \\\".valid\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Inventory-Revalidate-Folder-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/revalidate/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"recursive\\\": true\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Release-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [\\n      {\\n        \\\"path\\\": \\\"${InventoryPath}GIT-Schedule-1-JS7\\\",\\n        \\\"objectType\\\": \\\"SCHEDULE\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\",\\n        \\\"path\\\": \\\"${InventoryPath}GIT-ScriptInclude-JS7\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${InventoryPath}GIT-Schedule-2-JS7\\\",\\n        \\\"objectType\\\": \\\"SCHEDULE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${InventoryPath}GIT-Calendar-JS7\\\",\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${InventoryPath}GIT-Job-Template-JS7\\\",\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n      }\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"release_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-Objects" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"$controllerId\\\"\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"$InventoryDeployPath\\\",\\n            \\\"objectType\\\": \\\"FOLDER\\\",\\n            \\\"recursive\\\": true\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-ResourceLock-JS7\\\",\\n            \\\"objectType\\\": \\\"LOCK\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Job-Resource-1-JS7\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-NoticeBoard-1-JS7\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-NoticeBoard-2-JS7\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Job-Resource-2-JS7\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-ResourceLock-JS7\\\",\\n            \\\"objectType\\\": \\\"LOCK\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-NoticeBoard-2-JS7\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-File-Order-Source-JS7\\\",\\n            \\\"objectType\\\": \\\"FILEORDERSOURCE\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-1-JS7\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-2-JS7\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-1-JS7\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-1-JS7\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-2-JS7\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-1-JS7\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-2-JS7\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${InventoryPath}GIT-Workflow-FileOrderSource-JS7\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\",\\n            \\\"commitId\\\": \\\"\\\",\\n            \\\"recursive\\\": false\\n          }\\n        }\\n      ],\\n      \\\"deployConfigurations\\\": []\\n    },\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"deploy_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

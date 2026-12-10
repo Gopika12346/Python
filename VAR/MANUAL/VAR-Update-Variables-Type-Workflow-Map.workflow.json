@@ -1,0 +1,67 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "map1" : {
+        "type" : "Map",
+        "listParameters" : {
+          "m1" : {
+            "type" : "String"
+          },
+          "m2" : {
+            "type" : "Number"
+          },
+          "m3" : {
+            "type" : "Boolean"
+          }
+        }
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_Variable_Job",
+        "defaultArguments" : {
+          "map" : "$map1"
+        },
+        "label" : "Display_Variable_Job"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Display_Variable_Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\necho \"Value of list element of String type variable l1\"= $m1\necho \"Value of list element of Number type variable l2\"= $m2\necho \"Value of list element of Boolean type variable l3\"= $m3",
+        "env" : {
+          "m1" : "$map.m1",
+          "m2" : "$map.m2",
+          "m3" : "$map.m3"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

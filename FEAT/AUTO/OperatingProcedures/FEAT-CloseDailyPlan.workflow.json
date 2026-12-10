@@ -1,0 +1,148 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Close previous daily plan",
+  "orderPreparation" : {
+    "parameters" : {
+      "order_states" : {
+        "type" : "String",
+        "default" : "'\"SCHEDULED\",\"INPROGRESS\",\"WAITING\",\"SUSPENDED\",\"PROMPTING\",\"BLOCKED\",\"FAILED\"'"
+      },
+      "days_ago" : {
+        "type" : "String",
+        "default" : "1",
+        "facet" : "[0-9]+",
+        "message" : "Enter the number of days ago for which orders will be cancelled and the Daily Plan will be closed."
+      },
+      "time_zone" : {
+        "type" : "String",
+        "default" : "\"Etc/UTC\""
+      },
+      "log_level" : {
+        "type" : "String",
+        "default" : "\"info\"",
+        "list" : [ "\"info\"", "\"debug\"", "\"trace\"" ]
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-dailyplan-date",
+        "label" : "get-dailyplan-date"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-orders",
+        "label" : "get-orders"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "display-results",
+        "label" : "display-results"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$order_get_count.toNumber > 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "cancel-orders",
+            "label" : "cancel-orders"
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "get-dailyplan-date" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nif [ -z \"$TIME_ZONE\" ]\nthen\n    TIME_ZONE=\"${JS7_AGENT_TZ}\"\nfi\n\n# calculate effective date in the user's time zone\ndaily_plan_date=$(TZ=\"${TIME_ZONE}\" date --date=\"$DAYS_AGO day ago\" +'%Y-%m-%d')\necho \"daily_plan_date=$daily_plan_date\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "DAYS_AGO" : "$days_ago",
+          "TIME_ZONE" : "$time_zone"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/plans\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"planSchemaIds\\\": [\\\"DailyPlan\\\"],\\n    \\\"noticeSpaceKeys\\\": [\\\"${daily_plan_date}\\\"],\\n    \\\"includeOrders\\\": true,\\n    \\\"limit\\\": -1\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\"[.plans[].orders[].orderId]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_get_count\\\",\\n    \\\"path\\\": \\\"[ .plans[].orders[].orderId ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "display-results" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Delivery Date: $DELIVERY_DATE\"\necho \"Order get count: $ORDER_GET_COUNT\"\necho \"Order IDs: $ORDER_IDS\"\n",
+        "env" : {
+          "DELIVERY_DATE" : "$delivery_date",
+          "ORDER_IDS" : "$order_ids",
+          "ORDER_GET_COUNT" : "$order_get_count"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "cancel-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids},\\n    \\\"kill\\\": true,\\n    \\\"deep\\\": true,\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"${order_get_count} orders cancelled by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

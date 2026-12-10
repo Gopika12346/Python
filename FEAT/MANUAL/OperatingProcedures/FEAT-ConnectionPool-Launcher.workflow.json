@@ -1,0 +1,86 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "connections" : {
+        "type" : "List",
+        "listParameters" : {
+          "pool" : {
+            "type" : "Number",
+            "default" : 1
+          }
+        }
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "ForkList",
+    "children" : "connections",
+    "childToId" : "pool",
+    "subagentIdVariable" : "js7ForkListSubagentId",
+    "workflow" : {
+      "instructions" : [ {
+        "TYPE" : "Cycle",
+        "cycleWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "get-order-history",
+                "label" : "get-order-history"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ ]
+            }
+          } ]
+        },
+        "schedule" : {
+          "schemes" : [ {
+            "repeat" : {
+              "TYPE" : "Continuous",
+              "pause" : 1,
+              "limit" : 30
+            },
+            "admissionTimeScheme" : {
+              "periods" : [ {
+                "TYPE" : "DailyPeriod",
+                "secondOfDay" : 0,
+                "duration" : 86400
+              } ]
+            }
+          } ]
+        },
+        "onlyOnePeriod" : false
+      } ]
+    },
+    "joinIfFailed" : false
+  } ],
+  "jobs" : {
+    "get-order-history" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"dateFrom\\\": \\\"10d\\\",\\n    \\\"workflowName\\\": \\\"${js7WorkflowPath}\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_history_count\\\",\\n    \\\"path\\\": \\\"[ .history[].orderId ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

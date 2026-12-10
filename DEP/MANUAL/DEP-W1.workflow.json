@@ -1,0 +1,107 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "DEP-w1",
+  "jobResourceNames" : [ "DEP-JobResource_workflow" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "job1",
+            "label" : "job1"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "DEP-ResourceLock1"
+        } ]
+      }, {
+        "TYPE" : "AddOrder",
+        "workflowName" : "DEP-W2",
+        "remainWhenTerminated" : false,
+        "forceJobAdmission" : false
+      }, {
+        "TYPE" : "ExpectNotices",
+        "noticeBoardNames" : "'DEP-NoticeBoard2'",
+        "whenNotAnnounced" : "Wait"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job2",
+        "label" : "job2"
+      }, {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "DEP-NoticeBoard1" ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job1_copy_1",
+        "label" : "job1_copy_1"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "job1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include DEP-ScriptIncludes ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "DEP-JobResource1" ],
+      "isNotRestartable" : false
+    },
+    "job2" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "echo \"Hello\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "DEP-JobResource1" ],
+      "isNotRestartable" : false
+    },
+    "job1_copy_1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "echo \"Hello\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "DEP-JobTemplates",
+        "hash" : "d35cb8fd6ad64b95c7e9dc77f5566ee2b8ba2ba98ce11dd6194854ef0cab7fb4"
+      },
+      "isNotRestartable" : false
+    }
+  }
+}

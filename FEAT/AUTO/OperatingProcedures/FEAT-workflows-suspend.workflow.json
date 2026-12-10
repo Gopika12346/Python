@@ -1,0 +1,458 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Suspend, resume workflows",
+  "orderPreparation" : {
+    "parameters" : {
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"FEAT-workflows-suspend-workflow\""
+      },
+      "log_level" : {
+        "type" : "String",
+        "default" : "\"info\"",
+        "list" : [ "\"info\"", "\"debug\"", "\"trace\"" ]
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "init-variables",
+    "label" : "init-variables"
+  }, {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "add-orders",
+            "label" : "add-orders"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "display-results-added",
+            "label" : "display-results-added"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "3"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-orders",
+            "label" : "get-orders"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "display-results-get",
+            "label" : "display-results-get"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_added_count.toNumber != $order_get_count.toNumber || $order_get_count.toNumber == 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'number of orders added [' ++ ${order_added_count} ++ '] does not match number of current orders [' ++ ${order_get_count} ++ ']'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "suspend-workflows",
+            "label" : "suspend-workflows"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-suspended-workflows",
+            "label" : "get-suspended-workflows"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$workflow_suspended_count.toNumber != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'number of workflows [' ++ 1 ++ '] does not match number of suspended workflows [' ++ ${workflow_suspended_count} ++ ']'",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Cycle",
+            "cycleWorkflow" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "get-frozen-orders",
+                "label" : "get-frozen-orders"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "$order_added_count.toNumber == $order_frozen_count.toNumber",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Break"
+                  } ]
+                }
+              } ]
+            },
+            "schedule" : {
+              "schemes" : [ {
+                "repeat" : {
+                  "TYPE" : "Continuous",
+                  "pause" : 10,
+                  "limit" : 24
+                },
+                "admissionTimeScheme" : {
+                  "periods" : [ {
+                    "TYPE" : "DailyPeriod",
+                    "secondOfDay" : 0,
+                    "duration" : 86400
+                  } ]
+                }
+              } ]
+            },
+            "onlyOnePeriod" : false
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$order_added_count.toNumber != $order_frozen_count.toNumber",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'number of orders added [' ++ ${order_added_count} ++ '] does not match number of frozen orders [' ++ ${order_frozen_count} ++ ']'",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "resume-workflows",
+            "label" : "resume-workflows"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get-resumed-workflows",
+            "label" : "get-resumed-workflows"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$workflow_resumed_count.toNumber != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'number of resumed workflows [' ++ ${workflow_resumed_count} ++ '] not 1'",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Cycle",
+            "cycleWorkflow" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "get-unfrozen-orders",
+                "label" : "get-unfrozen-orders"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "$order_unfrozen_count.toNumber == $order_added_count.toNumber",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Break"
+                  } ]
+                }
+              } ]
+            },
+            "schedule" : {
+              "schemes" : [ {
+                "repeat" : {
+                  "TYPE" : "Continuous",
+                  "pause" : 10,
+                  "limit" : 24
+                },
+                "admissionTimeScheme" : {
+                  "periods" : [ {
+                    "TYPE" : "DailyPeriod",
+                    "secondOfDay" : 0,
+                    "duration" : 86400
+                  } ]
+                }
+              } ]
+            },
+            "onlyOnePeriod" : false
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "FEAT-workflows-suspend"
+        } ]
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$order_unfrozen_count.toNumber != $order_added_count.toNumber",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "\"'number of unfrozen orders [' ++ \\${order_unfrozen_count} ++ '] does not match number of orders added [' ++ \\${order_added_count}' ++ ']'\"",
+            "outcome" : {
+              "returnCode" : 0
+            },
+            "uncatchable" : false
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "If",
+        "predicate" : "$workflow_suspended_count.toNumber != $workflow_resumed_count.toNumber",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "resume-workflows",
+                "label" : "resume-workflows-catch"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ ]
+            }
+          } ]
+        }
+      }, {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "init-variables" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"workflow_suspended_count=0\" >> \"$JS7_RETURN_VALUES\"\necho \"workflow_resumed_count=0\" >> \"$JS7_RETURN_VALUES\"\n\necho \"order_added_count=0\" >> \"$JS7_RETURN_VALUES\"\necho \"order_get_count=0\" >> \"$JS7_RETURN_VALUES\"\necho \"order_frozen_count=0\" >> \"$JS7_RETURN_VALUES\"\necho \"order_unfrozen_count=0\" >> \"$JS7_RETURN_VALUES\"\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "resume-workflows" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowPaths\\\": [${workflow_paths}],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"${workflow_suspended_count} workflows resumed by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[   \\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "add-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"SuspendWorkflows-1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": { \\\"duration\\\": 20 },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"SuspendWorkflows-2\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": { \\\"duration\\\": 20 },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"SuspendWorkflows-3\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": { \\\"duration\\\": 20 },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"SuspendWorkflows-4\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": { \\\"duration\\\": 20 },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"SuspendWorkflows-5\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": { \\\"duration\\\": 20 },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ], \\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"5 orders added to workflow [${workflow}] by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "display-results-added" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Delivery Date: $DELIVERY_DATE\"\necho \"Order added count: $ORDER_ADDED_COUNT\"\necho \"Order IDs: $ORDER_IDS\"\n",
+        "env" : {
+          "DELIVERY_DATE" : "$delivery_date",
+          "ORDER_ADDED_COUNT" : "$order_added_count",
+          "ORDER_IDS" : "$order_ids"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orders[].orderId // []\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_get_count\\\",\\n    \\\"path\\\": \\\"[ .orders[] | select( [.state._text] | inside([\\\\\\\"BLOCKED\\\\\\\",\\\\\\\"INPROGRESS\\\\\\\",\\\\\\\"WAITING\\\\\\\",\\\\\\\"RUNNING\\\\\\\",\\\\\\\"FAILED\\\\\\\"]) ) | .orderId ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "display-results-get" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Delivery Date: $DELIVERY_DATE\"\necho \"Order get count: $ORDER_GET_COUNT\"\necho \"Order IDs: $ORDER_IDS\"\n",
+        "env" : {
+          "DELIVERY_DATE" : "$delivery_date",
+          "ORDER_GET_COUNT" : "$order_get_count",
+          "ORDER_IDS" : "$order_ids"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "suspend-workflows" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/suspend\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowPaths\\\": [\\\"${workflow}\\\"],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"workflow [${workflow}] suspended by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-suspended-workflows" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n       { \\\"path\\\": \\\"${workflow}\\\" }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow_paths\\\",\\n    \\\"path\\\": \\\".workflows[].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow_suspended_count\\\",\\n    \\\"path\\\": \\\"[ .workflows[] | select([.state._text] | inside([\\\\\\\"SUSPENDED\\\\\\\",\\\\\\\"OUTSTANDING\\\\\\\"])) | .path ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-frozen-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orders[].orderId // []\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_frozen_count\\\",\\n    \\\"path\\\": \\\"[ .orders[] | select( [.state._text] | inside([\\\\\\\"BLOCKED\\\\\\\",\\\\\\\"INPROGRESS\\\\\\\",\\\\\\\"WAITING\\\\\\\"]) ) | .orderId ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-resumed-workflows" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      { \\\"path\\\": \\\"${workflow}\\\" }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow_paths\\\",\\n    \\\"path\\\": \\\".workflows[].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow_resumed_count\\\",\\n    \\\"path\\\": \\\"[ .workflows[] | select([.state._text] | inside([\\\\\\\"IN_SYNC\\\\\\\",\\\\\\\"OUTSTANDING\\\\\\\"])) | .path ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-unfrozen-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orders[].orderId // []\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_unfrozen_count\\\",\\n    \\\"path\\\": \\\"[ .orders[] | select( [.state._text] | inside([\\\\\\\"WAITING\\\\\\\",\\\\\\\"RUNNING\\\\\\\"]) ) | .orderId ] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

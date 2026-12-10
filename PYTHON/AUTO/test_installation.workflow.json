@@ -1,0 +1,62 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "CONTROLLER_NAME" : {
+        "type" : "String",
+        "default" : "\"controller-2-0-mycontroller\""
+      },
+      "HTTP_PORT" : {
+        "type" : "String",
+        "default" : "5873"
+      },
+      "HTTPS_PORT" : {
+        "type" : "String",
+        "default" : "5874"
+      },
+      "JS_ID" : {
+        "type" : "String",
+        "default" : "\"mycontroller\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Installation" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "ssh_start",
+    "label" : "ssh_start"
+  } ],
+  "jobs" : {
+    "ssh_start" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.ssh.SSHJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "host" : "\"172.17.0.1\"",
+          "auth_method" : "jobResourceVariable('Installation', 'auth_method')",
+          "user" : "jobResourceVariable('Installation', 'user')",
+          "password" : "jobResourceVariable('Installation', 'password')",
+          "command" : "jobResourceVariable('Installation', 'command')",
+          "ignore_error" : "true",
+          "ignore_stderr" : "true"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "Installation" ],
+      "title" : "Execute commands or executable scripts by use of an SSH connection on a remote server.",
+      "documentationName" : "SSHJob",
+      "isNotRestartable" : false
+    }
+  }
+}

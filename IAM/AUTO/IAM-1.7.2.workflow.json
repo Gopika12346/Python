@@ -1,0 +1,133 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'IAM-1.7.1'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-OIDC-Identity-Service",
+            "label" : "Create-OIDC"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Create-Roles-OIDC-Identity-Service",
+            "label" : "1.7.2.1"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Rename-Roles-OIDC-Identity-Service",
+            "label" : "1.7.2.7"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Roles-OIDC-Identity-Service",
+            "label" : "1.7.2.9"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-OIDC-Identity-Service",
+            "label" : "Delete-OIDC"
+          }, {
+            "TYPE" : "PostNotices",
+            "noticeBoardNames" : [ "IAM-1.7.2" ]
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "IAM-1.7.2" ]
+      }, {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Create-OIDC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_OIDC\"\n\ntry {\n    Set-JS7IAMService -Service $serviceName -Type 'OIDC' -SingleFactorPassword -Ordering 2\n    Write-Host \"Service '$serviceName' created successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create service: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-Roles-OIDC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_OIDC\"\n$CreateRole = \"1.7.2-role\"\n\ntry {\n    Set-JS7IAMRole -Service $serviceName -Role $CreateRole \n    Write-Host \"Role: $CreateRole has been created.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to create role: $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\n$role = Get-JS7IAMRole -Service $serviceName \n\nif ($role.roleName -contains $CreateRole) {\n    Write-Host \"'Role:$CreateRole' has been created successfully.\"\n} else {\n    Write-Warning \"Role'$CreateRole' was not found.\"\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Rename-Roles-OIDC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_OIDC\"\n$currentRoleName = \"1.7.2-role\"\n$newRoleName = \"NotAtAll\"\n\n$role = Get-JS7IAMRole -service $serviceName\nif (-not ($role.roleName -contains $currentRoleName )) {\n    Write-Host \"Role '$currentRoleName' does not exist.\" -ForegroundColor Yellow\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n    Rename-JS7IAMRole -service $serviceName -Role $currentRoleName -NewRole $newRoleName\n    Write-Host \"Role '$currentRoleName' has been renamed to '$newRoleName' successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to rename role '$currentRoleName': $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Roles-OIDC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_OIDC\"\n$roleName = \"NotAtAll\"\n\n$role = Get-JS7IAMRole -service $serviceName\nif (-not ($role.roleName -contains $roleName)) {\n    Write-Host \"Role '$roleName' does not exist.\" -ForegroundColor Yellow\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n    Remove-JS7IAMRole -service $serviceName -Role $roleName\n    Write-Host \"Role '$roleName' has been removed successfully.\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove role '$roleName': $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-OIDC-Identity-Service" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix \n\nConnect-JS7 @JS7_Connect_Arguments\n\n$serviceName = \"Test_OIDC\"\n$old_service = Get-JS7IAMService -Service $serviceName\n\nif (-not $old_service) {\n    Write-Host \"Service '$serviceName' not found.\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\ntry {\n     Remove-JS7IAMService -Service $old_service.identityServiceName\n    Write-Host \"$serviceName Service has been Removed\" -ForegroundColor Green\n} catch {\n    Write-Host \"Failed to remove the service : $($_.Exception.Message)\" -ForegroundColor Red\n    Disconnect-JS7\n    exit 1\n}\n\nDisconnect-JS7",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

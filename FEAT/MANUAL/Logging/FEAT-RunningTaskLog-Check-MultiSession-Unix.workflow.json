@@ -1,0 +1,315 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Open running task log in parallel from multiple sessions",
+  "orderPreparation" : {
+    "parameters" : {
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"FEAT-RunningTaskLog-Unix\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings", "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "add-order",
+        "label" : "add-order"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "3"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-order-history",
+        "label" : "get-order-history"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-order-log",
+        "label" : "get-order-log"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$complete.toBoolean == true",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "Test case failed: no running order log",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Fork",
+        "branches" : [ {
+          "id" : "branch1",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Cycle",
+              "cycleWorkflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "get-task-lop-shell",
+                  "label" : "get-task-log-shell-1"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "get-task-log-running-shell",
+                  "label" : "get-task-log-running-shell-1"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "logout",
+                  "label" : "logout-1"
+                }, {
+                  "TYPE" : "If",
+                  "predicate" : "$complete.toBoolean == true",
+                  "then" : {
+                    "instructions" : [ {
+                      "TYPE" : "Break"
+                    } ]
+                  }
+                } ]
+              },
+              "schedule" : {
+                "schemes" : [ {
+                  "repeat" : {
+                    "TYPE" : "Continuous",
+                    "pause" : 1
+                  },
+                  "admissionTimeScheme" : {
+                    "periods" : [ {
+                      "TYPE" : "DailyPeriod",
+                      "secondOfDay" : 0,
+                      "duration" : 86400
+                    } ]
+                  }
+                } ]
+              },
+              "onlyOnePeriod" : false
+            } ]
+          }
+        }, {
+          "id" : "branch2",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Cycle",
+              "cycleWorkflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "get-task-lop-shell",
+                  "label" : "get-task-lop-shell-2"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "get-task-log-running-shell",
+                  "label" : "get-task-log-running-shell-2"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "logout",
+                  "label" : "logout-2"
+                }, {
+                  "TYPE" : "If",
+                  "predicate" : "$complete.toBoolean == true",
+                  "then" : {
+                    "instructions" : [ {
+                      "TYPE" : "Break"
+                    } ]
+                  }
+                } ]
+              },
+              "schedule" : {
+                "schemes" : [ {
+                  "repeat" : {
+                    "TYPE" : "Continuous",
+                    "pause" : 1
+                  },
+                  "admissionTimeScheme" : {
+                    "periods" : [ {
+                      "TYPE" : "DailyPeriod",
+                      "secondOfDay" : 0,
+                      "duration" : 86400
+                    } ]
+                  }
+                } ]
+              },
+              "onlyOnePeriod" : false
+            } ]
+          }
+        }, {
+          "id" : "branch3",
+          "workflow" : {
+            "instructions" : [ {
+              "TYPE" : "Cycle",
+              "cycleWorkflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "get-task-lop-shell",
+                  "label" : "get-task-lop-shell-3"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "get-task-log-running-shell",
+                  "label" : "get-task-log-running-shell-3"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "logout",
+                  "label" : "logout-3"
+                }, {
+                  "TYPE" : "If",
+                  "predicate" : "$complete.toBoolean == true",
+                  "then" : {
+                    "instructions" : [ {
+                      "TYPE" : "Break"
+                    } ]
+                  }
+                } ]
+              },
+              "schedule" : {
+                "schemes" : [ {
+                  "repeat" : {
+                    "TYPE" : "Continuous",
+                    "pause" : 1
+                  },
+                  "admissionTimeScheme" : {
+                    "periods" : [ {
+                      "TYPE" : "DailyPeriod",
+                      "secondOfDay" : 0,
+                      "duration" : 86400
+                    } ]
+                  }
+                } ]
+              },
+              "onlyOnePeriod" : false
+            } ]
+          }
+        } ],
+        "joinIfFailed" : false
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ ]
+    }
+  } ],
+  "jobs" : {
+    "add-order" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"RunningTaskLog-1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"1 order added to workflow [${workflow}] by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_id\\\",\\n    \\\"path\\\": \\\".orderIds[]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-history" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderId\\\": ${order_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"task_id\\\",\\n    \\\"path\\\": \\\".children[0].task.taskId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"history_id\\\",\\n    \\\"path\\\": \\\".historyId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-order-log" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/log\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${history_id}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"complete\\\",\\n    \\\"path\\\": \\\".complete\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"event_id\\\",\\n    \\\"path\\\": \\\".eventId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"task_id\\\",\\n    \\\"path\\\": \\\".logEvents[-1] | select(.logEvent == \\\\\\\"OrderProcessingStarted\\\\\\\") | .taskId\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-task-lop-shell" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\njoc_username=$($JS7_AGENT_HOME/bin/js7_decrypt.sh \\\n  --key=\"$ENCIPHERMENT_PRIVATE_KEY_PATH\" \\\n  --in=\"$JS7_API_SERVER_USERNAME\")\n\njoc_password=$($JS7_AGENT_HOME/bin/js7_decrypt.sh \\\n  --key=\"$ENCIPHERMENT_PRIVATE_KEY_PATH\" \\\n  --in=\"$JS7_API_SERVER_PASSWORD\")\n\nset +e\n\nIFS='|' read -ra joc_urls <<< \"${JS7_API_SERVER_URL}\"\nfor i in \"${joc_urls[@]}\"; do\n    joc_url=\"$i\"\n\n    response_json=$(curl -k -L -s -S -X POST -m 60 --user \"${joc_username}\":\"${joc_password}\" -H \"Accept: application/json\" -H \"Content-Type: application/json\" \"${joc_url}\"/joc/api/authentication/login)\n\n    if [ $? -ne 0 ]\n    then\n        continue\n    fi\n\n    access_token=$(echo \"${response_json}\" | jq -r '.accessToken // empty')\n    echo \"access_token=${access_token}\" >> $JS7_RETURN_VALUES\n    echo \"joc_url=${joc_url}\" >> $JS7_RETURN_VALUES\n    break\ndone\n\nset -e\n\nheader_file=/tmp/headers-$$.log\n\nrequest_body=\"{ \\\"controllerId\\\": \\\"${JS7_CONTROLLER_ID}\\\", \\\"taskId\\\": ${TASK_ID} }\"\nresponse_plain=$(curl -v -k -L -s -S -X POST -m 60 -H \"X-Access-Token: ${access_token}\" -H \"Accept: application/json, text/plain, */*\" -H \"Accept-Encoding: gzip, deflate, br, zstd\" -H \"Content-Type: application/json\" -d \"${request_body}\" -D \"${header_file}\" \"${joc_url}\"/joc/api/task/log)\n\necho \"response headers:\"\ncat \"${header_file}\"\necho \"\"\n\nevent_id=$(cat \"${header_file}\" | grep -i 'X-Log-Event-Id:' | cut -f 2 -d ' ')\necho \"event_id=${event_id}\" >> $JS7_RETURN_VALUES\n\nrm -f \"${header_file}\"\n",
+        "env" : {
+          "TASK_ID" : "$task_id"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "get-task-log-running-shell" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\nrequest_body=\"{ \\\"controllerId\\\": \\\"${JS7_CONTROLLER_ID}\\\", \\\"taskId\\\": ${TASK_ID}, \\\"eventId\\\": ${EVENT_ID} }\"\nresponse_json=$(curl -k -L -s -S -X POST -m 60 -H \"X-Access-Token: ${ACCESS_TOKEN}\" -H \"Accept: application/json\"  -H \"Content-Type: application/json\" -d \"${request_body}\" \"${JOC_URL}\"/joc/api/task/log/running)\necho \"response json:\"\necho $response_json\necho \"\"\n\nevent_id=$(echo \"${response_json}\" | jq '.eventId // empty')\ncomplete=$(echo \"${response_json}\" | jq '.complete')\n\necho \"event id: $event_id\"\necho \"complete: $complete\"\n\necho \"event_id=${event_id}\" >> $JS7_RETURN_VALUES\necho \"complete=${complete}\" >> $JS7_RETURN_VALUES\n",
+        "env" : {
+          "JOC_URL" : "$joc_url",
+          "ACCESS_TOKEN" : "$access_token",
+          "TASK_ID" : "$task_id",
+          "EVENT_ID" : "$event_id"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "logout" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nset -e\n\ncurl -k -L -s -S -X POST -m 60 -H \"X-Access-Token: ${ACCESS_TOKEN}\" -H \"Accept: application/json\" -H \"Content-Type: application/json\" \"${JOC_URL}\"/joc/api/authentication/logout\n",
+        "env" : {
+          "ACCESS_TOKEN" : "$access_token",
+          "JOC_URL" : "$joc_url"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

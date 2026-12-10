@@ -1,0 +1,138 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "runs order for crash test with Standalone Agent",
+  "orderPreparation" : {
+    "parameters" : {
+      "run_count" : {
+        "type" : "Number",
+        "default" : "1"
+      },
+      "sleep_count" : {
+        "type" : "Number",
+        "default" : "30"
+      },
+      "base" : {
+        "type" : "Number",
+        "default" : "2"
+      },
+      "start_iteration" : {
+        "type" : "Number",
+        "default" : "4"
+      },
+      "stop_iteration" : {
+        "type" : "Number",
+        "default" : "7"
+      },
+      "run_id" : {
+        "type" : "String",
+        "default" : "\"Crash-Test\""
+      },
+      "is_unix" : {
+        "type" : "Boolean",
+        "default" : "true"
+      },
+      "next_iteration" : {
+        "type" : "Number",
+        "default" : "0"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "If",
+        "predicate" : "$is_unix",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "run-test-job-unix",
+            "label" : "run-test-job-unix-01"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "run-test-job-unix",
+            "label" : "run-test-job-unix-02"
+          } ]
+        },
+        "else" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "run-test-job-windows",
+            "label" : "run-test-job-windows-01"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "run-test-job-windows",
+            "label" : "run-test-job-windows-02"
+          } ]
+        },
+        "label" : "If_unix"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "Test case failed",
+        "unsuccessful" : true,
+        "label" : "finish"
+      } ]
+    },
+    "label" : "try"
+  } ],
+  "jobs" : {
+    "run-test-job-unix" : {
+      "agentName" : "secondaryLinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"----- Load Test -----\"\necho \"Base: $BASE\"\necho \"Start Iteration: $START_ITERATION\"\necho \"Stop Iteration: $STOP_ITERATION\"\necho \"Next Iteration: $NEXT_ITERATION\"\necho \"Run ID: $RUN_ID\"\necho \"----- Load Test -----\"\n\nfor ((i=1; i<=RUN_COUNT; i++)); do\n   echo \"Log Line No. $i\"\n   sleep $SLEEP_COUNT\ndone\n",
+        "env" : {
+          "RUN_COUNT" : "$run_count",
+          "SLEEP_COUNT" : "$sleep_count",
+          "BASE" : "$base",
+          "START_ITERATION" : "$start_iteration",
+          "STOP_ITERATION" : "$stop_iteration",
+          "NEXT_ITERATION" : "$next_iteration",
+          "RUN_ID" : "$run_id"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 16384,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "title" : "runs job for crash test",
+      "isNotRestartable" : false
+    },
+    "run-test-job-windows" : {
+      "agentName" : "secondaryWindowsAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "@echo off\n\n@echo ----- Load Test -----\n@echo Base: %BASE%\n@echo Start Iteration: %START_ITERATION%\n@echo Stop Iteration: %STOP_ITERATION%\n@echo Next Iteration: %NEXT_ITERATION%\n@echo run_id: %RUN_ID%\n@echo ----- Load Test -----\n\nset /a SLEEP_COUNT=%SLEEP_COUNT% + 1\n\nfor /L %%i in (1,1,%RUN_COUNT%) do (\n    @echo Log Line No. %%i\n    ping -n %SLEEP_COUNT% localhost > nul\n)\n",
+        "env" : {
+          "RUN_COUNT" : "$run_count",
+          "SLEEP_COUNT" : "$sleep_count",
+          "BASE" : "$base",
+          "START_ITERATION" : "$start_iteration",
+          "STOP_ITERATION" : "$stop_iteration",
+          "NEXT_ITERATION" : "$next_iteration",
+          "RUN_ID" : "$run_id"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 16384,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "title" : "runs job for crash test",
+      "isNotRestartable" : false
+    }
+  }
+}

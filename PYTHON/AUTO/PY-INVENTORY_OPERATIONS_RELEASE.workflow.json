@@ -1,0 +1,300 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Calcutta",
+  "orderPreparation" : {
+    "parameters" : {
+      "agent_name" : {
+        "type" : "String",
+        "default" : "jobResourceVariable( 'inventory_operations_release', 'AGENT_NAME' )"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "inventory_operations_release" ],
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "install_python_modules",
+    "label" : "install_python_modules"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_configuration",
+    "label" : "store_configuration"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "validate_configuration",
+    "label" : "validate_configuration"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "deploy_config",
+    "label" : "deploy_config"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "release_config",
+    "label" : "release_config"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "revoke_configurations_action",
+    "label" : "revoke_configurations_action"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "recall_released_configurations",
+    "label" : "recall_released_configurations"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_configuration",
+    "label" : "remove_configuration"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "restore_configuration_from_trash",
+    "label" : "restore_configuration_from_trash"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_configuration_1",
+    "label" : "remove_configuration_1"
+  }, {
+    "TYPE" : "Sleep",
+    "duration" : "10"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "remove_configurations_from_trash",
+    "label" : "remove_configurations_from_trash"
+  } ],
+  "jobs" : {
+    "install_python_modules" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n##!include installPythonModules ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \nagent_name= os.environ.get(\"agent_name\")\nworkflow_payload = {\n    \"TYPE\": \"Workflow\",\n    \"version\": \"1.9.0\",\n    \"timeZone\": \"Asia/Kolkata\",\n    \"instructions\": [\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job1\",\n            \"label\": \"job1_label\"\n        },\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job2\",\n            \"label\": \"job2_label\"\n        }\n    ],\n    \"jobs\": {\n        \"job1\": {\n            \"agentName\": agent_name,\n            \"executable\": {\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"#!/bin/bash\\necho Hello JS7\"\n            }\n        },\n        \"job2\": {\n            \"agentName\": agent_name,\n            \"executable\": {\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"#!/bin/bash\\necho Hello JS7\"\n            }\n        }\n    }\n}\n\ncalendar_payload = {                  \n    \"version\": \"1.9.0\",\n    \"type\": \"WORKINGDAYSCALENDAR\",\n    \"includes\": {\n        \"weekdays\": [\n            {\n                \"days\": [0, 1, 2, 3, 4, 5, 6]\n            }\n        ]\n    }\n}\n\nschedule_payload = {\n    \"version\": \"1.9.0\",\n    \"workflowNames\": [\"TEST_RELEASE\"],\n    \"submitOrderToControllerWhenPlanned\": True,\n    \"planOrderAutomatically\": True,\n    \"calendars\": [\n        {\n            \"calendarName\": \"CALENDAR_NEW\",\n            \"timeZone\": \"Asia/Kolkata\",\n            \"periods\": [\n                {\n                    \"begin\": \"18:00:00\",\n                    \"end\": \"19:00:00\",\n                    \"repeat\": \"00:01:00\",\n                    \"whenHoliday\": \"SUPPRESS\"\n                }\n            ]\n        }\n    ],\n    \"orderParameterisations\": []\n}\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\nresponse = client.inventory.manage.store_configuration(\n\n    configuration=js7.model.Configuration(\n\n        path=workflow_path,\n\n        object_type=js7.model.ObjectType.WORKFLOW,\n\n    ),\n\n    payload=workflow_payload,\n\n    no_invalid=True,\n\n    audit_log=js7.model.AuditLog(comment=\"Workflow with labels\"),\n\n)\n\nprint(\"Workflow Stored:\", response)\ncalendar_path = os.environ.get(\"CALENDAR_PATH\")\ncalendar_response = client.inventory.manage.store_configuration(\n\n    configuration=js7.model.Configuration(\n\n        path=calendar_path,\n\n        object_type=js7.model.ObjectType.WORKINGDAYSCALENDAR,\n\n    ),\n\n    payload=calendar_payload,\n\n    no_invalid=True,\n\n    audit_log=js7.model.AuditLog(\n\n        comment=\"Working days calendar\"\n\n    ),\n\n)\nprint(\"Calendar stored:\", calendar_response)\nschedule_path = os.environ.get(\"SCHEDULE_PATH\")\nschedule_response = client.inventory.manage.store_configuration(\n\n    configuration=js7.model.Configuration(\n\n        path=schedule_path,\n\n        object_type=js7.model.ObjectType.SCHEDULE,\n\n    ),\n\n    payload=schedule_payload,\n\n    no_invalid=True,\n\n    audit_log=js7.model.AuditLog(\n\n        comment=\"Schedule sch1\"\n\n    ),\n\n)\nprint(\"Schedule stored:\", schedule_response)\nPYEOF\n",
+        "env" : {
+          "agent_name" : "$agent_name",
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "validate_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \nagent_name= os.environ.get(\"agent_name\")\nimport js7\nworkflow_payload = {\n    \"TYPE\": \"Workflow\",\n    \"version\": \"1.9.0\",\n    \"timeZone\": \"Asia/Kolkata\",\n    \"instructions\": [\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job1\",\n            \"label\": \"job1_label\"\n        },\n        {\n            \"TYPE\": \"Execute.Named\",\n            \"jobName\": \"job2\",\n            \"label\": \"job2_label\"\n        }\n    ],\n    \"jobs\": {\n        \"job1\": {\n            \"agentName\": agent_name,\n            \"executable\": {\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"echo Hello JS7\",\n            }\n        },\n        \"job2\": {\n            \"agentName\": agent_name,\n\n            \"executable\": {\n\n                \"TYPE\": \"ShellScriptExecutable\",\n                \"script\": \"echo Hello JS7\",\n                \"script\": \"echo Goodbye JS7\"\n\n            }\n\n        }\n\n    }\n\n}\ncalendar_payload = {\n\n    \"version\": \"1.9.0\",\n\n    \"type\": \"WORKINGDAYSCALENDAR\",\n\n    \"includes\": {\n\n        \"weekdays\": [\n\n            {\n\n                \"days\": [\n\n                    0,\n\n                    1,\n\n                    2,\n\n                    3,\n\n                    4,\n\n                    5,\n\n                    6\n\n                ]\n\n            }\n\n        ]\n\n    }\n\n}\nschedule_payload = {\n\n    \"version\": \"1.9.0\",\n\n  \"workflowNames\": [\n\n    \"NEW_CONFIG\"\n\n  ],\n\n  \"submitOrderToControllerWhenPlanned\": True,\n\n  \"planOrderAutomatically\": True,\n\n  \"calendars\": [\n\n    {\n\n      \"calendarName\": \"CALENDAR\",\n\n      \"timeZone\": \"Asia/Kolkata\",\n\n      \"periods\": [\n\n        {\n          \"begin\": \"18:00:00\",\n\n          \"end\": \"19:00:00\",\n\n          \"repeat\": \"00:01:00\",\n\n          \"whenHoliday\": \"SUPPRESS\"\n        }\n      ]\n    }\n  ],\n  \"orderParameterisations\": []\n}\n\nis_valid = client.inventory.manage.validate_configuration(\n    object_type=js7.model.DeployObjectType.WORKFLOW,\n    file=workflow_payload\n)\n\nif is_valid:\n    print(\"Configuration is valid\")\nelse:\n    raise RuntimeError(\"Configuration validation failed\")\nPYEOF\n",
+        "env" : {
+          "agent_name" : "$agent_name",
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "deploy_config" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\n\nprint(\"WORKFLOW_PATH =\", repr(workflow_path))\nprint(\"JS7_CONTROLLER_ID =\", repr(controller_id))\n\nif workflow_path is None:\n    raise RuntimeError(\"WORKFLOW_PATH is not available\")\n\nif controller_id is None:\n    raise RuntimeError(\"JS7_CONTROLLER_ID is not available\")\n\ndeploy_configs = [\n    js7.model.DraftConfiguration(\n        path=workflow_path,\n        object_type=js7.model.DeployObjectType.WORKFLOW\n    )\n]\n\nprint(\"Deploy path =\", repr(workflow_path))\nprint(\"Deploy controller =\", repr(controller_id))\n\nok = client.inventory.deploy.configurations(\n    controller_id=controller_id,\n    deploy=deploy_configs\n)\n\nprint(\"Deployment API result:\", ok)\n\nif not ok:\n    raise RuntimeError(\"Workflow deployment failed\")\n\nprint(\"Workflow deployed successfully:\", workflow_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "release_config" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude\nschedule_path = os.environ.get(\"SCHEDULE_PATH\")\ncalendar_path = os.environ.get(\"CALENDAR_PATH\")\n\n# Validate required environment variables\nif not schedule_path:\n    raise ValueError(\"SCHEDULE_PATH environment variable is missing\")\n\nif not calendar_path:\n    raise ValueError(\"CALENDAR_PATH environment variable is missing\")\n\nprint(\"Schedule path =\", repr(schedule_path))\nprint(\"Calendar path =\", repr(calendar_path))\n\n# Prepare configurations for release\nrelease_configs = [\n    js7.model.ReleaseConfiguration(\n        path=schedule_path,\n        object_type=js7.model.ReleaseObjectType.SCHEDULE,\n        recursive=False\n    ),\n    js7.model.ReleaseConfiguration(\n        path=calendar_path,\n        object_type=js7.model.ReleaseObjectType.WORKINGDAYSCALENDAR,\n        recursive=False\n    )\n]\n\n# Release Schedule and Calendar configurations\nresponse = client.inventory.manage.release_configuartions(\n    update=release_configs,\n    audit_log=js7.model.AuditLog(\n        comment=\"Release Schedule and Calendar via Python client\"\n    )\n)\n\nprint(\"Schedule and Calendar released\",response)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revoke_configurations_action" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\ncontroller_id = os.environ.get(\"JS7_CONTROLLER_ID\")\n\nif not workflow_path:\n    raise ValueError(\"WORKFLOW_PATH is not set\")\n\nif not controller_id:\n    raise ValueError(\"JS7_CONTROLLER_ID is not set\")\n\ndeploy_configs = [\n    js7.model.DeployConfiguration(\n        path=workflow_path,\n        object_type=js7.model.DeployObjectType.WORKFLOW\n    )\n]\n\nok = client.inventory.manage.revoke_configurations_action(\n    controller_ids=[controller_id],\n    configurations=deploy_configs\n)\n\nprint(\"Workflow revoke status:\", ok)\n\nif not ok:\n    raise RuntimeError(\"Workflow revoke failed\")\n\nprint(\"Workflow revoked successfully:\", workflow_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "recall_released_configurations" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\n# Get paths from environment variables\nschedule_path = os.environ.get(\"SCHEDULE_PATH\")\ncalendar_path = os.environ.get(\"CALENDAR_PATH\")\n\n# Validate paths\nif not schedule_path:\n    raise ValueError(\"SCHEDULE_PATH environment variable is missing\")\n\nif not calendar_path:\n    raise ValueError(\"CALENDAR_PATH environment variable is missing\")\n\nprint(\"Schedule path =\", repr(schedule_path))\nprint(\"Calendar path =\", repr(calendar_path))\n\n# Prepare configurations for recall\nrecall_configs = [\n    js7.model.ReleaseConfiguration(\n        path=schedule_path,\n        object_type=js7.model.ReleaseObjectType.SCHEDULE,\n        recursive=False\n    ),\n    js7.model.ReleaseConfiguration(\n        path=calendar_path,\n        object_type=js7.model.ReleaseObjectType.WORKINGDAYSCALENDAR,\n        recursive=False\n    )\n]\n\n# Recall released configurations\nresponse = client.inventory.manage.recall_released_configurations(\n    configurations=recall_configs,\n    audit_log=js7.model.AuditLog(\n        comment=\"Recall released Schedule and Calendar via Python client\"\n    )\n)\n\nif response is True:\n    print(\"Schedule recalled:\", schedule_path)\n    print(\"Calendar recalled:\", calendar_path)\nelse:\n    print(\"Recall request returned:\", response)\n\nprint(\"Server response:\", response)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_configuration" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\nschedule_path = os.environ.get(\"SCHEDULE_PATH\")\ncalendar_path = os.environ.get(\"CALENDAR_PATH\")\n\nif not workflow_path:\n    raise ValueError(\"WORKFLOW_PATH is not set\")\n\nif not schedule_path:\n    raise ValueError(\"SCHEDULE_PATH is not set\")\n\nif not calendar_path:\n    raise ValueError(\"CALENDAR_PATH is not set\")\n\nconfigs = [\n    js7.model.Configuration(\n        path=workflow_path,\n        object_type=js7.model.ObjectType.WORKFLOW\n    ),\n    js7.model.Configuration(\n        path=schedule_path,\n        object_type=js7.model.ObjectType.SCHEDULE\n    ),\n    js7.model.Configuration(\n        path=calendar_path,\n        object_type=js7.model.ObjectType.WORKINGDAYSCALENDAR\n    )\n]\n\nprint(\"Workflow path:\", repr(workflow_path))\nprint(\"Schedule path:\", repr(schedule_path))\nprint(\"Calendar path:\", repr(calendar_path))\n\nok = client.inventory.manage.remove_configuration(\n    configurations=configs\n)\n\nprint(\"Remove status:\", ok)\n\nif not ok:\n    raise RuntimeError(\"Configuration removal failed\")\n\nprint(\"Workflow removed successfully:\", workflow_path)\nprint(\"Schedule removed successfully:\", schedule_path)\nprint(\"Calendar removed successfully:\", calendar_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "restore_configuration_from_trash" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\n# Original paths of configurations in trash\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\nschedule_path = os.environ.get(\"SCHEDULE_PATH\")\ncalendar_path = os.environ.get(\"CALENDAR_PATH\")\n\n# Validate required variables\nrequired_vars = {\n    \"WORKFLOW_PATH\": workflow_path,\n    \"SCHEDULE_PATH\": schedule_path,\n    \"CALENDAR_PATH\": calendar_path,\n}\n\nfor name, value in required_vars.items():\n    if not value:\n        raise ValueError(f\"{name} is not set\")\n\n# Restore Workflow\nworkflow_response = client.inventory.manage.restore_configuration_from_trash(\n    configuration=js7.model.Configuration(\n        path=workflow_path,\n        object_type=js7.model.ObjectType.WORKFLOW\n    ),\n    new_path=workflow_path\n)\nprint(\"Workflow restore response:\", workflow_response)\n\n# Restore Schedule\nschedule_response = client.inventory.manage.restore_configuration_from_trash(\n    configuration=js7.model.Configuration(\n        path=schedule_path,\n        object_type=js7.model.ObjectType.SCHEDULE\n    ),\n    new_path=schedule_path\n)\nprint(\"Schedule restore response:\", schedule_response)\n\n# Restore Calendar\ncalendar_response = client.inventory.manage.restore_configuration_from_trash(\n    configuration=js7.model.Configuration(\n        path=calendar_path,\n        object_type=js7.model.ObjectType.WORKINGDAYSCALENDAR\n    ),\n    new_path=calendar_path\n)\nprint(\"Calendar restore response:\", calendar_response)\n\nprint(\"Workflow restored to:\", workflow_path)\nprint(\"Schedule restored to:\", schedule_path)\nprint(\"Calendar restored to:\", calendar_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_configuration_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\nschedule_path = os.environ.get(\"SCHEDULE_PATH\")\ncalendar_path = os.environ.get(\"CALENDAR_PATH\")\n\nif not workflow_path:\n    raise ValueError(\"WORKFLOW_PATH is not set\")\n\nif not schedule_path:\n    raise ValueError(\"SCHEDULE_PATH is not set\")\n\nif not calendar_path:\n    raise ValueError(\"CALENDAR_PATH is not set\")\n\nconfigs = [\n    js7.model.Configuration(\n        path=workflow_path,\n        object_type=js7.model.ObjectType.WORKFLOW\n    ),\n    js7.model.Configuration(\n        path=schedule_path,\n        object_type=js7.model.ObjectType.SCHEDULE\n    ),\n    js7.model.Configuration(\n        path=calendar_path,\n        object_type=js7.model.ObjectType.WORKINGDAYSCALENDAR\n    )\n]\n\nprint(\"Workflow path:\", repr(workflow_path))\nprint(\"Schedule path:\", repr(schedule_path))\nprint(\"Calendar path:\", repr(calendar_path))\n\nok = client.inventory.manage.remove_configuration(\n    configurations=configs\n)\n\nprint(\"Remove status:\", ok)\n\nif not ok:\n    raise RuntimeError(\"Configuration removal failed\")\n\nprint(\"Workflow removed successfully:\", workflow_path)\nprint(\"Schedule removed successfully:\", schedule_path)\nprint(\"Calendar removed successfully:\", calendar_path)\n\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "remove_configurations_from_trash" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\n##!include agent_register_scriptinclude\n\n# Get configuration paths\nworkflow_path = os.environ.get(\"WORKFLOW_PATH\")\nschedule_path = os.environ.get(\"SCHEDULE_PATH\")\ncalendar_path = os.environ.get(\"CALENDAR_PATH\")\n\n# Validate paths\nif not workflow_path:\n    raise ValueError(\"WORKFLOW_PATH is not set\")\n\nif not schedule_path:\n    raise ValueError(\"SCHEDULE_PATH is not set\")\n\nif not calendar_path:\n    raise ValueError(\"CALENDAR_PATH is not set\")\n\n# Permanently delete configurations from trash\nresult = client.inventory.manage.remove_configurations_from_trash(\n    configurations=[\n        js7.model.Configuration(\n            path=workflow_path,\n            object_type=js7.model.ObjectType.WORKFLOW\n        ),\n        js7.model.Configuration(\n            path=schedule_path,\n            object_type=js7.model.ObjectType.SCHEDULE\n        ),\n        js7.model.Configuration(\n            path=calendar_path,\n            object_type=js7.model.ObjectType.WORKINGDAYSCALENDAR\n        )\n    ]\n)\n\nprint(\"Permanent deletion status:\", result)\n\nif not result:\n    raise RuntimeError(\n        \"Failed to permanently delete configurations from trash\"\n    )\n\nprint(\"Workflow permanently deleted:\", workflow_path)\nprint(\"Schedule permanently deleted:\", schedule_path)\nprint(\"Calendar permanently deleted:\", calendar_path)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

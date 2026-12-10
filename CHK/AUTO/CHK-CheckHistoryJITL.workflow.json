@@ -1,0 +1,143 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Check workflow/job execution history for backward dependencies",
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job-run",
+        "label" : "job-run"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "check-history-job",
+        "label" : "check-history-job"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode == 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "job-on-found",
+            "label" : "job-on-found"
+          } ]
+        },
+        "else" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "job-on-not-found",
+            "label" : "job-on-not-found"
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "job-run" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"hello\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-history-job" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.checkhistory.CheckHistoryJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "query" : "\"isCompletedSuccessful( count=1)\"",
+          "workflow" : "\"CheckHistoryJITL\"",
+          "job" : "\"job-run\"",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "CHK-AuthenticationSettings" ],
+      "title" : "Checks the execution status in the history of jobs or workflows",
+      "documentationName" : "CheckHistoryJob",
+      "isNotRestartable" : false
+    },
+    "job-on-found" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"matching history items found\"\n\necho \"CHECK_HISTORY_RESULT              = $CHECK_HISTORY_RESULT\"\necho \"CHECK_HISTORY_RESULT_STARTED      = $CHECK_HISTORY_RESULT_STARTED\"\necho \"CHECK_HISTORY_RESULT_COMPLETED    = $CHECK_HISTORY_RESULT_COMPLETED\"\n\necho \"CHECK_HISTORY_RESULT_CONTROLLERID = $CHECK_HISTORY_RESULT_CONTROLLERID\"\necho \"CHECK_HISTORY_RESULT_WORKFLOW     = $CHECK_HISTORY_RESULT_WORKFLOW\"\necho \"CHECK_HISTORY_RESULT_JOB          = $CHECK_HISTORY_RESULT_JOB\"\n\necho \"CHECK_HISTORY_QUERY               = $CHECK_HISTORY_QUERY\"\necho \"CHECK_HISTORY_QUERY_CONTROLLERID  = $CHECK_HISTORY_QUERY_CONTROLLERID\"\necho \"CHECK_HISTORY_QUERY_WORKFLOW      = $CHECK_HISTORY_QUERY_WORKFLOW\"\necho \"CHECK_HISTORY_QUERY_JOB           = $CHECK_HISTORY_QUERY_JOB\"\n",
+        "env" : {
+          "CHECK_HISTORY_RESULT" : "$js7CheckHistoryResult",
+          "CHECK_HISTORY_RESULT_STARTED" : "$js7CheckHistoryResultStarted",
+          "CHECK_HISTORY_RESULT_COMPLETED" : "$js7CheckHistoryResultCompleted",
+          "CHECK_HISTORY_RESULT_CONTROLLERID" : "$js7CheckHistoryResultControllerId",
+          "CHECK_HISTORY_RESULT_WORKFLOW" : "$js7CheckHistoryResultWorkflow",
+          "CHECK_HISTORY_RESULT_JOB" : "$js7CheckHistoryResultJob",
+          "CHECK_HISTORY_QUERY" : "$js7CheckHistoryQuery",
+          "CHECK_HISTORY_QUERY_CONTROLLERID" : "$js7CheckHistoryQueryControllerId",
+          "CHECK_HISTORY_QUERY_WORKFLOW" : "$js7CheckHistoryQueryWorkflow",
+          "CHECK_HISTORY_QUERY_JOB" : "$js7CheckHistoryQueryJob"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "job-on-not-found" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"no matching history items found\"\n\necho \"CHECK_HISTORY_RESULT              = $CHECK_HISTORY_RESULT\"\necho \"CHECK_HISTORY_RESULT_STARTED      = $CHECK_HISTORY_RESULT_STARTED\"\necho \"CHECK_HISTORY_RESULT_COMPLETED    = $CHECK_HISTORY_RESULT_COMPLETED\"\n\necho \"CHECK_HISTORY_RESULT_CONTROLLERID = $CHECK_HISTORY_RESULT_CONTROLLERID\"\necho \"CHECK_HISTORY_RESULT_WORKFLOW     = $CHECK_HISTORY_RESULT_WORKFLOW\"\necho \"CHECK_HISTORY_RESULT_JOB          = $CHECK_HISTORY_RESULT_JOB\"\n\necho \"CHECK_HISTORY_QUERY               = $CHECK_HISTORY_QUERY\"\necho \"CHECK_HISTORY_QUERY_CONTROLLERID  = $CHECK_HISTORY_QUERY_CONTROLLERID\"\necho \"CHECK_HISTORY_QUERY_WORKFLOW      = $CHECK_HISTORY_QUERY_WORKFLOW\"\necho \"CHECK_HISTORY_QUERY_JOB           = $CHECK_HISTORY_QUERY_JOB\"\n",
+        "env" : {
+          "CHECK_HISTORY_RESULT" : "$js7CheckHistoryResult",
+          "CHECK_HISTORY_RESULT_STARTED" : "$js7CheckHistoryResultStarted",
+          "CHECK_HISTORY_RESULT_COMPLETED" : "$js7CheckHistoryResultCompleted",
+          "CHECK_HISTORY_RESULT_CONTROLLERID" : "$js7CheckHistoryResultControllerId",
+          "CHECK_HISTORY_RESULT_WORKFLOW" : "$js7CheckHistoryResultWorkflow",
+          "CHECK_HISTORY_RESULT_JOB" : "$js7CheckHistoryResultJob",
+          "CHECK_HISTORY_QUERY" : "$js7CheckHistoryQuery",
+          "CHECK_HISTORY_QUERY_CONTROLLERID" : "$js7CheckHistoryQueryControllerId",
+          "CHECK_HISTORY_QUERY_WORKFLOW" : "$js7CheckHistoryQueryWorkflow",
+          "CHECK_HISTORY_QUERY_JOB" : "$js7CheckHistoryQueryJob"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

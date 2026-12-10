@@ -1,0 +1,45 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "run_count" : {
+        "type" : "Number",
+        "default" : "120"
+      },
+      "sleep_count" : {
+        "type" : "Number",
+        "default" : "1"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "running-task-log",
+    "label" : "running-task-log"
+  } ],
+  "jobs" : {
+    "running-task-log" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "@echo off\n\nset /a SLEEP_COUNT=%SLEEP_COUNT% + 1\n\nfor /L %%i in (1,1,%RUN_COUNT%) do (\n    @echo Log Line No. %%i\n    ping -n %SLEEP_COUNT% localhost\n)\n",
+        "env" : {
+          "RUN_COUNT" : "$run_count",
+          "SLEEP_COUNT" : "$sleep_count"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "V1" : {
+        "type" : "String",
+        "default" : "\"Some String\""
+      },
+      "V2" : {
+        "type" : "Number",
+        "default" : "1"
+      },
+      "V3" : {
+        "type" : "Boolean",
+        "default" : "true"
+      },
+      "V4" : {
+        "final" : "\"Final value\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Display_Variable_Job",
+        "label" : "Display_Variable_Job"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Display_Variable_Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\necho \"Value of String type Variable v1\"= $v1\necho \"Value of Number type Variable v2\"= $v2\necho \"Value of Boolean type Variable v3\"= $v3\necho \"Value of Final type Variable v4\"= $v4",
+        "env" : {
+          "v1" : "$V1",
+          "v2" : "$V2",
+          "v3" : "$V3",
+          "v4" : "$V4"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

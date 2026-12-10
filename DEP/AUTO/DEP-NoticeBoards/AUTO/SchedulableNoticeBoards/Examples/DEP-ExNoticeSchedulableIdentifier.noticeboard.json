@@ -1,0 +1,7 @@
+{
+  "TYPE" : "Board",
+  "boardType" : "PLANNABLE",
+  "postOrderToNoticeId" : "'accounting'",
+  "version" : "1.9.2",
+  "title" : "Synchronize workflows by schedulable Notice Board"
+}

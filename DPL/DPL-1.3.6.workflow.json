@@ -1,0 +1,61 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "jobResourceNames" : [ "Test-Default" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "checkDailyPlanOrders",
+        "label" : "checkDailyPlanOrders"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "checkCalendarValidity",
+        "label" : "checkCalendarValidity"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "checkDailyPlanOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$env:JS7_WORKFLOW_NAME\n$version = $env:JS7_WORKFLOW_NAME.Split('-')[-1]\nWrite-Output $version\n\n$dateFrom = (Get-Date).ToString(\"yyyy-MM-dd\")\n$dateTo = (Get-Date).AddMonths(1).ToString(\"yyyy-MM-dd\")\n\n$calendarDates = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/DPL-$version -DateTo (Get-Date).AddDays(30)\n\n$orders = Get-JS7DailyPlanOrder -DateTo (Get-Date).AddDays(30) -WorkflowPath \"$env:DPL_FOLDER/dummy_workflows/DPL-Dummy_$version\"\n\nif (-not $orders) {\n    Write-Host \"No orders found. Exiting script with code 0.\"\n    exit 0\n}\n\n# Convert all order dates to [datetime] and get only the date part\n$orderDates = $orders | ForEach-Object { ([datetime]$_.plannedStartTime).Date }\n\n# Convert calendar dates to [datetime] and get only the date part\n$calendarDates = $calendarDates | ForEach-Object { ([datetime]::Parse($_)).Date }\n\n$missingFromCalendarDates = $orderDates | Where-Object { $_ -notin $calendarDates }\n\n# Get today's date\n$today = (Get-Date).Date\n\n# Filter out today's date\n$calendarDates = $calendarDates | Where-Object { $_.Date -ne $today }\n\n# Find calendar values not in orderDates and less than or equal to max orderDate\n$missingCalendarDates = $calendarDates | Where-Object {($_.Date -notin $orderDates.Date)}\n\n$missingCalendarDates\n\n# 2. Check whether all the dates from multiple frequencies are added or not\n$start = (Get-Date).Date\n$end = $start.AddDays(30)\n\n# Initialize empty array\n$allDates = @()\n\n# Generate date range with time as 00:00:00\n$currentDate = $start\nwhile ($currentDate -le $end) {\n    $allDates += $currentDate.Date\n    $currentDate = $currentDate.AddDays(1)\n}\n\n# Display the allDates\n$allDates\n$allDates = $allDates | Where-Object { $_.Date -ne $today }\n\n$calendarDates1 = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/dummy_workflows/DPL-Dummy1_1.3.4 -DateTo (Get-Date).AddDays(30)\n$calendarDates1 = $calendarDates1 | ForEach-Object { ([datetime]::Parse($_)).Date }\n$excludedDates1 = $allDates | Where-Object { $_ -notin $calendarDates1 }\n\n$calendarDates2 = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/dummy_workflows/DPL-Dummy2_1.3.4 -DateTo (Get-Date).AddDays(30)\n$calendarDates2 = $calendarDates2 | ForEach-Object { ([datetime]::Parse($_)).Date }\n$excludedDates2 = $allDates | Where-Object { $_ -notin $calendarDates2 }\n\n$calendarDates3 = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/dummy_workflows/DPL-Dummy3_1.3.4 -DateTo (Get-Date).AddDays(30)\n$calendarDates3 = $calendarDates3 | ForEach-Object { ([datetime]::Parse($_)).Date }\n$excludedDates3 = $allDates | Where-Object { $_ -notin $calendarDates3 }\n\n$combinedExcCalendarDatesString = @($excludedDates1 + \" \" + $excludedDates2 + \" \" + $excludedDates3) | \n    Select-Object -Unique | \n    Sort-Object\n\n# Output the result\n$combinedExcCalendarDatesString = $combinedExcCalendarDatesString | Where-Object { $_.Date -ne $today }\n\n$allIncCalendarDates = $allDates | Where-Object { $_ -notin $combinedExcCalendarDatesString }\n\nif (\n    ($missingFromCalendarDates.Count -eq 0 -and $missingCalendarDates.Count -eq 0) -and\n    ($calendarDates.Count -eq $allIncCalendarDates.Count)) {\n    Write-Host \"Test case is passed.\" \n    exit 0\n} else {\n    Write-Output \"Either orderDates are missing from calendarDates, the calendar is incomplete, or calendar data is inconsistent.\"\n    exit 9\n}\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "checkCalendarValidity" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "##!include Test-PowerShell-Module-JS7-Unix\n\nConnect-JS7 @JS7_Connect_Arguments\n\n$env:JS7_WORKFLOW_NAME\n$version = $env:JS7_WORKFLOW_NAME.Split('-')[-1]\nWrite-Output $version\n\n$cutoffDate = Get-Date \"2030-12-31\"\n$today = (Get-Date).Date\n$endDate = $today.AddDays(4000).Date\n\n$calendarDates = Get-JS7CalendarDates -CalendarPath $env:DPL_FOLDER/DPL-$version -DateTo (Get-Date).AddDays(4000)\n# Convert calendar dates to [datetime] and get only the date part\n$calendarDates = $calendarDates | ForEach-Object { ([datetime]::Parse($_)).Date }\n\n# Filter calendarDates to include only dates from cutoff to end date\n$futureDates = $calendarDates | Where-Object { $_.Date -ge $cutoffDate -and $_.Date -le $endDate } | Sort-Object\n\n# Generate full expected range of dates\n$expectedDates = @()\nfor ($d = $cutoffDate; $d -le $endDate; $d = $d.AddDays(1)) {\n    $expectedDates += $d\n}\n\n# Find missing dates\n$missingDates = $expectedDates | Where-Object { $_ -notin $futureDates }\n\nDisconnect-JS7\n\n# Output result\nif ($missingDates.Count -eq 0) {\n    Write-Host \"Test Passed: All dates from $cutoffDate to $endDate are present.\"\n} else {\n    throw \"Test Failed: Missing dates from Calendar\"\n}",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

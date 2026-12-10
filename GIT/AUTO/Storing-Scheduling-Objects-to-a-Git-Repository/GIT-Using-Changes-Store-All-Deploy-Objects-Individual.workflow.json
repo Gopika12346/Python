@@ -1,0 +1,1218 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "GIT-JobResource" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'GIT-Create-Configurations'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-Resources-Values",
+            "label" : "Get-Resources-Values"
+          }, {
+            "TYPE" : "Fork",
+            "branches" : [ {
+              "id" : "WORKFLOW",
+              "workflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Create-Changes-Workflow",
+                  "label" : "Create-Changes-Workflow"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store-Object-In-Changes-Workflow",
+                  "label" : "Store-Object-In-Changes-Workflow"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Changes_Object_Workflow",
+                  "label" : "Commit_Id_Object_Workflow"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store_Object_Workflow",
+                  "label" : "Store_Object_Workflow"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Check-Store-Object_Workflow",
+                  "label" : "Check-Store-Object_Workflow"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Match-Object_Workflow",
+                  "label" : "Match-Object_Workflow"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-Changes-Workflow",
+                  "label" : "Delete-Changes-Workflow"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-Workflow-From-Rollout",
+                  "label" : "Delete-Workflow-From-Rollout"
+                } ]
+              }
+            }, {
+              "id" : "FileOrders",
+              "workflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Create-Changes-FileOrders",
+                  "label" : "Create-Changes-FileOrders"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store-Object-In-Changes-_FileOrders",
+                  "label" : "Store-Object-In-Changes-_FileOrders"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Changes_Object_FileOrders",
+                  "label" : "Changes_Object_FileOrders"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store_Object_FileOrders",
+                  "label" : "Store_Object_FileOrders"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Check-Store-Object_FileOrders",
+                  "label" : "Check-Store-Object_FileOrders"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Match-Object_FileOrders",
+                  "label" : "Match-Object_FileOrders"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-Changes-FileOrders",
+                  "label" : "Delete-Changes-FileOrders"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-FileOrderSources-From-Rollout",
+                  "label" : "Delete-FileOrderSources-From-Rollout"
+                } ]
+              }
+            }, {
+              "id" : "Resources",
+              "workflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Create-Changes-JobResources",
+                  "label" : "Create-Changes-JobResources"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store-Object-In-Changes-JobResources",
+                  "label" : "Store-Object-In-Changes-JobResources"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Changes_Object_JobResources",
+                  "label" : "Changes_Object_JobResources"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store_Object_JobResources",
+                  "label" : "Store_Object_JobResources"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Check-Store-Object_JobResources",
+                  "label" : "Check-Store-Object_JobResources"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Match-Object_JobResources",
+                  "label" : "Match-Object_JobResources"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-Changes-JobResources",
+                  "label" : "Delete-Changes-JobResources"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-JobResource-From-Local",
+                  "label" : "Delete-JobResource-From-Local"
+                } ]
+              }
+            }, {
+              "id" : "Locks",
+              "workflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Create-Changes-ResourcesLock",
+                  "label" : "Create-Changes-ResourcesLock"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store-Object-In-Changes-ResourcesLock",
+                  "label" : "Store-Object-In-Changes-ResourcesLock"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Changes_Object_ResourcesLock",
+                  "label" : "Changes_Object_ResourcesLock"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store_Object_ResourcesLock",
+                  "label" : "Store_Object_ResourcesLock"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Check-Store-Object_ResourcesLock",
+                  "label" : "Check-Store-Object_ResourcesLock"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Match-Object_ResourcesLock",
+                  "label" : "Match-Object_ResourcesLock"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-Changes-ResourcesLock",
+                  "label" : "Delete-Changes-ResourcesLock"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-ResourceLock-From-Rollout",
+                  "label" : "Delete-ResourceLock-From-Rollout"
+                } ]
+              }
+            }, {
+              "id" : "NoticeBord",
+              "workflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Create-Changes-NoticeBords",
+                  "label" : "Create-Changes-NoticeBords"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store-Object-In-Changes-NoticeBords",
+                  "label" : "Store-Object-In-Changes-NoticeBords"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Changes_Object_NoticeBords",
+                  "label" : "Changes_Object_NoticeBords"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Store_Object_NoticeBords",
+                  "label" : "Store_Object_NoticeBords"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Check-Store-Object_NoticeBords",
+                  "label" : "Check-Store-Object_NoticeBords"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Match-Object_NoticeBords",
+                  "label" : "Match-Object_NoticeBords"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-Changes-NoticeBords",
+                  "label" : "Delete-Changes-NoticeBords"
+                }, {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-NoticeBoard-From-Rollout",
+                  "label" : "Delete-NoticeBoard-From-Rollout"
+                } ]
+              }
+            } ],
+            "joinIfFailed" : false
+          }, {
+            "TYPE" : "Fork",
+            "branches" : [ {
+              "id" : "ROllOUT",
+              "workflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-Verify-In-Rollout",
+                  "label" : "Delete-Verify-In-Rollout"
+                }, {
+                  "TYPE" : "If",
+                  "predicate" : "$rollout_objects.toBoolean == true",
+                  "then" : {
+                    "instructions" : [ {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "Match-Object_Rollout",
+                      "label" : "Match-Object_Rollout"
+                    } ]
+                  },
+                  "else" : {
+                    "instructions" : [ {
+                      "TYPE" : "Fail",
+                      "message" : "'Rollout objects is not deleted : $rollout_objects'",
+                      "outcome" : {
+                        "returnCode" : 0
+                      },
+                      "uncatchable" : false
+                    } ]
+                  }
+                } ]
+              }
+            }, {
+              "id" : "LOCAL",
+              "workflow" : {
+                "instructions" : [ {
+                  "TYPE" : "Execute.Named",
+                  "jobName" : "Delete-Verify-In-Local",
+                  "label" : "Delete-Verify-In-Local"
+                }, {
+                  "TYPE" : "If",
+                  "predicate" : "$local_objects.toBoolean == true",
+                  "then" : {
+                    "instructions" : [ {
+                      "TYPE" : "Execute.Named",
+                      "jobName" : "Match-Object_Local",
+                      "label" : "Match-Object_Local"
+                    } ]
+                  },
+                  "else" : {
+                    "instructions" : [ {
+                      "TYPE" : "Fail",
+                      "message" : "\"'Local Objects is not deleted : \\$local_objects\"",
+                      "outcome" : {
+                        "returnCode" : 0
+                      },
+                      "uncatchable" : false
+                    } ]
+                  }
+                } ]
+              }
+            } ],
+            "joinIfFailed" : false
+          }, {
+            "TYPE" : "PostNotices",
+            "noticeBoardNames" : [ "GIT-Using-Changes-Store-All-Deploy-Objects-Individual" ]
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Get-Resources-Values" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Clone_Git_Repository=$Clone_Git_Repository\" >> $JS7_RETURN_VALUES\necho \"InventoryPath=$InventoryPath\" >> $JS7_RETURN_VALUES\necho \"controllerId=$controllerId\" >> $JS7_RETURN_VALUES\necho \"InventoryDeployPath=$InventoryDeployPath\" >> $JS7_RETURN_VALUES\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Create-Changes-Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"store\\\": {\\n      \\\"name\\\": \\\"GIT-Workflows-CH-JS7\\\",\\n      \\\"state\\\": \\\"OPEN\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Object-In-Changes-Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/change/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"change\\\": {\\n      \\\"name\\\": \\\"GIT-Workflows-CH-JS7\\\"\\n    },\\n    \\\"add\\\": [\\n      {\\n        \\\"objectType\\\": \\\"WORKFLOW\\\",\\n        \\\"name\\\": \\\"GIT-Workflow-1-JS7\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"WORKFLOW\\\",\\n        \\\"name\\\": \\\"GIT-Workflow-2-JS7\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"WORKFLOW\\\",\\n        \\\"name\\\": \\\"GIT-Workflow-FileOrderSource-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Changes_Object_Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"names\\\": [\\n      \\\"GIT-Workflows-CH-JS7\\\"\\n    ],\\n    \\\"details\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_path_1\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"object_path_2\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[1].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"object_path_3\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[2].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"object_type\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].objectType\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Store_Object_Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"$controllerId\\\",\\n    \\\"withoutInvalid\\\": false,\\n    \\\"local\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [],\\n      \\\"releasedConfigurations\\\": []\\n    },\\n    \\\"rollout\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type,\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_2,\\n            \\\"objectType\\\": $object_type,\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_3,\\n            \\\"objectType\\\": $object_type,\\n            \\\"recursive\\\": false\\n          }\\n        }\\n      ],\\n      \\\"releasedConfigurations\\\": []\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Store-Object_Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/read\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"recursive\\\": false,\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_name\\\",\\n    \\\"path\\\": \\\".items[].objectName\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Object_Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# Expected array\nexpected=(\"GIT-Workflow-FileOrderSource-JS7\" \"GIT-Workflow-1-JS7\" \"GIT-Workflow-2-JS7\")\n\n# Normalize input into array\nif echo \"$object_name\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  # Single string, wrap in array\n  object_name=\"[$object_name]\"\nfi\n\n# Convert JSON to bash arrays\nmapfile -t input < <(echo \"$object_name\" | jq -r '.[]')\nmapfile -t expected_sorted < <(printf '%s\\n' \"${expected[@]}\" | sort)\nmapfile -t input_sorted < <(printf '%s\\n' \"${input[@]}\" | sort)\n\n# Print input and expected values\necho \"Expected objects (${#expected_sorted[@]}):\"\nprintf '  - %s\\n' \"${expected_sorted[@]}\"\n\necho \"Input objects (${#input_sorted[@]}):\"\nprintf '  - %s\\n' \"${input_sorted[@]}\"\n\n# Check if all expected elements are present in input\nmissing=()\nfor expected_item in \"${expected_sorted[@]}\"; do\n  found=false\n  for input_item in \"${input_sorted[@]}\"; do\n    if [[ \"$expected_item\" == \"$input_item\" ]]; then\n      found=true\n      break\n    fi\n  done\n  if ! $found; then\n    missing+=(\"$expected_item\")\n  fi\ndone\n\n# Report result\nif [ \"${#missing[@]}\" -ne 0 ]; then\n  echo \"Mismatch: the following expected object(s) are missing from input:\"\n  for item in \"${missing[@]}\"; do\n    echo \"  - $item\"\n  done\n  exit 1\nfi\n\necho \"Match successful: all expected objects are present in the input.\"\nexit 0\n",
+        "env" : {
+          "object_name" : "$object_name"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Changes-Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"changes\\\": [\\n      {\\n        \\\"name\\\": \\\"GIT-Workflows-CH-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Workflow-From-Rollout" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_2,\\n            \\\"objectType\\\": $object_type\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_3,\\n            \\\"objectType\\\": $object_type\\n        }\\n      }\\n    ],\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Changes-FileOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"store\\\": {\\n      \\\"name\\\": \\\"GIT-FileOrderSourses-CH-JS7\\\",\\n      \\\"state\\\": \\\"OPEN\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Object-In-Changes-_FileOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/change/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"change\\\": {\\n      \\\"name\\\": \\\"GIT-FileOrderSourses-CH-JS7\\\"\\n    },\\n    \\\"add\\\": [\\n      {\\n        \\\"objectType\\\": \\\"FILEORDERSOURCE\\\",\\n        \\\"name\\\": \\\"GIT-File-Order-Source-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Changes_Object_FileOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"names\\\": [\\n      \\\"GIT-FileOrderSourses-CH-JS7\\\"\\n    ],\\n    \\\"details\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_path_1\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"object_type\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].objectType\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Store_Object_FileOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"$controllerId\\\",\\n    \\\"withoutInvalid\\\": false,\\n    \\\"local\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [],\\n      \\\"releasedConfigurations\\\": []\\n    },\\n    \\\"rollout\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type,\\n            \\\"recursive\\\": false\\n          }\\n        }\\n      ],\\n      \\\"releasedConfigurations\\\": []\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Store-Object_FileOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/read\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"recursive\\\": false,\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_name\\\",\\n    \\\"path\\\": \\\".items[].objectName\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Object_FileOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# Expected array\nexpected=(\"GIT-File-Order-Source-JS7\")\n\n# Normalize input into array\nif echo \"$object_name\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  # Single string, wrap in array\n  object_name=\"[$object_name]\"\nfi\n\n# Convert JSON to bash arrays\nmapfile -t input < <(echo \"$object_name\" | jq -r '.[]')\nmapfile -t expected_sorted < <(printf '%s\\n' \"${expected[@]}\" | sort)\nmapfile -t input_sorted < <(printf '%s\\n' \"${input[@]}\" | sort)\n\n# Print input and expected values\necho \"Expected objects (${#expected_sorted[@]}):\"\nprintf '  - %s\\n' \"${expected_sorted[@]}\"\n\necho \"Input objects (${#input_sorted[@]}):\"\nprintf '  - %s\\n' \"${input_sorted[@]}\"\n\n# Check if all expected elements are present in input\nmissing=()\nfor expected_item in \"${expected_sorted[@]}\"; do\n  found=false\n  for input_item in \"${input_sorted[@]}\"; do\n    if [[ \"$expected_item\" == \"$input_item\" ]]; then\n      found=true\n      break\n    fi\n  done\n  if ! $found; then\n    missing+=(\"$expected_item\")\n  fi\ndone\n\n# Report result\nif [ \"${#missing[@]}\" -ne 0 ]; then\n  echo \"Mismatch: the following expected object(s) are missing from input:\"\n  for item in \"${missing[@]}\"; do\n    echo \"  - $item\"\n  done\n  exit 1\nfi\n\necho \"Match successful: all expected objects are present in the input.\"\nexit 0\n",
+        "env" : {
+          "object_name" : "$object_name"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Changes-FileOrders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"changes\\\": [\\n      {\\n        \\\"name\\\": \\\"GIT-FileOrderSourses-CH-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-FileOrderSources-From-Rollout" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type\\n        }\\n      }\\n    ],\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Changes-JobResources" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"store\\\": {\\n      \\\"name\\\": \\\"GIT-JobResources-CH-JS7\\\",\\n      \\\"state\\\": \\\"OPEN\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Object-In-Changes-JobResources" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/change/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"change\\\": {\\n      \\\"name\\\": \\\"GIT-JobResources-CH-JS7\\\"\\n    },\\n    \\\"add\\\": [\\n      {\\n        \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n        \\\"name\\\": \\\"GIT-Job-Resource-1-JS7\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"JOBRESOURCE\\\",\\n        \\\"name\\\": \\\"GIT-Job-Resource-2-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Changes_Object_JobResources" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"names\\\": [\\n      \\\"GIT-JobResources-CH-JS7\\\"\\n    ],\\n    \\\"details\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_path_1\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"object_path_2\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[1].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"object_type\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].objectType\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Store_Object_JobResources" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"$controllerId\\\",\\n    \\\"withoutInvalid\\\": false,\\n    \\\"rollout\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [],\\n      \\\"releasedConfigurations\\\": []\\n    },\\n    \\\"local\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type,\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_2,\\n            \\\"objectType\\\": $object_type,\\n            \\\"recursive\\\": false\\n          }\\n        }\\n      ],\\n      \\\"releasedConfigurations\\\": []\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Store-Object_JobResources" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/read\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"recursive\\\": false,\\n    \\\"category\\\": \\\"LOCAL\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_name\\\",\\n    \\\"path\\\": \\\".items[].objectName\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Object_JobResources" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# Expected array\nexpected=(\"GIT-Job-Resource-1-JS7\" \"GIT-Job-Resource-2-JS7\")\n\n# Normalize input into array\nif echo \"$object_name\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  # Single string, wrap in array\n  object_name=\"[$object_name]\"\nfi\n\n# Convert JSON to bash arrays\nmapfile -t input < <(echo \"$object_name\" | jq -r '.[]')\nmapfile -t expected_sorted < <(printf '%s\\n' \"${expected[@]}\" | sort)\nmapfile -t input_sorted < <(printf '%s\\n' \"${input[@]}\" | sort)\n\n# Print input and expected values\necho \"Expected objects (${#expected_sorted[@]}):\"\nprintf '  - %s\\n' \"${expected_sorted[@]}\"\n\necho \"Input objects (${#input_sorted[@]}):\"\nprintf '  - %s\\n' \"${input_sorted[@]}\"\n\n# Check if all expected elements are present in input\nmissing=()\nfor expected_item in \"${expected_sorted[@]}\"; do\n  found=false\n  for input_item in \"${input_sorted[@]}\"; do\n    if [[ \"$expected_item\" == \"$input_item\" ]]; then\n      found=true\n      break\n    fi\n  done\n  if ! $found; then\n    missing+=(\"$expected_item\")\n  fi\ndone\n\n# Report result\nif [ \"${#missing[@]}\" -ne 0 ]; then\n  echo \"Mismatch: the following expected object(s) are missing from input:\"\n  for item in \"${missing[@]}\"; do\n    echo \"  - $item\"\n  done\n  exit 1\nfi\n\necho \"Match successful: all expected objects are present in the input.\"\nexit 0\n",
+        "env" : {
+          "object_name" : "$object_name"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Changes-JobResources" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"changes\\\": [\\n      {\\n        \\\"name\\\": \\\"GIT-JobResources-CH-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-JobResource-From-Local" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_2,\\n            \\\"objectType\\\": $object_type\\n        }\\n      }\\n    ],\\n    \\\"category\\\": \\\"LOCAL\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Changes-ResourcesLock" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"store\\\": {\\n      \\\"name\\\": \\\"GIT-ResourcesLock-CH-JS7\\\",\\n      \\\"state\\\": \\\"OPEN\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Object-In-Changes-ResourcesLock" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/change/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"change\\\": {\\n      \\\"name\\\": \\\"GIT-ResourcesLock-CH-JS7\\\"\\n    },\\n    \\\"add\\\": [\\n      {\\n        \\\"objectType\\\": \\\"LOCK\\\",\\n        \\\"name\\\": \\\"GIT-ResourceLock-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Changes_Object_ResourcesLock" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"names\\\": [\\n      \\\"GIT-ResourcesLock-CH-JS7\\\"\\n    ],\\n    \\\"details\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_path_1\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"object_type\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].objectType\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Store_Object_ResourcesLock" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"$controllerId\\\",\\n    \\\"withoutInvalid\\\": false,\\n    \\\"local\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [],\\n      \\\"releasedConfigurations\\\": []\\n    },\\n    \\\"rollout\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type,\\n            \\\"recursive\\\": false\\n          }\\n        }\\n      ],\\n      \\\"releasedConfigurations\\\": []\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Store-Object_ResourcesLock" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/read\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"recursive\\\": false,\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_name\\\",\\n    \\\"path\\\": \\\".items[].objectName\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Object_ResourcesLock" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# Expected array\nexpected=(\"GIT-ResourceLock-JS7\")\n\n# Normalize input into array\nif echo \"$object_name\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  # Single string, wrap in array\n  object_name=\"[$object_name]\"\nfi\n\n# Convert JSON to bash arrays\nmapfile -t input < <(echo \"$object_name\" | jq -r '.[]')\nmapfile -t expected_sorted < <(printf '%s\\n' \"${expected[@]}\" | sort)\nmapfile -t input_sorted < <(printf '%s\\n' \"${input[@]}\" | sort)\n\n# Print input and expected values\necho \"Expected objects (${#expected_sorted[@]}):\"\nprintf '  - %s\\n' \"${expected_sorted[@]}\"\n\necho \"Input objects (${#input_sorted[@]}):\"\nprintf '  - %s\\n' \"${input_sorted[@]}\"\n\n# Check if all expected elements are present in input\nmissing=()\nfor expected_item in \"${expected_sorted[@]}\"; do\n  found=false\n  for input_item in \"${input_sorted[@]}\"; do\n    if [[ \"$expected_item\" == \"$input_item\" ]]; then\n      found=true\n      break\n    fi\n  done\n  if ! $found; then\n    missing+=(\"$expected_item\")\n  fi\ndone\n\n# Report result\nif [ \"${#missing[@]}\" -ne 0 ]; then\n  echo \"Mismatch: the following expected object(s) are missing from input:\"\n  for item in \"${missing[@]}\"; do\n    echo \"  - $item\"\n  done\n  exit 1\nfi\n\necho \"Match successful: all expected objects are present in the input.\"\nexit 0\n",
+        "env" : {
+          "object_name" : "$object_name"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Changes-ResourcesLock" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"changes\\\": [\\n      {\\n        \\\"name\\\": \\\"GIT-ResourcesLock-CH-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-ResourceLock-From-Rollout" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type\\n        }\\n      }\\n    ],\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Create-Changes-NoticeBords" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"store\\\": {\\n      \\\"name\\\": \\\"GIT-NoticeBords-CH-JS7\\\",\\n      \\\"state\\\": \\\"OPEN\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Store-Object-In-Changes-NoticeBords" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/change/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"change\\\": {\\n      \\\"name\\\": \\\"GIT-NoticeBords-CH-JS7\\\"\\n    },\\n    \\\"add\\\": [\\n      {\\n        \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n        \\\"name\\\": \\\"GIT-NoticeBoard-1-JS7\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"NOTICEBOARD\\\",\\n        \\\"name\\\": \\\"GIT-NoticeBoard-2-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Changes_Object_NoticeBords" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"names\\\": [\\n      \\\"GIT-NoticeBords-CH-JS7\\\"\\n    ],\\n    \\\"details\\\": true\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_path_1\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"object_path_2\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[1].path\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"object_type\\\",\\n    \\\"path\\\": \\\".changes[0].configurations[0].objectType\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Store_Object_NoticeBords" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/store\\\",\\n  \\\"method\\\": \\\"POST\\\"\\n,\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"$controllerId\\\",\\n    \\\"withoutInvalid\\\": false,\\n    \\\"local\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [],\\n      \\\"releasedConfigurations\\\": []\\n    },\\n    \\\"rollout\\\": {\\n      \\\"deployConfigurations\\\": [],\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type,\\n            \\\"recursive\\\": false\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_2,\\n            \\\"objectType\\\": $object_type,\\n            \\\"recursive\\\": false\\n          }\\n        }\\n      ],\\n      \\\"releasedConfigurations\\\": []\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Store-Object_NoticeBords" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/read\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"recursive\\\": false,\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_name\\\",\\n    \\\"path\\\": \\\".items[].objectName\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Object_NoticeBords" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# Expected array\nexpected=(\"GIT-NoticeBoard-1-JS7\" \"GIT-NoticeBoard-2-JS7\")\n\n# Normalize input into array\nif echo \"$object_name\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  # Single string, wrap in array\n  object_name=\"[$object_name]\"\nfi\n\n# Convert JSON to bash arrays\nmapfile -t input < <(echo \"$object_name\" | jq -r '.[]')\nmapfile -t expected_sorted < <(printf '%s\\n' \"${expected[@]}\" | sort)\nmapfile -t input_sorted < <(printf '%s\\n' \"${input[@]}\" | sort)\n\n# Print input and expected values\necho \"Expected objects (${#expected_sorted[@]}):\"\nprintf '  - %s\\n' \"${expected_sorted[@]}\"\n\necho \"Input objects (${#input_sorted[@]}):\"\nprintf '  - %s\\n' \"${input_sorted[@]}\"\n\n# Check if all expected elements are present in input\nmissing=()\nfor expected_item in \"${expected_sorted[@]}\"; do\n  found=false\n  for input_item in \"${input_sorted[@]}\"; do\n    if [[ \"$expected_item\" == \"$input_item\" ]]; then\n      found=true\n      break\n    fi\n  done\n  if ! $found; then\n    missing+=(\"$expected_item\")\n  fi\ndone\n\n# Report result\nif [ \"${#missing[@]}\" -ne 0 ]; then\n  echo \"Mismatch: the following expected object(s) are missing from input:\"\n  for item in \"${missing[@]}\"; do\n    echo \"  - $item\"\n  done\n  exit 1\nfi\n\necho \"Match successful: all expected objects are present in the input.\"\nexit 0\n",
+        "env" : {
+          "object_name" : "$object_name"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Changes-NoticeBords" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/changes/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"changes\\\": [\\n      {\\n        \\\"name\\\": \\\"GIT-NoticeBords-CH-JS7\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-NoticeBoard-From-Rollout" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_1,\\n            \\\"objectType\\\": $object_type\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n            \\\"path\\\": $object_path_2,\\n            \\\"objectType\\\": $object_type\\n        }\\n      }\\n    ],\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"store_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Verify-In-Rollout" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/read\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"recursive\\\": false,\\n    \\\"category\\\": \\\"ROLLOUT\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"rollout_objects\\\",\\n    \\\"path\\\": \\\".items[].objectName // true\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Match-Object_Rollout" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# Expected array\nexpected=(\"GIT-Workflow-FileOrderSource-JS7\" \"GIT-Workflow-1-JS7\" \"GIT-Workflow-2-JS7\" \"GIT-NoticeBoard-1-JS7\" \"GIT-NoticeBoard-2-JS7\" \"GIT-ResourceLock-JS7\" \"GIT-File-Order-Source-JS7\")\n\n# Check if $rollout_objects is boolean true\nif echo \"$rollout_objects\" | jq -e 'type == \"boolean\" and . == true' >/dev/null 2>&1; then\n  echo \"rollout objects deleted successfully:\"\n  for item in \"${expected[@]}\"; do\n    echo \"  - $item\"\n  done\n  exit 0\nfi\n\n# Normalize input into array\nif echo \"$rollout_objects\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  rollout_objects=\"[$rollout_objects]\"\nfi\n\n# Convert JSON to bash arrays\nmapfile -t input < <(echo \"$rollout_objects\" | jq -r '.[]')\nmapfile -t expected_sorted < <(printf '%s\\n' \"${expected[@]}\" | sort)\nmapfile -t input_sorted < <(printf '%s\\n' \"${input[@]}\" | sort)\n\n# Print input and expected values\necho \"Expected objects (${#expected_sorted[@]}):\"\nprintf '  - %s\\n' \"${expected_sorted[@]}\"\n\necho \"Input objects (${#input_sorted[@]}):\"\nprintf '  - %s\\n' \"${input_sorted[@]}\"\n\n# Check for missing expected objects\nmissing=()\nfor expected_item in \"${expected_sorted[@]}\"; do\n  found=false\n  for input_item in \"${input_sorted[@]}\"; do\n    if [[ \"$expected_item\" == \"$input_item\" ]]; then\n      found=true\n      break\n    fi\n  done\n  if ! $found; then\n    missing+=(\"$expected_item\")\n  fi\ndone\n\n# Inverted logic with messages\nif [ \"${#missing[@]}\" -eq 0 ]; then\n  echo \"Rollout object is not deleted\"\n  exit 1\nelse\n  echo \"Rollout objects deleted successfully\"\n  for item in \"${missing[@]}\"; do\n    echo \"  - $item\"\n  done\n  exit 0\nfi\n",
+        "env" : {
+          "rollout_objects" : "$rollout_objects"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Delete-Verify-In-Local" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/repository/read\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"folder\\\": \\\"$InventoryDeployPath\\\",\\n    \\\"recursive\\\": false,\\n    \\\"category\\\": \\\"LOCAL\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"local_objects\\\",\\n    \\\"path\\\": \\\".items[].objectName // true\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Match-Object_Local" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# Expected array\nexpected=(\"GIT-Job-Resource-1-JS7\" \"GIT-Job-Resource-2-JS7\")\n\n# Check if $local_objects is boolean true\nif echo \"$local_objects\" | jq -e 'type == \"boolean\" and . == true' >/dev/null 2>&1; then\n  echo \"Local objects deleted successfully:\"\n  for item in \"${expected[@]}\"; do\n    echo \"  - $item\"\n  done\n  exit 0\nfi\n\n# Normalize input into array\nif echo \"$local_objects\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  local_objects=\"[$local_objects]\"\nfi\n\n# Convert JSON to bash arrays\nmapfile -t input < <(echo \"$local_objects\" | jq -r '.[]')\nmapfile -t expected_sorted < <(printf '%s\\n' \"${expected[@]}\" | sort)\nmapfile -t input_sorted < <(printf '%s\\n' \"${input[@]}\" | sort)\n\n# Print input and expected values\necho \"Expected objects (${#expected_sorted[@]}):\"\nprintf '  - %s\\n' \"${expected_sorted[@]}\"\n\necho \"Input objects (${#input_sorted[@]}):\"\nprintf '  - %s\\n' \"${input_sorted[@]}\"\n\n# Check for missing expected objects\nmissing=()\nfor expected_item in \"${expected_sorted[@]}\"; do\n  found=false\n  for input_item in \"${input_sorted[@]}\"; do\n    if [[ \"$expected_item\" == \"$input_item\" ]]; then\n      found=true\n      break\n    fi\n  done\n  if ! $found; then\n    missing+=(\"$expected_item\")\n  fi\ndone\n\n# Inverted logic with messages\nif [ \"${#missing[@]}\" -eq 0 ]; then\n  echo \"Local object is not deleted\"\n  exit 1\nelse\n  echo \"Local objects deleted successfully\"\n  for item in \"${missing[@]}\"; do\n    echo \"  - $item\"\n  done\n  exit 0\nfi\n",
+        "env" : {
+          "local_objects" : "$local_objects"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

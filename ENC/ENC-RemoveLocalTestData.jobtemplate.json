@@ -1,0 +1,20 @@
+{
+  "version" : "1.9.2",
+  "executable" : {
+    "TYPE" : "ShellScriptExecutable",
+    "script" : "#!/bin/bash\n\nset -e\nrm -f /tmp/enc-\"${ORDER_ID}\"*\n",
+    "env" : {
+      "ORDER_ID" : "$js7OrderId"
+    },
+    "v1Compatible" : false
+  },
+  "skipIfNoAdmissionForOrderDay" : false,
+  "killAtEndOfAdmissionPeriod" : false,
+  "parallelism" : 100,
+  "graceTimeout" : 1,
+  "failOnErrWritten" : false,
+  "warnOnErrWritten" : false,
+  "arguments" : { },
+  "hash" : "38168992b29c214f0b229dbe6603eb0c00d51e6a48435a61c6e0ed8f3cbf0f74",
+  "isNotRestartable" : false
+}

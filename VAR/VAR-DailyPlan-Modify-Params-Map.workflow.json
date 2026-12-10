@@ -1,0 +1,55 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "map1" : {
+        "type" : "Map",
+        "listParameters" : {
+          "var1" : {
+            "type" : "String",
+            "default" : "value1"
+          },
+          "var2" : {
+            "type" : "Number",
+            "default" : 10
+          },
+          "var3" : {
+            "type" : "Boolean",
+            "default" : false
+          }
+        }
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "instructions" : [ {
+    "TYPE" : "Execute.Named",
+    "jobName" : "job",
+    "label" : "job"
+  } ],
+  "jobs" : {
+    "job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\necho $var1\necho $var2\necho $var3",
+        "env" : {
+          "var1" : "$map1.var1",
+          "var2" : "$map1.var2",
+          "var3" : "$map1.var3"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

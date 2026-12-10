@@ -1,0 +1,21 @@
+{
+  "version" : "1.9.2",
+  "executable" : {
+    "TYPE" : "ShellScriptExecutable",
+    "script" : "#!/bin/bash\n\necho \"checking existence of export file: ${EXPORT_DIR}/${EXPORT_FILE}\"\n\nif [ -f \"${EXPORT_DIR}/${EXPORT_FILE}\" ]\nthen\n  echo \"removing export file: ${EXPORT_DIR}/${EXPORT_FILE}\"\n  rm -f \"${EXPORT_DIR}/${EXPORT_FILE}\"\nfi\n",
+    "env" : {
+      "EXPORT_FILE" : "$export_file",
+      "EXPORT_DIR" : "$export_dir"
+    },
+    "v1Compatible" : false
+  },
+  "skipIfNoAdmissionForOrderDay" : false,
+  "killAtEndOfAdmissionPeriod" : false,
+  "parallelism" : 1,
+  "graceTimeout" : 1,
+  "failOnErrWritten" : false,
+  "warnOnErrWritten" : false,
+  "arguments" : { },
+  "hash" : "dc607dcc2e753a080cf802f0cc7ee1f79a7d27d30033e77e4f6d212eac4578ee",
+  "isNotRestartable" : false
+}

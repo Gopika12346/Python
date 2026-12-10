@@ -1,0 +1,53 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "profile" : {
+        "type" : "String",
+        "default" : "\"test-ftp-copy-local-ftp-copy-source-filespec-TransferOptions-BufferSize\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "YADE-Client-manual-test-ftp" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "job",
+        "label" : "job"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "job" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n\"$JS7_YADE_BIN\" \\ \n  --settings=\"$FTP\" \\ \n  --profile test-ftp-copy-local-ftp-copy-source-filespec-TransferOptions-BufferSize",
+        "env" : {
+          "PROFILE" : "$profile"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobResourceNames" : [ "YADE-Client-manual-test-ftp" ],
+      "isNotRestartable" : false
+    }
+  }
+}

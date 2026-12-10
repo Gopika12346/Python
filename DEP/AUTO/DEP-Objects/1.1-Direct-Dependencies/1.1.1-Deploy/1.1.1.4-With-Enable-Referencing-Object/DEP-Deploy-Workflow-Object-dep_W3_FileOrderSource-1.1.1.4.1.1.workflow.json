@@ -1,0 +1,262 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "1.1.1.4.1.1",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "ExpectNotices",
+        "noticeBoardNames" : "'DEP-Referenced-Workflow-Object' && 'DEP-Referenced-FileOrderSources-Object' && 'DEP-Referencing-Object-Job-resource' && 'DEP-Referencing-Object-Notice-Boards' && 'DEP-Referencing-Object-Resource_locks'",
+        "whenNotAnnounced" : "Wait"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-check",
+        "label" : "Deploy-check"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$deploy_state.toBoolean == true",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Echo-deployed",
+            "label" : "Echo-deployed"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$deploy_state.toBoolean == true",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies-then",
+                "label" : "Check-Dependencies-then"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-DEP-WF1-then",
+                "label" : "Match-Dependenies-DEP-WF1-then"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "else" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "deploy-workflow",
+            "label" : "deploy-workflow"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10",
+            "label" : "sleep_for_10s"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deployable-check",
+            "label" : "Deployable-check"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$deploy_state.toBoolean == true",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Dependencies_else",
+                "label" : "Check-Dependencies_else"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Match-Dependenies-DEP-WF1-else",
+                "label" : "Match-Dependenies-DEP-WF1-else"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        }
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Deploy-check" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W3_FileOrderSource\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"workflow_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Echo-deployed" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\necho \"Already in deployed state\"",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies-then" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-W3_FileOrderSource\\\",\\n        \\\"type\\\": \\\"WORKFLOW\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"DEPLOY\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_type\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].references[].objectType\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"referenced_objectname\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].references[].name\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"referenced_state\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].references[].deployed\\\"\\n  },\\n\\n   {\\n    \\\"name\\\": \\\"refby_object_type\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].referencedBy[].objectType\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"refby_objectname\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].referencedBy[].name\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"refby_state\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].referencedBy[].deployed\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-DEP-WF1-then" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# Expected array\nexpected=(\"DEP-FileOrderSource\" \"DEP-ResourceLock1\" \"DEP-NoticeBoard1\" \"DEP-JobResource2\")\n\n# Normalize referenced_objectname into array\nif echo \"$referenced_objectname\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  referenced_objectname=\"[$referenced_objectname]\"\nfi\n\n# Normalize refby_object into array (same logic)\nif echo \"$refby_object\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  refby_object=\"[$refby_object]\"\nfi\n\n# Merge both\nmerged=$(jq -s 'add' \\\n  <(echo \"${referenced_objectname:-[]}\") \\\n  <(echo \"${refby_object:-[]}\")\n)\n\n# Convert JSON to bash array\nmapfile -t input < <(echo \"$merged\" | jq -r '.[]')\n\n# Print counts\necho \"Input object count: ${#input[@]}\"\necho \"Expected object count: ${#expected[@]}\"\n\n# Sort arrays\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_input=($(printf '%s\\n' \"${input[@]}\" | sort))\n\n# Compare\nif [ \"${#sorted_expected[@]}\" -ne \"${#sorted_input[@]}\" ]; then\n  echo \"Mismatch: array lengths differ\"\n  printf '\\n'\n\n  echo \"***** Expected: *****\"\n  printf '%s\\n' \"${sorted_expected[@]}\"\n  printf '\\n'\n\n  missing=()\n  for e in \"${sorted_expected[@]}\"; do\n    if ! printf '%s\\n' \"${sorted_input[@]}\" | grep -qx \"$e\"; then\n      missing+=(\"$e\")\n    fi\n  done\n\n  if [ \"${#missing[@]}\" -gt 0 ]; then\n    echo \"***** MISSING: *****\"\n    printf '%s\\n' \"${missing[@]}\"\n    printf '\\n'\n  fi\n\n  exit 1\nfi\n\necho \"Match successful\"\nexit 0",
+        "env" : {
+          "referenced_objectname" : "$referenced_objectname",
+          "referenced_state" : "$referenced_state",
+          "refby_object" : "$refby_objectname",
+          "refby_state" : "$refby_state"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "deploy-workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"$js7ControllerId\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n       {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W3_FileOrderSource\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n       {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-NoticeBoard1\\\",\\n    \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-JobResource2\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n          }\\n        },\\n        \\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-ResourceLock1\\\",\\n            \\\"objectType\\\": \\\"LOCK\\\"\\n          }\\n        },\\n        \\n       {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-FileOrderSource\\\",\\n            \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"deploy_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deployable-check" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/deployable\\\",\\n  \\\"body\\\": {\\n    \\\"onlyValidObjects\\\": true,\\n    \\\"withVersions\\\": true,\\n    \\\"path\\\": \\\"/Test/DEP/MANUAL/DEP-W3_FileOrderSource\\\",\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"workflow_name\\\",\\n    \\\"path\\\": \\\".deployable.objectName\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"deploy_state\\\",\\n    \\\"path\\\": \\\".deployable.deployed\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Check-Dependencies_else" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"editorUrl\\\": \\\"\\\",\\n  \\\"endpoint\\\": \\\"/inventory/dependencies\\\",\\n  \\\"body\\\": {\\n    \\\"configurations\\\": [\\n      {\\n        \\\"name\\\": \\\"DEP-W3_FileOrderSource\\\",\\n        \\\"type\\\": \\\"WORKFLOW\\\"\\n      }\\n    ],\\n    \\\"operationType\\\": \\\"DEPLOY\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"object_type\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].references[].objectType\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"referenced_objectname\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].references[].name\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"referenced_state\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].references[].deployed\\\"\\n  },\\n\\n   {\\n    \\\"name\\\": \\\"refby_object_type\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].referencedBy[].objectType\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"refby_objectname\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].referencedBy[].name\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"refby_state\\\",\\n    \\\"path\\\": \\\".dependencies.requestedItems[].referencedBy[].deployed\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Match-Dependenies-DEP-WF1-else" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n# Expected array\nexpected=(\"DEP-FileOrderSource\" \"DEP-ResourceLock1\" \"DEP-NoticeBoard1\" \"DEP-JobResource2\")\n\n# Normalize referenced_objectname into array\nif echo \"$referenced_objectname\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  referenced_objectname=\"[$referenced_objectname]\"\nfi\n\n# Normalize refby_object into array (same logic)\nif echo \"$refby_object\" | jq -e 'type == \"string\"' >/dev/null 2>&1; then\n  refby_object=\"[$refby_object]\"\nfi\n\n# Merge both\nmerged=$(jq -s 'add' \\\n  <(echo \"${referenced_objectname:-[]}\") \\\n  <(echo \"${refby_object:-[]}\")\n)\n\n# Convert JSON to bash array\nmapfile -t input < <(echo \"$merged\" | jq -r '.[]')\n\n# Print counts\necho \"Input object count: ${#input[@]}\"\necho \"Expected object count: ${#expected[@]}\"\n\n# Sort arrays\nsorted_expected=($(printf '%s\\n' \"${expected[@]}\" | sort))\nsorted_input=($(printf '%s\\n' \"${input[@]}\" | sort))\n\n# Compare\nif [ \"${#sorted_expected[@]}\" -ne \"${#sorted_input[@]}\" ]; then\n  echo \"Mismatch: array lengths differ\"\n  printf '\\n'\n\n  echo \"***** Expected: *****\"\n  printf '%s\\n' \"${sorted_expected[@]}\"\n  printf '\\n'\n\n  missing=()\n  for e in \"${sorted_expected[@]}\"; do\n    if ! printf '%s\\n' \"${sorted_input[@]}\" | grep -qx \"$e\"; then\n      missing+=(\"$e\")\n    fi\n  done\n\n  if [ \"${#missing[@]}\" -gt 0 ]; then\n    echo \"***** MISSING: *****\"\n    printf '%s\\n' \"${missing[@]}\"\n    printf '\\n'\n  fi\n\n  exit 1\nfi\n\necho \"Match successful\"\nexit 0",
+        "env" : {
+          "referenced_objectname" : "$referenced_objectname",
+          "referenced_state" : "$referenced_state",
+          "refby_object" : "$refby_objectname",
+          "refby_state" : "$refby_state"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

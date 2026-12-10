@@ -1,0 +1,94 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "CanWriteJob: regex file_spec restricts the check to matching files",
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "setup",
+        "label" : "setup"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "can-write",
+        "label" : "can-write"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup_safety"
+      }, {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "setup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nmkdir -p ./incoming/canwrite-regex-match\nfor f in a.txt c.txt; do echo content > ./incoming/canwrite-regex-match/$f; chmod 644 ./incoming/canwrite-regex-match/$f; done\necho content > ./incoming/canwrite-regex-match/b.log; chmod 644 ./incoming/canwrite-regex-match/b.log\nls -l ./incoming/canwrite-regex-match\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Directory with .txt and .log files",
+      "isNotRestartable" : false
+    },
+    "can-write" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.file.CanWriteJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "source_file" : "\"./incoming/canwrite-regex-match\"",
+          "file_spec" : "'.*\\.txt'",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "CanWriteJob: regex filters to writable .txt files only",
+      "documentationName" : "CanWriteJob",
+      "isNotRestartable" : false
+    },
+    "cleanup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\ncase './incoming/canwrite-regex-match' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-regex-match' ;; esac\nexit 0\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Remove test directory",
+      "isNotRestartable" : false
+    }
+  }
+}

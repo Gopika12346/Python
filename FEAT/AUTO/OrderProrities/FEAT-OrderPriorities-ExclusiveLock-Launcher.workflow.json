@@ -1,0 +1,113 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "Check order priority across exclusive locks",
+  "orderPreparation" : {
+    "parameters" : {
+      "workflow" : {
+        "type" : "String",
+        "default" : "\"FEAT-OrderPriorities-ExclusiveLock\""
+      },
+      "queue_file" : {
+        "type" : "String",
+        "default" : "'/tmp/FEAT-OrderPriorities-' ++ ${js7OrderId}"
+      },
+      "log_level" : {
+        "type" : "String",
+        "default" : "\"info\"",
+        "list" : [ "\"info\"", "\"debug\"", "\"trace\"" ]
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "add-orders",
+        "label" : "add-orders"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "600"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "check-results",
+        "label" : "check-results"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup-files",
+        "label" : "cleanup-files"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "add-orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-Low-1\\\",\\n        \\\"priority\\\": -20000,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": -20000,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-Low-2\\\",\\n        \\\"priority\\\": -20000,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": -20000,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-BelowNormal-1\\\",\\n        \\\"priority\\\": -10000,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": -10000,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now+2\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-BelowNormal-2\\\",\\n        \\\"priority\\\": -10000,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": -10000,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now+2\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-Normal-1\\\",\\n        \\\"priority\\\": 0,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": 0,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now+4\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-Normal-2\\\",\\n        \\\"priority\\\": 0,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": 0,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now+4\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-AboveNormal-1\\\",\\n        \\\"priority\\\": 10000,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": 10000,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now+6\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-AboveNormal-2\\\",\\n        \\\"priority\\\": 10000,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": 10000,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now+6\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-High-1\\\",\\n        \\\"priority\\\": 20000,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": 20000,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now+8\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"OrderPriorities-High-2\\\",\\n        \\\"priority\\\": 20000,\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"priority\\\": 20000,\\n          \\\"queue_file\\\": \\\"${queue_file}\\\"\\n        },\\n        \\\"scheduledFor\\\": \\\"now+8\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"5 orders added to workflow [${workflow}] by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "check-results" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"checking queue file: $QUEUE_FILE\"\ngrep 'lock-3' \"${QUEUE_FILE}\"\n\nhigh=$(grep 'lock-3' \"${QUEUE_FILE}\" | head -3 | grep '\\-High' | wc -l)\nif [ \"${high}\" -ne 2 ]\nthen\n  >&2 echo \"high priority orders didn't make it for first 3 order completions: found $high\"\nfi\n\nabove_normal=$(grep 'lock-3' \"${QUEUE_FILE}\" | head -5 | grep '\\-AboveNormal' | wc -l)\nif [ \"${above_normal}\" -ne 2 ]\nthen\n  >&2 echo \"AboveNormal priority orders didn't make it for first 5 order completions: found $above_normal\"\nfi\n\nnormal=$(grep 'lock-3' \"${QUEUE_FILE}\" | head -7 | grep '\\-Normal' | wc -l)\nif [ \"${normal}\" -ne 2 ]\nthen\n  >&2 echo \"Normal priority orders didn't make it for first 7 order completions: found $normal\"\nfi\n\nbelow_normal=$(grep 'lock-3' \"${QUEUE_FILE}\" | head -9 | grep '\\-BelowNormal' | wc -l)\nif [ \"${below_normal}\" -ne 2 ]\nthen\n  >&2 echo \"BelowNormal priority orders didn't make it for first 9 order completions: found $below_normal\"\nfi\n\nlow=$(grep 'lock-3' \"${QUEUE_FILE}\" | head -11 | grep '\\-Low' | wc -l)\nif [ \"${low}\" -ne 2 ]\nthen\n  >&2 echo \"Low priority orders didn't make it for first 11 order completions: found $low\"\nfi\n",
+        "env" : {
+          "QUEUE_FILE" : "$queue_file"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "cleanup-files" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\necho \"Queue file: ${QUEUE_FILE}\"\n\nif [ -f \"${QUEUE_FILE}\" ]\nthen\n  echo \"content of queue file: ${QUEUE_FILE}\"\n  cat \"${QUEUE_FILE}\"\n  rm -f \"${QUEUE_FILE}\"\nelse\n    >&2 echo \"Queue file not found: ${QUEUE_FILE}\"\nfi\n",
+        "env" : {
+          "QUEUE_FILE" : "$queue_file"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : true,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

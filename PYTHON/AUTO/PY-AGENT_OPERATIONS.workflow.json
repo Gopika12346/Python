@@ -1,0 +1,352 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Asia/Calcutta",
+  "instructions" : [ {
+    "TYPE" : "AddOrder",
+    "remainWhenTerminated" : false,
+    "forceJobAdmission" : false
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "cluster_agent",
+    "label" : "cluster_agent"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "subagent_clusters",
+    "label" : "subagent_clusters"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "disable_standalone_agents",
+    "label" : "disable_standalone_agents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "disable_subagents",
+    "label" : "disable_subagents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "enable_standalone_agents",
+    "label" : "enable_standalone_agents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "enable_subagents",
+    "label" : "enable_subagents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "export_agents",
+    "label" : "export_agents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "import_agents",
+    "label" : "import_agents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "revoke_cluster_agents",
+    "label" : "revoke_cluster_agents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "revoke_subagent_clusters",
+    "label" : "revoke_subagent_clusters"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_cluster_agents",
+    "label" : "store_cluster_agents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_standalone_agents",
+    "label" : "store_standalone_agents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_subagent_clusters",
+    "label" : "store_subagent_clusters"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_subagents",
+    "label" : "store_subagents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "reset_agents",
+    "label" : "reset_agents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "reset_subagent",
+    "label" : "reset_subagent"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "switchover_agent",
+    "label" : "switchover_agent"
+  } ],
+  "jobs" : {
+    "cluster_agent" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "subagent_clusters" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "disable_standalone_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "disable_subagents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "enable_standalone_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "enable_subagents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "export_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "import_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revoke_cluster_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "revoke_subagent_clusters" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_cluster_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_standalone_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_subagent_clusters" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_subagents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "reset_agents" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "reset_subagent" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "switchover_agent" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/opt/python3/venv/bin/python3\nimport js7\nimport os\n##!include agent_register_scriptinclude ",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}

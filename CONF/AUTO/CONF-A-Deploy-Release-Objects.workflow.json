@@ -1,0 +1,432 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "jobResourceNames" : [ "Test-AuthenticationSettings" ],
+  "instructions" : [ {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "URL-Job",
+            "label" : "URL-Job"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Login-Job",
+            "label" : "Login-Job"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deploy-Job",
+            "label" : "Deploy-Job"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Deployed-Objects",
+            "label" : "Check-Deployed-Objects"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($fileorder1_dep) != true || \ntoBoolean($notice1_dep) != true || \ntoBoolean($lock1_dep) != true || \ntoBoolean($jobresource1_dep) != true || \ntoBoolean($workflow1_dep) != true ||\ntoBoolean($fileorder2_dep) != true || \ntoBoolean($notice2_dep) != true || \ntoBoolean($lock2_dep) != true || \ntoBoolean($jobresource2_dep) != true ||\ntoBoolean($workflow2_dep) != true",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "\"Check-Deployed-Objects job failed\"",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Release-Job",
+            "label" : "Release-Job"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Releasable-Objects",
+            "label" : "Check-Releasable-Objects"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($includescripts1_rel) != true || \ntoBoolean($schedule1_rel) != true || \ntoBoolean($reports1_rel) != true || \ntoBoolean($calendar1_rel) != true || \ntoBoolean($jobtemplate1_rel) != true ||\ntoBoolean($includescripts2_rel) != true || \ntoBoolean($schedule2_rel) != true || \ntoBoolean($reports2_rel) != true || \ntoBoolean($calendar2_rel) != true || \ntoBoolean($jobtemplate2_rel) != true",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "\"Check-Releasable-Objects job failed\"",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Synchronize-Controller",
+            "label" : "Synchronize-Controller"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Synchronize-Database",
+            "label" : "Synchronize-Database"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Revoke-Job",
+            "label" : "Revoke-Job"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Revoked-Objects",
+            "label" : "Check-Revoked-Objects"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($fileorder1_dep) != false || \ntoBoolean($notice1_dep) != false || \ntoBoolean($lock1_dep) != false || \ntoBoolean($jobresource1_dep) != false || \ntoBoolean($workflow1_dep) != false ||\ntoBoolean($fileorder2_dep) != false || \ntoBoolean($notice2_dep) != false || \ntoBoolean($lock2_dep) != false || \ntoBoolean($jobresource2_dep) != false ||\ntoBoolean($workflow2_dep) != false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "\"Check-Revoked-Objects job failed\"",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Recall-Job",
+            "label" : "Recall-Job"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Recalled-Objects",
+            "label" : "Check-Recalled-Objects"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($includescripts1_rel) != false || \ntoBoolean($schedule1_rel) != false || \ntoBoolean($reports1_rel) != false || \ntoBoolean($calendar1_rel) != false || \ntoBoolean($jobtemplate1_rel) != false ||\ntoBoolean($includescripts2_rel) != false || \ntoBoolean($schedule2_rel) != false || \ntoBoolean($reports2_rel) != false || \ntoBoolean($calendar2_rel) != false || \ntoBoolean($jobtemplate2_rel) != false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "\"Check-Recalled-Objects job failed\"",
+                "outcome" : {
+                  "returnCode" : 0
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Logout-Job",
+            "label" : "Logout-Job"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "testcase failed",
+            "unsuccessful" : true
+          } ]
+        }
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "CONF-A-Resource-Lock"
+    } ]
+  } ],
+  "jobs" : {
+    "URL-Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\necho $JS7_API_SERVER_URL\necho \"URL=$JS7_API_SERVER_URL\" >> $JS7_RETURN_VALUES",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "Login-Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/authentication/login\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"Authorization\\\",\\n      \\\"value\\\": \\\"Basic cm9vdDpyb290\\\"\\n    }\\n  ],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"token\\\",\\n    \\\"path\\\": \\\".accessToken || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n            \\\"objectType\\\": \\\"LOCK\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n            \\\"objectType\\\": \\\"LOCK\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n            \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n            \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n          }\\n        }\\n      ]\\n    },\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Deployed-Objects" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/read/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"/Test/CONF/Dummy-Objects\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"workflow1_dep\\\",\\n    \\\"path\\\": \\\".workflows[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobresource1_dep\\\",\\n    \\\"path\\\": \\\".jobResources[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"lock1_dep\\\",\\n    \\\"path\\\": \\\".locks[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice1_dep\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"fileorder1_dep\\\",\\n    \\\"path\\\": \\\".fileOrderSources[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow2_dep\\\",\\n    \\\"path\\\": \\\".workflows[1].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobresource2_dep\\\",\\n    \\\"path\\\": \\\".jobResources[1].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"lock2_dep\\\",\\n    \\\"path\\\": \\\".locks[1].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice2_dep\\\",\\n    \\\"path\\\": \\\".noticeBoards[1].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"fileorder2_dep\\\",\\n    \\\"path\\\": \\\".fileOrderSources[1].deployed\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Release-Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"update\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"REPORT\\\",\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"REPORT\\\",\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Releasable-Objects" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/read/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"/Test/CONF/Dummy-Objects\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"jobtemplate1_rel\\\",\\n    \\\"path\\\": \\\".jobTemplates[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"calendar1_rel\\\",\\n    \\\"path\\\": \\\".calendars[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"reports1_rel\\\",\\n    \\\"path\\\": \\\".reports[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"schedule1_rel\\\",\\n    \\\"path\\\": \\\".schedules[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"includescripts1_rel\\\",\\n    \\\"path\\\": \\\".includeScripts[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobtemplate2_rel\\\",\\n    \\\"path\\\": \\\".jobTemplates[1].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"calendar2_rel\\\",\\n    \\\"path\\\": \\\".calendars[1].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"reports2_rel\\\",\\n    \\\"path\\\": \\\".reports[1].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"schedule2_rel\\\",\\n    \\\"path\\\": \\\".schedules[1].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"includescripts2_rel\\\",\\n    \\\"path\\\": \\\".includeScripts[1].released\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Synchronize-Controller" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/deployment/synchronize\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folder\\\": \\\"/Test/CONF/Dummy-Objects\\\",\\n    \\\"recursive\\\": true,\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_sync_controller\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Synchronize-Database" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/synchronize\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folder\\\": \\\"/Test/CONF/Dummy-Objects\\\",\\n    \\\"recursive\\\": false,\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_sync_database\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Revoke-Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/deployment/revoke\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"deployConfigurations\\\": [\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n          \\\"objectType\\\": \\\"WORKFLOW\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n          \\\"objectType\\\": \\\"WORKFLOW\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n          \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n          \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n          \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n          \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n          \\\"objectType\\\": \\\"LOCK\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n          \\\"objectType\\\": \\\"LOCK\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n          \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n        }\\n      },\\n      {\\n        \\\"configuration\\\": {\\n          \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n          \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n        }\\n      }\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"store\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Revoked-Objects" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/read/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"/Test/CONF/Dummy-Objects\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"workflow1_dep\\\",\\n    \\\"path\\\": \\\".workflows[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobresource1_dep\\\",\\n    \\\"path\\\": \\\".jobResources[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"lock1_dep\\\",\\n    \\\"path\\\": \\\".locks[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice1_dep\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"fileorder1_dep\\\",\\n    \\\"path\\\": \\\".fileOrderSources[0].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"workflow2_dep\\\",\\n    \\\"path\\\": \\\".workflows[1].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobresource2_dep\\\",\\n    \\\"path\\\": \\\".jobResources[1].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"lock2_dep\\\",\\n    \\\"path\\\": \\\".locks[1].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice2_dep\\\",\\n    \\\"path\\\": \\\".noticeBoards[1].deployed\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"fileorder2_dep\\\",\\n    \\\"path\\\": \\\".fileOrderSources[1].deployed\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Recall-Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/releasables/recall\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"keepOrders\\\": false,\\n    \\\"releasables\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n        \\\"objectType\\\": \\\"SCHEDULE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n        \\\"objectType\\\": \\\"SCHEDULE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\",\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\",\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"REPORT\\\",\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-1-CONF\\\"\\n      },\\n      {\\n        \\\"objectType\\\": \\\"REPORT\\\",\\n        \\\"path\\\": \\\"/Test/CONF/Dummy-Objects/Dummy-2-CONF\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Recalled-Objects" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/inventory/read/folder\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"/Test/CONF/Dummy-Objects\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"jobtemplate1_rel\\\",\\n    \\\"path\\\": \\\".jobTemplates[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"calendar1_rel\\\",\\n    \\\"path\\\": \\\".calendars[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"reports1_rel\\\",\\n    \\\"path\\\": \\\".reports[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"schedule1_rel\\\",\\n    \\\"path\\\": \\\".schedules[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"includescripts1_rel\\\",\\n    \\\"path\\\": \\\".includeScripts[0].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobtemplate2_rel\\\",\\n    \\\"path\\\": \\\".jobTemplates[1].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"calendar2_rel\\\",\\n    \\\"path\\\": \\\".calendars[1].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"reports2_rel\\\",\\n    \\\"path\\\": \\\".reports[1].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"schedule2_rel\\\",\\n    \\\"path\\\": \\\".schedules[1].released\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"includescripts2_rel\\\",\\n    \\\"path\\\": \\\".includeScripts[1].released\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Logout-Job" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"${URL}/joc/api/authentication/logout\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [\\n    {\\n      \\\"key\\\": \\\"x-access-token\\\",\\n      \\\"value\\\": \\\"$token\\\"\\n    }\\n  ],\\n  \\\"body\\\": {}\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a Web Service API",
+      "documentationName" : "RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

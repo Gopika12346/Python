@@ -1,0 +1,243 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "script" : {
+        "type" : "String",
+        "default" : "'#!/bin/bash\\necho String - \\\"${v1}\\\"\\necho Number - \\\"${v2}\\\"\\necho Boolean - \\\"${v3}\\\"\\necho Final - \\\"${v4}\\\"'"
+      },
+      "v1" : {
+        "type" : "String",
+        "default" : "'\\\"${v1}\\\"'"
+      },
+      "v2" : {
+        "type" : "String",
+        "default" : "'\\\"${v2}\\\"'"
+      },
+      "v3" : {
+        "type" : "String",
+        "default" : "'\\\"${v3}\\\"'"
+      },
+      "v4" : {
+        "type" : "String",
+        "default" : "'\\\"${v4}\\\"'"
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "VAR-JobResource" ],
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Revert_changes",
+        "label" : "Revert_changes"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Revert_changes_1",
+        "label" : "Revert_changes_1"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-workflow1",
+        "label" : "Deploy-workflow1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-workflow2",
+        "label" : "Deploy-workflow2"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add_order",
+        "label" : "Add_order"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "2"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Get-History-workflow1",
+        "label" : "Get-History-workflow1"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Get-History-workflow2",
+        "label" : "Get-History-workflow2"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "Revert_changes" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        },\\n        {\\n          \\\"TYPE\\\": \\\"AddOrder\\\",\\n          \\\"workflowName\\\": \\\"VAR-Addhoc-instruction-2\\\",\\n          \\\"arguments\\\": {\\n            \\\"v1\\\": \\\"\\\\\\\"v1-value\\\\\\\"\\\",\\n            \\\"v2\\\": \\\"0\\\",\\n            \\\"v3\\\": \\\"${v3}\\\",\\n            \\\"v5\\\": [\\n              {\\n                \\\"v5_1\\\": \\\"\\\\\\\"v5-1_value\\\\\\\"\\\",\\n                \\\"v5_2\\\": 0,\\n                \\\"v5_3\\\": false\\n              }\\n            ],\\n            \\\"v6\\\": {\\n              \\\"v6_1\\\": \\\"\\\\\\\"v6-1_value\\\\\\\"\\\",\\n              \\\"v6_2\\\": 0,\\n              \\\"v6_3\\\": false\\n            }\\n          },\\n          \\\"remainWhenTerminated\\\": false,\\n          \\\"forceJobAdmission\\\": false,\\n          \\\"label\\\": \\\"AddOrder_instruction\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"${script}\\\",\\n            \\\"v1Compatible\\\": false,\\n            \\\"env\\\": {\\n              \\\"v1\\\": \\\"${v1}\\\",\\n              \\\"v2\\\": \\\"${v2}\\\",\\n              \\\"v3\\\": \\\"${v3}\\\",\\n              \\\"v4\\\": \\\"${v4}\\\"\\n            }\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {\\n        \\\"parameters\\\": {\\n          \\\"v1\\\": {\\n            \\\"type\\\": \\\"String\\\",\\n            \\\"default\\\": \\\"\\\\\\\"v1-value\\\\\\\"\\\"\\n          },\\n          \\\"v2\\\": {\\n            \\\"type\\\": \\\"Number\\\",\\n            \\\"default\\\": \\\"0\\\"\\n          },\\n          \\\"v3\\\": {\\n            \\\"type\\\": \\\"Boolean\\\",\\n            \\\"default\\\": \\\"false\\\"\\n          },\\n          \\\"v4\\\": {\\n            \\\"final\\\": \\\"\\\\\\\"final\\\\\\\"\\\"\\n          },\\n          \\\"v5\\\": {\\n            \\\"type\\\": \\\"List\\\",\\n            \\\"listParameters\\\": {\\n              \\\"v5_1\\\": {\\n                \\\"type\\\": \\\"String\\\",\\n                \\\"default\\\": \\\"v5-1_value\\\"\\n              },\\n              \\\"v5_2\\\": {\\n                \\\"type\\\": \\\"Number\\\",\\n                \\\"default\\\": 0\\n              },\\n              \\\"v5_3\\\": {\\n                \\\"type\\\": \\\"Boolean\\\",\\n                \\\"default\\\": false\\n              }\\n            }\\n          },\\n          \\\"v6\\\": {\\n            \\\"type\\\": \\\"Map\\\",\\n            \\\"listParameters\\\": {\\n              \\\"v6_1\\\": {\\n                \\\"type\\\": \\\"String\\\",\\n                \\\"default\\\": \\\"v6-1_value\\\"\\n              },\\n              \\\"v6_2\\\": {\\n                \\\"type\\\": \\\"Number\\\",\\n                \\\"default\\\": 0\\n              },\\n              \\\"v6_3\\\": {\\n                \\\"type\\\": \\\"Boolean\\\",\\n                \\\"default\\\": false\\n              }\\n            }\\n          }\\n        },\\n        \\\"allowUndeclared\\\": false\\n      },\\n      \\\"jobResourceNames\\\": [\\n        \\\"VAR-JobResource\\\"\\n      ],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"/Test/VAR/VAR-Addhoc-instruction-1\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "v1" : "$v1",
+          "v2" : "$v2",
+          "v3" : "$v3",
+          "v4" : "$v4"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Revert_changes_1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"configuration\\\": {\\n      \\\"instructions\\\": [\\n        {\\n          \\\"TYPE\\\": \\\"Execute.Named\\\",\\n          \\\"jobName\\\": \\\"job\\\",\\n          \\\"label\\\": \\\"job\\\"\\n        }\\n      ],\\n      \\\"jobs\\\": {\\n        \\\"job\\\": {\\n          \\\"agentName\\\": \\\"primaryAgent\\\",\\n          \\\"withSubagentClusterIdExpr\\\": false,\\n          \\\"executable\\\": {\\n            \\\"TYPE\\\": \\\"ShellScriptExecutable\\\",\\n            \\\"script\\\": \\\"${script}\\\",\\n            \\\"env\\\": {\\n              \\\"v1\\\": \\\"$v1\\\",\\n              \\\"v2\\\": \\\"$v2\\\",\\n              \\\"v3\\\": \\\"$v3\\\",\\n              \\\"v4\\\": \\\"$v4\\\"\\n            },\\n            \\\"v1Compatible\\\": false\\n          },\\n          \\\"skipIfNoAdmissionForOrderDay\\\": false,\\n          \\\"killAtEndOfAdmissionPeriod\\\": false,\\n          \\\"parallelism\\\": 1,\\n          \\\"graceTimeout\\\": 1,\\n          \\\"failOnErrWritten\\\": false,\\n          \\\"warnOnErrWritten\\\": false,\\n          \\\"isNotRestartable\\\": false\\n        }\\n      },\\n      \\\"orderPreparation\\\": {\\n        \\\"parameters\\\": {\\n          \\\"v1\\\": {\\n            \\\"type\\\": \\\"String\\\"\\n          },\\n          \\\"v2\\\": {\\n            \\\"type\\\": \\\"Number\\\"\\n          },\\n          \\\"v3\\\": {\\n            \\\"type\\\": \\\"Boolean\\\"\\n          },\\n          \\\"v4\\\": {\\n            \\\"final\\\": \\\"\\\\\\\"final\\\\\\\"\\\"\\n          },\\n          \\\"v5\\\": {\\n            \\\"type\\\": \\\"List\\\",\\n            \\\"listParameters\\\": {\\n              \\\"v5_1\\\": {\\n                \\\"type\\\": \\\"String\\\"\\n              },\\n              \\\"v5_2\\\": {\\n                \\\"type\\\": \\\"Number\\\" \\n              },\\n              \\\"v5_3\\\": {\\n                \\\"type\\\": \\\"Boolean\\\"\\n              }\\n            }\\n          },\\n          \\\"v6\\\": {\\n            \\\"type\\\": \\\"Map\\\",\\n            \\\"listParameters\\\": {\\n              \\\"v6_1\\\": {\\n                \\\"type\\\": \\\"String\\\"\\n              },\\n              \\\"v6_2\\\": {\\n                \\\"type\\\": \\\"Number\\\"\\n              },\\n              \\\"v6_3\\\": {\\n                \\\"type\\\": \\\"Boolean\\\"\\n              }\\n            }\\n          }\\n        },\\n        \\\"allowUndeclared\\\": false\\n      },\\n      \\\"jobResourceNames\\\": [\\n        \\\"VAR-JobResource\\\"\\n      ],\\n      \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n    },\\n    \\\"path\\\": \\\"/Test/VAR/VAR-Addhoc-instruction-2\\\",\\n    \\\"valid\\\": true,\\n    \\\"objectType\\\": \\\"WORKFLOW\\\"\\n  }\\n}\"",
+          "v1" : "$v1",
+          "v2" : "$v2",
+          "v3" : "$v3",
+          "v4" : "$v4"
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-workflow1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"deployConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/VAR/VAR-Addhoc-instruction-1\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy1\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add_order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"testsuite\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/VAR/VAR-Addhoc-instruction-1\\\",\\n        \\\"orderName\\\": \\\"VAR-Addhoc-instruction-1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"priority\\\": 0,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"v5\\\": [\\n            {\\n              \\\"v5_1\\\": \\\"v5-1_value\\\",\\n              \\\"v5_2\\\": 0,\\n              \\\"v5_3\\\": false\\n            }\\n          ],\\n          \\\"v6\\\": {\\n            \\\"v6_1\\\": \\\"v6-1_value\\\",\\n            \\\"v6_2\\\": 0,\\n            \\\"v6_3\\\": false\\n          }\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"orderId_workflow1\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-workflow2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"deployConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/VAR/VAR-Addhoc-instruction-2\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy2\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-History-workflow1" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"VAR-Addhoc-instruction-1\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 1\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order1_v6_1\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v6.\\\\\\\"v6_1\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order1_v6_2\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v6.\\\\\\\"v6_2\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order1_v6_3\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v6.\\\\\\\"v6_3\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order1_v5_1\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v5 | .[] | .\\\\\\\"v5_1\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order1_v5_2\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v5 | .[] | .\\\\\\\"v5_2\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order1_v5_3\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v5 | .[] | .\\\\\\\"v5_3\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order1_v1\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v1\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order1_v2\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v2\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order1_v3\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v3\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order1_v4\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v4\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-History-workflow2" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"VAR-Addhoc-instruction-2\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 1\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order2_v6_1\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v6.\\\\\\\"v6_1\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order2_v6_2\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v6.\\\\\\\"v6_2\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order2_v6_3\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v6.\\\\\\\"v6_3\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order2_v5_1\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v5 | .[] | .\\\\\\\"v5_1\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order2_v5_2\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v5 | .[] | .\\\\\\\"v5_2\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order2_v5_3\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v5 | .[] | .\\\\\\\"v5_3\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order2_v1\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v1\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order2_v2\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v2\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order2_v3\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v3\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order2_v4\\\",\\n    \\\"path\\\": \\\".history[0].arguments.v4\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    }
+  }
+}

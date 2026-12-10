@@ -1,0 +1,85 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "orderPreparation" : {
+    "parameters" : {
+      "file" : {
+        "type" : "String",
+        "default" : "\"*\""
+      }
+    },
+    "allowUndeclared" : false
+  },
+  "jobResourceNames" : [ "EXP-JobResource-02-level-1.1.1" ],
+  "instructions" : [ {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "ConsumeNotices",
+        "noticeBoardNames" : "'EXP-NoticeBoard-02-level-1.1.1'",
+        "subworkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "job1",
+            "label" : "job1"
+          } ]
+        },
+        "whenNotAnnounced" : "Wait"
+      }, {
+        "TYPE" : "PostNotices",
+        "noticeBoardNames" : [ "EXP-NoticeBoard-01-level-1.1.1" ]
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "EXP-ResourceLock-02-level-1.1.1",
+      "count" : 2
+    } ]
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "cleanup-test-data",
+    "label" : "cleanup-test-data"
+  } ],
+  "jobs" : {
+    "job1" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\n##!include EXP-ScriptInclude-02-level-1.1.1\n\necho \"VAR_1 = $VAR_1\"\necho \"VAR_2 = $VAR_2\"\n\nsleep 1",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "jobTemplate" : {
+        "name" : "EXP-JobTemplate-02-level-1.1.1",
+        "hash" : "ff5689eac3dc9ca6692e56e7346b3ea6a101dd976f7fff63dbad87b27897481b"
+      },
+      "jobResourceNames" : [ "EXP-JobResource-02-level-1.1.1" ],
+      "isNotRestartable" : true
+    },
+    "cleanup-test-data" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\n\nif [ ! \"${FILE}\" = \"*\" ] && [ -f \"${FILE}\" ]\nthen\n  rm -f \"${FILE}\"\nfi\n",
+        "env" : {
+          "FILE" : "$file"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 100,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    }
+  }
+}
