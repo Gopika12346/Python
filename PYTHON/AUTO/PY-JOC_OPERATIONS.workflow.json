@@ -93,7 +93,7 @@
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \naudit_log = js7.model.AuditLog(\n    comment=\"Updating global JOC settings\",\n    time_spent=5\n)\nsettings_file = Path(\n    os.environ[\"GLOBAL_SETTINGS_FILE\"]\n)\n\nwith settings_file.open(\"r\", encoding=\"utf-8\") as f:\n    payload = json.load(f)\n\nok = client.joc.manage.store_settings(\n    payload=payload,\n    audit_log=audit_log\n)\n\nprint(ok)\nPYEOF\n",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport json\nfrom pathlib import Path\n##!include agent_register_scriptinclude\naudit_log = js7.model.AuditLog(\n    comment=\"Updating global JOC settings\",\n    time_spent=5\n)\nsettings_file = Path(\n    os.environ[\"GLOBAL_SETTINGS_FILE\"]\n)\n\nwith settings_file.open(\"r\", encoding=\"utf-8\") as f:\n    payload = json.load(f)\n\nok = client.joc.manage.store_settings(\n    payload=payload,\n    audit_log=audit_log\n)\n\nprint(ok)\nPYEOF\n",
         "env" : {
           "python_bin" : "$python_bin"
         },
@@ -250,6 +250,9 @@
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
         "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \nok=client.joc.operate.switch_over(\n    controller_id=os.environ.get(\"JS7_CONTROLLER_ID\")\n)\nprint(ok)\nPYEOF",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
         "v1Compatible" : false
       },
       "skipIfNoAdmissionForOrderDay" : false,
