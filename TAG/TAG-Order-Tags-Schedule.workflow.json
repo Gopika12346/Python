@@ -9,7 +9,7 @@
   } ],
   "jobs" : {
     "job" : {
-      "agentName" : "primaryAgent",
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",

@@ -13,78 +13,86 @@
   },
   "jobResourceNames" : [ "add_order" ],
   "instructions" : [ {
-    "TYPE" : "Execute.Named",
-    "jobName" : "install_python_modules",
-    "label" : "install_python_modules"
-  }, {
-    "TYPE" : "Try",
-    "try" : {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
       "instructions" : [ {
         "TYPE" : "Execute.Named",
-        "jobName" : "store_configuration",
-        "label" : "store_configuration"
+        "jobName" : "install_python_modules",
+        "label" : "install_python_modules"
       }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "add_order",
-        "label" : "add_order"
-      }, {
-        "TYPE" : "If",
-        "predicate" : "variable(\"order_id_shell\", default=\"\")!= \"\"",
-        "then" : {
+        "TYPE" : "Try",
+        "try" : {
           "instructions" : [ {
-            "TYPE" : "Sleep",
-            "duration" : "2"
+            "TYPE" : "Execute.Named",
+            "jobName" : "store_configuration",
+            "label" : "store_configuration"
           }, {
             "TYPE" : "Execute.Named",
-            "jobName" : "confirm-orders",
-            "label" : "confirm-orders"
+            "jobName" : "add_order",
+            "label" : "add_order"
           }, {
-            "TYPE" : "Sleep",
-            "duration" : "2"
-          }, {
-            "TYPE" : "Execute.Named",
-            "jobName" : "suspend_order",
-            "label" : "suspend_order"
-          }, {
-            "TYPE" : "Sleep",
-            "duration" : "2"
-          }, {
-            "TYPE" : "Execute.Named",
-            "jobName" : "resume_order",
-            "label" : "resume_order"
-          }, {
-            "TYPE" : "Sleep",
-            "duration" : "2"
-          }, {
-            "TYPE" : "Execute.Named",
-            "jobName" : "cancel_order",
-            "label" : "cancel_order"
-          }, {
-            "TYPE" : "Execute.Named",
-            "jobName" : "get_order",
-            "label" : "get_order"
-          }, {
-            "TYPE" : "Execute.Named",
-            "jobName" : "get_order_history",
-            "label" : "get_order_history"
-          }, {
-            "TYPE" : "Execute.Named",
-            "jobName" : "remove_configuration",
-            "label" : "remove_configuration"
+            "TYPE" : "If",
+            "predicate" : "variable(\"order_id_shell\", default=\"\")!= \"\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Sleep",
+                "duration" : "2"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "confirm-orders",
+                "label" : "confirm-orders"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "2"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "suspend_order",
+                "label" : "suspend_order"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "2"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "resume_order",
+                "label" : "resume_order"
+              }, {
+                "TYPE" : "Sleep",
+                "duration" : "2"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "cancel_order",
+                "label" : "cancel_order"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "get_order",
+                "label" : "get_order"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "get_order_history",
+                "label" : "get_order_history"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "remove_configuration",
+                "label" : "remove_configuration"
+              } ]
+            },
+            "else" : {
+              "instructions" : [ {
+                "TYPE" : "Finish"
+              } ]
+            }
           } ]
         },
-        "else" : {
+        "catch" : {
           "instructions" : [ {
             "TYPE" : "Finish"
           } ]
         }
       } ]
     },
-    "catch" : {
-      "instructions" : [ {
-        "TYPE" : "Finish"
-      } ]
-    }
+    "demands" : [ {
+      "lockName" : "PY-Lock"
+    } ]
   } ],
   "jobs" : {
     "install_python_modules" : {

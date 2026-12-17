@@ -68,7 +68,7 @@
           } ]
         },
         "maxTries" : 10,
-        "retryDelays" : [ 5 ]
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
         "jobName" : "Add-Order",
@@ -101,7 +101,7 @@
           } ]
         },
         "maxTries" : 10,
-        "retryDelays" : [ 5 ]
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
         "jobName" : "Store-Original",
@@ -155,7 +155,7 @@
           } ]
         },
         "maxTries" : 10,
-        "retryDelays" : [ 5 ]
+        "retryDelays" : [ 10 ]
       } ]
     },
     "catch" : {
@@ -208,6 +208,28 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
+    "Add-Order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/VAR-Rename-List-variables\\\",\\n        \\\"orderName\\\": \\\"\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"priority\\\": 0,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"list1_renamed\\\": [\\n            {\\n              \\\"entry1_renamed\\\": \\\"value1\\\",\\n              \\\"entry2_renamed\\\": \\\"value2\\\"\\n            }\\n          ]\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
     "Deploy-Renamed" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
@@ -246,28 +268,6 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "documentationName" : "JS7RESTClientJob",
-      "isNotRestartable" : false
-    },
-    "Add-Order" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/VAR-Rename-List-variables\\\",\\n        \\\"orderName\\\": \\\"\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"priority\\\": 0,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"list1_renamed\\\": [\\n            {\\n              \\\"entry1_renamed\\\": \\\"value1\\\",\\n              \\\"entry2_renamed\\\": \\\"value2\\\"\\n            }\\n          ]\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 1,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "title" : "Send Requst to a JOC API",
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },

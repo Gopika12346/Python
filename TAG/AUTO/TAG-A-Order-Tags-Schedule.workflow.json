@@ -2,147 +2,315 @@
   "TYPE" : "Workflow",
   "version" : "1.9.2",
   "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "tag_folder" : {
+        "type" : "String",
+        "default" : "\"/Test/TAG\""
+      }
+    },
+    "allowUndeclared" : false
+  },
   "jobResourceNames" : [ "Test-AuthenticationSettings" ],
   "instructions" : [ {
-    "TYPE" : "Try",
-    "try" : {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Add-workflow-tags",
-        "label" : "Add-workflow-tags"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Deploy",
-        "label" : "Deploy"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Release-Schedule",
-        "label" : "Release-Schedule"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Get-Order-Id",
-        "label" : "Get-Order-Id"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Let-run-order",
-        "label" : "Let-run-order"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Check-Order-Tag",
-        "label" : "Check-Order-Tag"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Daily-Plan-Orders-Tag",
-        "label" : "Daily-Plan-Orders-Tag"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Daily-Plan-Workflow-Tag",
-        "label" : "Daily-Plan-Workflow-Tag"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "If",
-        "predicate" : "$tag_name != '\"Order-A-Tag-Schedule\"'",
-        "then" : {
+        "TYPE" : "Try",
+        "try" : {
           "instructions" : [ {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Pre-Recall-Schedule",
+                "label" : "Pre-Recall-Schedule"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ ]
+            }
+          }, {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Pre-Delete-Workflow-Tag",
+                "label" : "Pre-Delete-Workflow-Tag"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Read-Original-Workflow-Tags",
+            "label" : "Read-Original-Workflow-Tags"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Add-Workflow-Tag",
+            "label" : "Add-Workflow-Tag"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deploy-Workflow",
+            "label" : "Deploy-Workflow"
+          }, {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Workflow-Deployed",
+                "label" : "Check-Workflow-Deployed"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "toNumber($wf_deployed) != 1",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Fail",
+                    "message" : "'Workflow TAG-Order-Tags-Schedule not IN_SYNC with the Controller, state ' ++ ${wf_state}",
+                    "outcome" : {
+                      "returnCode" : 1
+                    },
+                    "uncatchable" : false
+                  } ]
+                }
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Retry"
+              } ]
+            },
+            "maxTries" : 20,
+            "retryDelays" : [ 5 ]
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Release-Schedule",
+            "label" : "Release-Schedule"
+          }, {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Get-Planned-Order",
+                "label" : "Get-Planned-Order"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "toNumber($planned_count) < 1",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Fail",
+                    "message" : "'No order of schedule TAG-Order-Tags-Schedule in the daily plan for ' ++ ${plan_date} ++ ' after release'",
+                    "outcome" : {
+                      "returnCode" : 1
+                    },
+                    "uncatchable" : false
+                  } ]
+                }
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Retry"
+              } ]
+            },
+            "maxTries" : 20,
+            "retryDelays" : [ 5 ]
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Order-Tag-List",
+            "label" : "Check-Order-Tag-List"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($otag_listed) < 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'/tags/order does not list Order-A-Tag-Schedule from schedule TAG-Order-Tags-Schedule (count [' ++ ${otag_listed} ++ '])'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Let-Run-Order",
+                "label" : "Let-Run-Order"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Retry"
+              } ]
+            },
+            "maxTries" : 20,
+            "retryDelays" : [ 5 ]
+          }, {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Order-History",
+                "label" : "Check-Order-History"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "toNumber($history_tag_count) != 1",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Fail",
+                    "message" : "'Order history of ' ++ ${order_id} ++ ': tag Order-A-Tag-Schedule found [' ++ ${history_tag_count} ++ '] times, expected 1'",
+                    "outcome" : {
+                      "returnCode" : 1
+                    },
+                    "uncatchable" : false
+                  } ]
+                }
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Retry"
+              } ]
+            },
+            "maxTries" : 20,
+            "retryDelays" : [ 5 ]
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Daily-Plan-Order-Tag",
+            "label" : "Check-Daily-Plan-Order-Tag"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($dp_order_found) != 1 || toNumber($dp_order_tag) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Daily plan filter orderTags Order-A-Tag-Schedule: order ' ++ ${order_id} ++ ' found [' ++ ${dp_order_found} ++ '], tag [' ++ ${dp_order_tag} ++ ']'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Daily-Plan-Workflow-Tag",
+            "label" : "Check-Daily-Plan-Workflow-Tag"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($dp_wf_found) != 1 || toNumber($dp_wf_tag) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Daily plan filter workflowTags Workflow-Tag-Schedule (known issue JOC-2344): order found [' ++ ${dp_wf_found} ++ '], workflow tag [' ++ ${dp_wf_tag} ++ ']'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Recall-Schedule",
+            "label" : "Recall-Schedule"
+          }, {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-No-Open-Orders",
+                "label" : "Check-No-Open-Orders"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "toNumber($open_orders) != 0",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Fail",
+                    "message" : "'Schedule recalled but [' ++ ${open_orders} ++ '] planned/submitted orders remain for ' ++ ${plan_date}",
+                    "outcome" : {
+                      "returnCode" : 1
+                    },
+                    "uncatchable" : false
+                  } ]
+                }
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Retry"
+              } ]
+            },
+            "maxTries" : 20,
+            "retryDelays" : [ 5 ]
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Restore-Workflow-Tags",
+            "label" : "Restore-Workflow-Tags"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Workflow-Tag",
+            "label" : "Delete-Workflow-Tag"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Revert",
+            "label" : "Check-Revert"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Revert-Global",
+            "label" : "Check-Revert-Global"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$wf_tags_after != $wf_tags_orig_sorted || toNumber($wtag_left) != 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Revert incomplete - workflow tags before ' ++ ${wf_tags_orig_sorted} ++ ' after ' ++ ${wf_tags_after} ++ ', Workflow-Tag-Schedule left in /tags [' ++ ${wtag_left} ++ ']'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Recall-Schedule-On-Failure",
+                "label" : "Recall-Schedule-On-Failure"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ ]
+            }
+          }, {
             "TYPE" : "Finish",
-            "message" : "Check-Order-Tag Job failed",
+            "message" : "Testcase failed - see the Fail message above in the order log",
             "unsuccessful" : true
           } ]
         }
-      }, {
-        "TYPE" : "If",
-        "predicate" : "$workflow_tag_name != '\"Workflow-Tag-Schedule\"'",
-        "then" : {
-          "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Daily-Plan-Workflow-Tag Job failed",
-            "unsuccessful" : true
-          } ]
-        }
-      }, {
-        "TYPE" : "If",
-        "predicate" : "$dailyplan_tag_name != '\"Order-A-Tag-Schedule\"'",
-        "then" : {
-          "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Daily-Plan-Orders-Tag Job failed",
-            "unsuccessful" : true
-          } ]
-        }
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Recall-Schedule_copy_1",
-        "label" : "Recall-Schedule_copy_1"
       } ]
     },
-    "catch" : {
-      "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Recall-Schedule",
-        "label" : "Recall-Schedule"
-      }, {
-        "TYPE" : "Finish",
-        "message" : "testcase failed",
-        "unsuccessful" : true
-      } ]
-    }
+    "demands" : [ {
+      "lockName" : "TAG-Resource-Lock"
+    } ]
   } ],
   "jobs" : {
-    "Recall-Schedule" : {
-      "agentName" : "primaryAgent",
+    "Recall-Schedule-On-Failure" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [],\\n    \\\"keepOrders\\\": false,\\n    \\\"releasables\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"TAG_Order_Tags_Schedule\\\"\\n      }\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 1,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "title" : "Send Requst to a JOC API",
-      "documentationName" : "JS7RESTClientJob",
-      "isNotRestartable" : false
-    },
-    "Add-workflow-tags" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"tags\\\": [\\n      \\\"Workflow-Tag-Schedule\\\"\\n    ],\\n    \\\"path\\\": \\\"TAG_Order_Tags_Schedule\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_add\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Order-Tags-Schedule: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [],\\n    \\\"keepOrders\\\": false,\\n    \\\"releasables\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"${tag_folder}/TAG-Order-Tags-Schedule\\\"\\n      }\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -155,16 +323,122 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Deploy" : {
-      "agentName" : "primaryAgent",
+    "Pre-Recall-Schedule" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/TAG/TAG_Order_Tags_Schedule\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Order-Tags-Schedule: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [],\\n    \\\"keepOrders\\\": false,\\n    \\\"releasables\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"${tag_folder}/TAG-Order-Tags-Schedule\\\"\\n      }\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Pre-Delete-Workflow-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Order-Tags-Schedule: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"tags\\\": [\\n      \\\"Workflow-Tag-Schedule\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Read-Original-Workflow-Tags" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Order-Tags-Schedule\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_tags_orig\\\",\\n    \\\"path\\\": \\\"(.tags // []) - [\\\\\\\"Workflow-Tag-Schedule\\\\\\\"]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_tags_orig_sorted\\\",\\n    \\\"path\\\": \\\"(.tags // []) - [\\\\\\\"Workflow-Tag-Schedule\\\\\\\"] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_tags_test\\\",\\n    \\\"path\\\": \\\"((.tags // []) - [\\\\\\\"Workflow-Tag-Schedule\\\\\\\"]) + [\\\\\\\"Workflow-Tag-Schedule\\\\\\\"]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"plan_date\\\",\\n    \\\"path\\\": \\\".deliveryDate | strptime(\\\\\\\"yyyy-MM-dd\\\\\\\") | strftime(\\\\\\\"yyyy-MM-dd\\\\\\\") || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Workflow-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Order-Tags-Schedule: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"path\\\": \\\"TAG-Order-Tags-Schedule\\\",\\n    \\\"tags\\\": ${wf_tags_test}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-Workflow" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Order-Tags-Schedule: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${tag_folder}/TAG-Order-Tags-Schedule\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Workflow-Deployed" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${tag_folder}/TAG-Order-Tags-Schedule\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_deployed\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select((.path | split(\\\\\\\"/\\\\\\\") | last) == \\\\\\\"TAG-Order-Tags-Schedule\\\\\\\" and .state._text == \\\\\\\"IN_SYNC\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_state\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | ((.state._text // .state // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -178,15 +452,14 @@
       "isNotRestartable" : false
     },
     "Release-Schedule" : {
-      "agentName" : "primaryAgent",
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"/Test/TAG/TAG_Order_Tags_Schedule\\\"\\n      }\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_release\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\\"endpoint\\\":\\\"/inventory/release\\\",\\\"method\\\":\\\"POST\\\",\\\"headers\\\":[],\\\"body\\\":{\\\"auditLog\\\":{\\\"comment\\\":\\\"TAG-A-Order-Tags-Schedule: ${js7WorkflowPath}\\\"},\\\"includeLate\\\":false,\\\"addOrdersDateFrom\\\":\\\"now\\\",\\\"update\\\":[{\\\"objectType\\\":\\\"SCHEDULE\\\",\\\"path\\\":\\\"${tag_folder}/TAG-Order-Tags-Schedule\\\"},{\\\"objectType\\\":\\\"WORKINGDAYSCALENDAR\\\",\\\"path\\\":\\\"${tag_folder}/TAG-Calendar\\\"}]}}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -195,20 +468,20 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "Send Requst to a JOC API",
+      "title" : "Send Request to a JOC API",
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Get-Order-Id" : {
-      "agentName" : "primaryAgent",
+    "Get-Planned-Order" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"TAG_Order_Tags_Schedule\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_Id\\\",\\n    \\\"path\\\": \\\".orders[0].orderId || -r\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/daily_plan/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"dailyPlanDateFrom\\\": \\\"${plan_date}\\\",\\n    \\\"dailyPlanDateTo\\\": \\\"${plan_date}\\\",\\n    \\\"schedulePaths\\\": [\\n      \\\"TAG-Order-Tags-Schedule\\\"\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"planned_count\\\",\\n    \\\"path\\\": \\\"(.plannedOrderItems // []) | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_id\\\",\\n    \\\"path\\\": \\\".plannedOrderItems[0].orderId || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"planned_states\\\",\\n    \\\"path\\\": \\\"[(.plannedOrderItems // [])[] | .state._text // \\\\\\\"n/a\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -217,20 +490,20 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "Send Requst to a JOC API",
+      "title" : "Send Request to a JOC API",
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Let-run-order" : {
-      "agentName" : "primaryAgent",
+    "Check-Order-Tag-List" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/continue\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_Id}\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_run_successfully\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags/order\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"otag_listed\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"Order-A-Tag-Schedule\\\\\\\")] | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -239,40 +512,19 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "Send Requst to a JOC API",
+      "title" : "Send Request to a JOC API",
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Check-Order-Tag" : {
-      "agentName" : "primaryAgent",
+    "Let-Run-Order" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"TAG_Order_Tags_Schedule\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 1\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"tag_name\\\",\\n    \\\"path\\\": \\\".history[0].tags[0]\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "isNotRestartable" : false
-    },
-    "Daily-Plan-Orders-Tag" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/daily_plan/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"testsuite\\\"\\n    ],\\n    \\\"limit\\\": 5000,\\n    \\\"workflowPaths\\\": [\\n      \\\"TAG_Order_Tags_Schedule\\\"\\n    ],\\n    \\\"states\\\": [\\n      \\\"SUBMITTED\\\"\\n    ],\\n    \\\"dailyPlanDateFrom\\\": \\\"2025-11-12\\\",\\n    \\\"dailyPlanDateTo\\\": \\\"2028-11-11\\\",\\n    \\\"orderTags\\\": [\\n      \\\"Order-A-Tag-Schedule\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"dailyplan_tag_name\\\",\\n    \\\"path\\\": \\\".plannedOrderItems[0].tags[0]\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/continue\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id}\\\"\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -281,20 +533,20 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "Send Requst to a JOC API",
+      "title" : "Send Request to a JOC API",
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Daily-Plan-Workflow-Tag" : {
-      "agentName" : "primaryAgent",
+    "Check-Order-History" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/daily_plan/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"testsuite\\\"\\n    ],\\n    \\\"limit\\\": 5000,\\n    \\\"workflowPaths\\\": [\\n      \\\"TAG_Order_Tags_Schedule\\\"\\n    ],\\n    \\\"states\\\": [\\n      \\\"SUBMITTED\\\"\\n    ],\\n    \\\"dailyPlanDateFrom\\\": \\\"2025-11-12\\\",\\n    \\\"dailyPlanDateTo\\\": \\\"2028-11-11\\\",\\n    \\\"workflowTags\\\": [\\n      \\\"Workflow-Tag-Schedule\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"workflow_tag_name\\\",\\n    \\\"path\\\": \\\".workflowTagsPerWorkflow.TAG_Order_Tags_Schedule[0]\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"TAG-Order-Tags-Schedule\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 20\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"history_tag_count\\\",\\n    \\\"path\\\": \\\"[(([.history[] | select(.orderId == \\\\\\\"${order_id}\\\\\\\")][0].tags) // [])[] | select(. == \\\\\\\"Order-A-Tag-Schedule\\\\\\\")] | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -303,20 +555,20 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "Send Requst to a JOC API",
+      "title" : "Send Request to a JOC API",
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Recall-Schedule_copy_1" : {
-      "agentName" : "primaryAgent",
+    "Check-Daily-Plan-Order-Tag" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [],\\n    \\\"keepOrders\\\": false,\\n    \\\"releasables\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"TAG_Order_Tags_Schedule\\\"\\n      }\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/daily_plan/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"dailyPlanDateFrom\\\": \\\"${plan_date}\\\",\\n    \\\"dailyPlanDateTo\\\": \\\"${plan_date}\\\",\\n    \\\"schedulePaths\\\": [\\n      \\\"TAG-Order-Tags-Schedule\\\"\\n    ],\\n    \\\"limit\\\": 5000,\\n    \\\"orderTags\\\": [\\n      \\\"Order-A-Tag-Schedule\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"dp_order_found\\\",\\n    \\\"path\\\": \\\"[(.plannedOrderItems // [])[] | select(.orderId == \\\\\\\"${order_id}\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"dp_order_tag\\\",\\n    \\\"path\\\": \\\"[(.plannedOrderItems // [])[] | select(.orderId == \\\\\\\"${order_id}\\\\\\\")] | [.[] | (.tags // [])[] | select(. == \\\\\\\"Order-A-Tag-Schedule\\\\\\\")] | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -325,7 +577,158 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "Send Requst to a JOC API",
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Daily-Plan-Workflow-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/daily_plan/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"dailyPlanDateFrom\\\": \\\"${plan_date}\\\",\\n    \\\"dailyPlanDateTo\\\": \\\"${plan_date}\\\",\\n    \\\"schedulePaths\\\": [\\n      \\\"TAG-Order-Tags-Schedule\\\"\\n    ],\\n    \\\"limit\\\": 5000,\\n    \\\"workflowTags\\\": [\\n      \\\"Workflow-Tag-Schedule\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"dp_wf_found\\\",\\n    \\\"path\\\": \\\"[(.plannedOrderItems // [])[] | select(.orderId == \\\\\\\"${order_id}\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"dp_wf_tag\\\",\\n    \\\"path\\\": \\\"[(.workflowTagsPerWorkflow[\\\\\\\"TAG-Order-Tags-Schedule\\\\\\\"] // [])[] | select(. == \\\\\\\"Workflow-Tag-Schedule\\\\\\\")] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Recall-Schedule" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Order-Tags-Schedule: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [],\\n    \\\"keepOrders\\\": false,\\n    \\\"releasables\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"${tag_folder}/TAG-Order-Tags-Schedule\\\"\\n      }\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-No-Open-Orders" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/daily_plan/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"dailyPlanDateFrom\\\": \\\"${plan_date}\\\",\\n    \\\"dailyPlanDateTo\\\": \\\"${plan_date}\\\",\\n    \\\"schedulePaths\\\": [\\n      \\\"TAG-Order-Tags-Schedule\\\"\\n    ],\\n    \\\"limit\\\": 5000,\\n    \\\"states\\\": [\\n      \\\"PLANNED\\\",\\n      \\\"SUBMITTED\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"open_orders\\\",\\n    \\\"path\\\": \\\"(.plannedOrderItems // []) | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Restore-Workflow-Tags" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Order-Tags-Schedule: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"path\\\": \\\"TAG-Order-Tags-Schedule\\\",\\n    \\\"tags\\\": ${wf_tags_orig}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Workflow-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Order-Tags-Schedule: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"tags\\\": [\\n      \\\"Workflow-Tag-Schedule\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Revert" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Order-Tags-Schedule\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_tags_after\\\",\\n    \\\"path\\\": \\\"(.tags // []) | sort\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Revert-Global" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wtag_left\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"Workflow-Tag-Schedule\\\\\\\" or endswith(\\\\\\\":Workflow-Tag-Schedule\\\\\\\"))] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     }

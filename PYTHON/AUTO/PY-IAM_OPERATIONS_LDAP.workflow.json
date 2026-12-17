@@ -356,7 +356,7 @@
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\nset -Eeuo pipefail\necho \"DEBUG python_bin=[${python_bin}]\"\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\nclient = js7.Client(\n    http_config=js7.model.HTTPConfiguration(\n        host=os.environ[\"JOC_HOST\"],\n        port=int(os.environ[\"JOC_PORT\"])\n    ),\n    auth_config=js7.model.AuthConfiguration(\n        basic_auth=js7.model.BasicAuth(\n            username=os.environ[\"LDAP_SYSTEM_USER\"],\n            password=os.environ[\"LDAP_SYSTEM_PASSWORD\"]\n        )\n    )\n)\n\nprint(f\"LOGIN OK: user={os.environ['USERNAME']} host={os.environ['JOC_HOST']}:{os.environ['JOC_PORT']}\")\nclient.logout()\nprint(\"LOGOUT OK\")\nPYEOF",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\necho \"DEBUG python_bin=[${python_bin}]\"\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\nclient = js7.Client(\n    http_config=js7.model.HTTPConfiguration(\n        host=os.environ[\"JOC_HOST\"],\n        port=int(os.environ[\"JOC_PORT\"])\n    ),\n    auth_config=js7.model.AuthConfiguration(\n        basic_auth=js7.model.BasicAuth(\n            username=os.environ[\"USERNAME_LDAP\"],\n            password=os.environ[\"PASSWORD_LDAP\"]\n        )\n    )\n)\n\nprint(f\"LOGIN OK: user={os.environ['USERNAME_LDAP']} host={os.environ['JOC_HOST']}:{os.environ['JOC_PORT']}\")\nclient.logout()\nprint(\"LOGOUT OK\")\nPYEOF",
         "env" : {
           "python_bin" : "$python_bin"
         },

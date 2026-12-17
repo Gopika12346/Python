@@ -67,7 +67,7 @@
           } ]
         },
         "maxTries" : 10,
-        "retryDelays" : [ 5 ]
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
         "jobName" : "Add-Order-Workflow-Var",
@@ -104,7 +104,7 @@
           } ]
         },
         "maxTries" : 10,
-        "retryDelays" : [ 5 ]
+        "retryDelays" : [ 10 ]
       } ]
     },
     "catch" : {

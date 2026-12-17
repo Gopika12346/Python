@@ -77,7 +77,7 @@
             "then" : {
               "instructions" : [ {
                 "TYPE" : "Fail",
-                "message" : "'Orders of a previous release still present: Controller [' ++ ${start_orders} ++ '], daily plan [' ++ ${start_plan} ++ '] ' ++ ${start_plan_list}",
+                "message" : "'Orders of a previous release still present: Controller [' ++ ${start_orders} ++ '] ' ++ ${start_fresh_list} ++ ', daily plan [' ++ ${start_plan} ++ '] ' ++ ${start_plan_list} ++ ' - other open orders (ignored): ' ++ ${other_orders}",
                 "outcome" : {
                   "returnCode" : 1
                 },
@@ -289,7 +289,7 @@
             "then" : {
               "instructions" : [ {
                 "TYPE" : "Fail",
-                "message" : "'Schedule recalled but orders of VAR-DailyPlan-Modify-Params-List remain - Controller [' ++ ${open_orders} ++ '] ' ++ ${open_order_list} ++ ' - daily plan [' ++ ${plan_after} ++ '] ' ++ ${plan_after_list}",
+                "message" : "'Schedule recalled but orders of VAR-DailyPlan-Modify-Params-List remain - Controller [' ++ ${open_orders} ++ '] ' ++ ${open_order_list} ++ ' - daily plan [' ++ ${plan_after} ++ '] ' ++ ${plan_after_list} ++ ' - other open orders (ignored): ' ++ ${other_orders}",
                 "outcome" : {
                   "returnCode" : 1
                 },
@@ -328,27 +328,6 @@
     }
   } ],
   "jobs" : {
-    "Recall-Schedule-On-Failure" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-DailyPlan-Modify-Params-List: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [],\\n    \\\"keepOrders\\\": false,\\n    \\\"releasables\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"${var_folder}/VAR-DailyPlan-Modify-Params-List\\\"\\n      }\\n    ]\\n  }\\n}\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 1,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "title" : "Send Requst to a JOC API",
-      "documentationName" : "JS7RESTClientJob",
-      "isNotRestartable" : false
-    },
     "Pre-Recall-Schedule" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
@@ -379,7 +358,7 @@
         "internalType" : "JITL",
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-DailyPlan-Modify-Params-List: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/VAR-DailyPlan-Modify-Params-List\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"date_from\\\",\\n    \\\"path\\\": \\\".deliveryDate | strptime(\\\\\\\"yyyy-MM-dd\\\\\\\") | strftime(\\\\\\\"yyyy-MM-dd\\\\\\\") || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"date_to\\\",\\n    \\\"path\\\": \\\"[(.deliveryDate | strptime(\\\\\\\"yyyy-MM-dd\\\\\\\")), 7*24*60*60*1000] | add | strftime(\\\\\\\"yyyy-MM-dd\\\\\\\") || -r\\\"\\n  }\\n]\""
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"date_from\\\",\\n    \\\"path\\\": \\\".deliveryDate | strptime(\\\\\\\"yyyy-MM-dd\\\\\\\") | strftime(\\\\\\\"yyyy-MM-dd\\\\\\\") || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"date_to\\\",\\n    \\\"path\\\": \\\"[(.deliveryDate | strptime(\\\\\\\"yyyy-MM-dd\\\\\\\")), 90*24*60*60*1000] | add | strftime(\\\\\\\"yyyy-MM-dd\\\\\\\") || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -423,7 +402,7 @@
         "internalType" : "JITL",
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/VAR-DailyPlan-Modify-Params-List\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"start_orders\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\")] | length\\\"\\n  }\\n]\""
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"start_orders\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text == \\\\\\\"SCHEDULED\\\\\\\" or .state._text == \\\\\\\"PENDING\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"start_fresh_list\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text == \\\\\\\"SCHEDULED\\\\\\\" or .state._text == \\\\\\\"PENDING\\\\\\\") | .orderId + \\\\\\\" \\\\\\\" + .state._text]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"other_orders\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\" and .state._text != \\\\\\\"SCHEDULED\\\\\\\" and .state._text != \\\\\\\"PENDING\\\\\\\") | .orderId + \\\\\\\" \\\\\\\" + (.state._text // \\\\\\\"n/a\\\\\\\")]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -509,8 +488,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/VAR-DailyPlan-Modify-Params-List\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_count\\\",\\n    \\\"path\\\": \\\"(.orders // []) | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_Id\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[].orderId] | sort | .[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ctl_orders\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[].orderId] | sort\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/daily_plan/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"dailyPlanDateFrom\\\": \\\"${date_from}\\\",\\n    \\\"dailyPlanDateTo\\\": \\\"${date_to}\\\",\\n    \\\"schedulePaths\\\": [\\n      \\\"VAR-DailyPlan-Modify-Params-List\\\"\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_count\\\",\\n    \\\"path\\\": \\\"[(.plannedOrderItems // [])[] | select(.state._text == \\\\\\\"SUBMITTED\\\\\\\") | .orderId] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_Id\\\",\\n    \\\"path\\\": \\\"[(.plannedOrderItems // [])[] | select(.state._text == \\\\\\\"SUBMITTED\\\\\\\") | .orderId] | sort | .[0] || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -575,8 +554,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/VAR-DailyPlan-Modify-Params-List\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_count\\\",\\n    \\\"path\\\": \\\"(.orders // []) | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_Id\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[].orderId] | sort | .[0] || -r\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/daily_plan/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"dailyPlanDateFrom\\\": \\\"${date_from}\\\",\\n    \\\"dailyPlanDateTo\\\": \\\"${date_to}\\\",\\n    \\\"schedulePaths\\\": [\\n      \\\"VAR-DailyPlan-Modify-Params-List\\\"\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_count\\\",\\n    \\\"path\\\": \\\"[(.plannedOrderItems // [])[] | select(.state._text == \\\\\\\"SUBMITTED\\\\\\\") | .orderId] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_Id\\\",\\n    \\\"path\\\": \\\"[(.plannedOrderItems // [])[] | select(.state._text == \\\\\\\"SUBMITTED\\\\\\\") | .orderId] | sort | .[0] || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -728,7 +707,7 @@
         "internalType" : "JITL",
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/VAR-DailyPlan-Modify-Params-List\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"open_orders\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"open_order_list\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | .orderId + \\\\\\\" \\\\\\\" + (.state._text // \\\\\\\"n/a\\\\\\\")]\\\"\\n  }\\n]\""
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"open_orders\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text == \\\\\\\"SCHEDULED\\\\\\\" or .state._text == \\\\\\\"PENDING\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"open_order_list\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text == \\\\\\\"SCHEDULED\\\\\\\" or .state._text == \\\\\\\"PENDING\\\\\\\") | .orderId + \\\\\\\" \\\\\\\" + .state._text]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"other_orders\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\" and .state._text != \\\\\\\"SCHEDULED\\\\\\\" and .state._text != \\\\\\\"PENDING\\\\\\\") | .orderId + \\\\\\\" \\\\\\\" + (.state._text // \\\\\\\"n/a\\\\\\\")]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -751,6 +730,27 @@
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/daily_plan/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"dailyPlanDateFrom\\\": \\\"${date_from}\\\",\\n    \\\"dailyPlanDateTo\\\": \\\"${date_to}\\\",\\n    \\\"schedulePaths\\\": [\\n      \\\"VAR-DailyPlan-Modify-Params-List\\\"\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
           "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"plan_after\\\",\\n    \\\"path\\\": \\\"(.plannedOrderItems // []) | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"plan_after_list\\\",\\n    \\\"path\\\": \\\"[(.plannedOrderItems // [])[] | .orderId + \\\\\\\" \\\\\\\" + (.state._text // \\\\\\\"n/a\\\\\\\")]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Requst to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Recall-Schedule-On-Failure" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/releasables/recall\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"VAR-A-DailyPlan-Modify-Params-List: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"update\\\": [],\\n    \\\"keepOrders\\\": false,\\n    \\\"releasables\\\": [\\n      {\\n        \\\"objectType\\\": \\\"SCHEDULE\\\",\\n        \\\"path\\\": \\\"${var_folder}/VAR-DailyPlan-Modify-Params-List\\\"\\n      }\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,

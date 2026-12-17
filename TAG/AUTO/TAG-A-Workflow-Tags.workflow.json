@@ -4,105 +4,170 @@
   "timeZone" : "Europe/Berlin",
   "jobResourceNames" : [ "Test-AuthenticationSettings" ],
   "instructions" : [ {
-    "TYPE" : "Try",
-    "try" : {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Add-tags",
-        "label" : "Add-tags"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "5"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Check-tags",
-        "label" : "Check-tags"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Rename-tag",
-        "label" : "Rename-tag"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Check-tags_renamed",
-        "label" : "Check-tags_renamed"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Remove-tags",
-        "label" : "Remove-tags"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Delete-tags",
-        "label" : "Delete-tags"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Check-tags-after-delete-operation",
-        "label" : "Check-tags-after-delete-operation"
-      }, {
-        "TYPE" : "If",
-        "predicate" : "toNumber($tag_length) != 0",
-        "then" : {
+        "TYPE" : "Try",
+        "try" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Testcase failed\n\n\"Tags are not deleted\"",
-            "unsuccessful" : true
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Pre-Delete-Workflow-Tags",
+                "label" : "Pre-Delete-Workflow-Tags"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Read-Original-Workflow-Tags",
+            "label" : "Read-Original-Workflow-Tags"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Add-Tag",
+            "label" : "Add-Tag"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Tag-Added",
+            "label" : "Check-Tag-Added"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($t1_global) != 1 || toNumber($t2_global_before) != 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Finish",
+                "message" : "Testcase failed\n\n/tags/add check failed - workflow_lvl_tag_01: $t1_global (expected 1), workflow_lvl_tag_02: $t2_global_before (expected 0)",
+                "unsuccessful" : true
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Assign-Workflow-Tags",
+            "label" : "Assign-Workflow-Tags"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Tags-Assigned",
+            "label" : "Check-Tags-Assigned"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($t1_wf) != 1 || toNumber($t2_wf) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Finish",
+                "message" : "Testcase failed\n\nTags not assigned to TAG-Workflow - workflow_lvl_tag_01: $t1_wf, workflow_lvl_tag_02: $t2_wf",
+                "unsuccessful" : true
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Implicit-Tag-Created",
+            "label" : "Check-Implicit-Tag-Created"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($t2_global) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Finish",
+                "message" : "Testcase failed\n\nTag workflow_lvl_tag_02 not created in /tags by /inventory/workflow/tags/store (count: $t2_global)",
+                "unsuccessful" : true
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Rename-Tag",
+            "label" : "Rename-Tag"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Rename-Global",
+            "label" : "Check-Rename-Global"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($new_global) != 1 || toNumber($old_global) != 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Finish",
+                "message" : "Testcase failed\n\nRename not reflected in /tags - new name: $new_global, old name: $old_global",
+                "unsuccessful" : true
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Rename-Assignment",
+            "label" : "Check-Rename-Assignment"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($new_wf) != 1 || toNumber($old_wf) != 0 || toNumber($t2_wf_after_rename) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Finish",
+                "message" : "Testcase failed\n\nRename not reflected on TAG-Workflow - new name: $new_wf, old name: $old_wf, untouched workflow_lvl_tag_02: $t2_wf_after_rename",
+                "unsuccessful" : true
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Restore-Workflow-Tags",
+            "label" : "Restore-Workflow-Tags"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Restore",
+            "label" : "Check-Restore"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($left_wf) != 0 || $wf_tags_after != $wf_tags_orig_sorted",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Finish",
+                "message" : "Testcase failed\n\nTags of TAG-Workflow not restored - test tags left: $left_wf\nbefore: $wf_tags_orig_sorted\nafter: $wf_tags_after",
+                "unsuccessful" : true
+              } ]
+            }
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Tags",
+            "label" : "Delete-Tags"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Revert-Global",
+            "label" : "Check-Revert-Global"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($left_t1) != 0 || toNumber($left_t1_new) != 0 || toNumber($left_t2) != 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Finish",
+                "message" : "Testcase failed\n\nTags still in /tags after delete - workflow_lvl_tag_01: $left_t1, workflow_lvl_tag_01_renamed: $left_t1_new, workflow_lvl_tag_02: $left_t2",
+                "unsuccessful" : true
+              } ]
+            }
           } ]
-        }
-      }, {
-        "TYPE" : "If",
-        "predicate" : "$tag_name1 != '\"workflow_lvl_tag_01\"'",
-        "then" : {
+        },
+        "catch" : {
           "instructions" : [ {
             "TYPE" : "Finish",
-            "message" : "Testcase failed\n\n'Tag names - \n$tag_name1",
-            "unsuccessful" : true
-          } ]
-        }
-      }, {
-        "TYPE" : "If",
-        "predicate" : "$tag_name1_renamed != '\"workflow_lvl_tag_01_renamed\"'",
-        "then" : {
-          "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Renamed job failed",
+            "message" : "Testcase failed - test data kept for analysis, removed by the next run's Pre-* job",
             "unsuccessful" : true
           } ]
         }
       } ]
     },
-    "catch" : {
-      "instructions" : [ {
-        "TYPE" : "Finish",
-        "message" : "testcase failed",
-        "unsuccessful" : true
-      } ]
-    }
+    "demands" : [ {
+      "lockName" : "TAG-Resource-Lock"
+    } ]
   } ],
   "jobs" : {
-    "Add-tags" : {
-      "agentName" : "primaryAgent",
+    "Pre-Delete-Workflow-Tags" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"tags\\\": [\\n      \\\"workflow_lvl_tag_01\\\"\\n    ],\\n    \\\"path\\\": \\\"TAG-Workflow\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_add\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Workflow-Tags: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"tags\\\": [\\n      \\\"workflow_lvl_tag_01\\\",\\n      \\\"workflow_lvl_tag_01_renamed\\\",\\n      \\\"workflow_lvl_tag_02\\\"\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -115,8 +180,8 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Check-tags" : {
-      "agentName" : "primaryAgent",
+    "Read-Original-Workflow-Tags" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
@@ -124,7 +189,7 @@
         "internalType" : "JITL",
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Workflow\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"tag_name1\\\",\\n    \\\"path\\\": \\\".tags[0]\\\"\\n  }\\n]\""
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"wf_tags_orig\\\",\\n    \\\"path\\\": \\\"(.tags // []) - [\\\\\\\"workflow_lvl_tag_01\\\\\\\", \\\\\\\"workflow_lvl_tag_01_renamed\\\\\\\", \\\\\\\"workflow_lvl_tag_02\\\\\\\"]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_tags_orig_sorted\\\",\\n    \\\"path\\\": \\\"(.tags // []) - [\\\\\\\"workflow_lvl_tag_01\\\\\\\", \\\\\\\"workflow_lvl_tag_01_renamed\\\\\\\", \\\\\\\"workflow_lvl_tag_02\\\\\\\"] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_tags_test\\\",\\n    \\\"path\\\": \\\"((.tags // []) - [\\\\\\\"workflow_lvl_tag_01\\\\\\\", \\\\\\\"workflow_lvl_tag_01_renamed\\\\\\\", \\\\\\\"workflow_lvl_tag_02\\\\\\\"]) + [\\\\\\\"workflow_lvl_tag_01\\\\\\\", \\\\\\\"workflow_lvl_tag_02\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -137,15 +202,15 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Rename-tag" : {
-      "agentName" : "primaryAgent",
+    "Add-Tag" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tag/rename\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"name\\\": \\\"workflow_lvl_tag_01\\\",\\n    \\\"newName\\\": \\\"workflow_lvl_tag_01_renamed\\\"\\n  }\\n}\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Workflow-Tags: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"tags\\\": [\\n      \\\"workflow_lvl_tag_01\\\"\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -158,16 +223,16 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Check-tags_renamed" : {
-      "agentName" : "primaryAgent",
+    "Check-Tag-Added" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Workflow\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"tag_name1_renamed\\\",\\n    \\\"path\\\": \\\".tags[0]\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"t1_global\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"workflow_lvl_tag_01\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"t2_global_before\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"workflow_lvl_tag_02\\\\\\\")] | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -180,15 +245,15 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Remove-tags" : {
-      "agentName" : "primaryAgent",
+    "Assign-Workflow-Tags" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {},\\n    \\\"tags\\\": [],\\n    \\\"path\\\": \\\"TAG-Workflow\\\"\\n  }\\n}\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Workflow-Tags: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"path\\\": \\\"TAG-Workflow\\\",\\n    \\\"tags\\\": ${wf_tags_test}\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -201,29 +266,8 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Delete-tags" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"tags\\\": [\\n      \\\"workflow_lvl_tag_01_renamed\\\"\\n    ]\\n  }\\n}\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 1,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "title" : "Send Request to a JOC API",
-      "documentationName" : "JS7RESTClientJob",
-      "isNotRestartable" : false
-    },
-    "Check-tags-after-delete-operation" : {
-      "agentName" : "primaryAgent",
+    "Check-Tags-Assigned" : {
+      "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "InternalExecutable",
@@ -231,7 +275,180 @@
         "internalType" : "JITL",
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Workflow\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"tag_length\\\",\\n    \\\"path\\\": \\\".tags | length\\\"\\n  }\\n]\""
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"t1_wf\\\",\\n    \\\"path\\\": \\\"[(.tags // [])[] | select(. == \\\\\\\"workflow_lvl_tag_01\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"t2_wf\\\",\\n    \\\"path\\\": \\\"[(.tags // [])[] | select(. == \\\\\\\"workflow_lvl_tag_02\\\\\\\")] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Implicit-Tag-Created" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"t2_global\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"workflow_lvl_tag_02\\\\\\\")] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Rename-Tag" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tag/rename\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Workflow-Tags: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"name\\\": \\\"workflow_lvl_tag_01\\\",\\n    \\\"newName\\\": \\\"workflow_lvl_tag_01_renamed\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Rename-Global" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"new_global\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"workflow_lvl_tag_01_renamed\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"old_global\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"workflow_lvl_tag_01\\\\\\\")] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Rename-Assignment" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Workflow\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"new_wf\\\",\\n    \\\"path\\\": \\\"[(.tags // [])[] | select(. == \\\\\\\"workflow_lvl_tag_01_renamed\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"old_wf\\\",\\n    \\\"path\\\": \\\"[(.tags // [])[] | select(. == \\\\\\\"workflow_lvl_tag_01\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"t2_wf_after_rename\\\",\\n    \\\"path\\\": \\\"[(.tags // [])[] | select(. == \\\\\\\"workflow_lvl_tag_02\\\\\\\")] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Restore-Workflow-Tags" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags/store\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Workflow-Tags: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"path\\\": \\\"TAG-Workflow\\\",\\n    \\\"tags\\\": ${wf_tags_orig}\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Restore" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/workflow/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"path\\\": \\\"TAG-Workflow\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"left_wf\\\",\\n    \\\"path\\\": \\\"[(.tags // [])[] | select(. == \\\\\\\"workflow_lvl_tag_01_renamed\\\\\\\" or . == \\\\\\\"workflow_lvl_tag_02\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"wf_tags_after\\\",\\n    \\\"path\\\": \\\"(.tags // []) | sort\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Tags" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"TAG-A-Workflow-Tags: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"tags\\\": [\\n      \\\"workflow_lvl_tag_01_renamed\\\",\\n      \\\"workflow_lvl_tag_02\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Revert-Global" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/tags\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {}\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"left_t1\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"workflow_lvl_tag_01\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"left_t1_new\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"workflow_lvl_tag_01_renamed\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"left_t2\\\",\\n    \\\"path\\\": \\\"[.. | select(type == \\\\\\\"string\\\\\\\") | select(. == \\\\\\\"workflow_lvl_tag_02\\\\\\\")] | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
