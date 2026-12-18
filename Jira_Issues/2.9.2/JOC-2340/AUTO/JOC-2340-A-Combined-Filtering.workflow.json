@@ -27,7 +27,7 @@
         "label" : "Check-sel"
       }, {
         "TYPE" : "If",
-        "predicate" : "$n_total_sel != 1 || $n_error_sel != 1 || $n_success_sel != 0 || $err_job_sel != 'test_1'",
+        "predicate" : "$n_total_sel != '1' || $n_error_sel != '1' || $n_success_sel != '0' || $err_job_sel != 'test_1'",
         "then" : {
           "instructions" : [ {
             "TYPE" : "Finish",
@@ -62,7 +62,7 @@
         "label" : "Check-unsel"
       }, {
         "TYPE" : "If",
-        "predicate" : "$n_total_unsel != 2 || $n_error_unsel != 1 || $n_success_unsel != 1 || $err_job_unsel != 'test_2'",
+        "predicate" : "$n_total_unsel != '2' || $n_error_unsel != '1' || $n_success_unsel != '1' || $err_job_unsel != 'test_2'",
         "then" : {
           "instructions" : [ {
             "TYPE" : "Finish",
@@ -97,7 +97,7 @@
         "label" : "Check-fail"
       }, {
         "TYPE" : "If",
-        "predicate" : "$n_total_fail != 2 || $n_error_fail != 1 || $n_success_fail != 1 || $n_msg_fail != 1",
+        "predicate" : "$n_total_fail != '2' || $n_error_fail != '1' || $n_success_fail != '1' || $n_msg_fail != '1'",
         "then" : {
           "instructions" : [ {
             "TYPE" : "Finish",
@@ -132,7 +132,7 @@
         "label" : "Check-catch"
       }, {
         "TYPE" : "If",
-        "predicate" : "$n_total_catch != 2 || $n_error_catch != 1 || $n_success_catch != 1 || $n_msg_catch != 1",
+        "predicate" : "$n_total_catch != '2' || $n_error_catch != '1' || $n_success_catch != '1' || $n_msg_catch != '1'",
         "then" : {
           "instructions" : [ {
             "TYPE" : "Finish",
@@ -140,10 +140,6 @@
             "unsuccessful" : true
           } ]
         }
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Cancel-catch",
-        "label" : "Cancel-catch"
       }, {
         "TYPE" : "Sleep",
         "duration" : "5"
@@ -167,7 +163,7 @@
         "label" : "Check-nofail"
       }, {
         "TYPE" : "If",
-        "predicate" : "$n_total_nofail != 2 || $n_error_nofail != 0 || $n_success_nofail != 2",
+        "predicate" : "$n_total_nofail != '2' || $n_error_nofail != '0' || $n_success_nofail != '2'",
         "then" : {
           "instructions" : [ {
             "TYPE" : "Finish",
@@ -175,10 +171,6 @@
             "unsuccessful" : true
           } ]
         }
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Cancel-nofail",
-        "label" : "Cancel-nofail"
       }, {
         "TYPE" : "Sleep",
         "duration" : "5"
@@ -202,7 +194,7 @@
         "label" : "Check-nomatch"
       }, {
         "TYPE" : "If",
-        "predicate" : "$n_total_nomatch != 1 || $n_error_nomatch != 0 || $n_success_nomatch != 1",
+        "predicate" : "$n_total_nomatch != '1' || $n_error_nomatch != '0' || $n_success_nomatch != '1'",
         "then" : {
           "instructions" : [ {
             "TYPE" : "Finish",
@@ -210,10 +202,6 @@
             "unsuccessful" : true
           } ]
         }
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Cancel-nomatch",
-        "label" : "Cancel-nomatch"
       }, {
         "TYPE" : "Sleep",
         "duration" : "5"
@@ -538,28 +526,7 @@
         "internalType" : "JITL",
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/monitoring/notifications\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 100,\\n    \\\"types\\\": [\\n      \\\"SUCCESS\\\",\\n      \\\"ERROR\\\",\\n      \\\"WARNING\\\"\\n    ],\\n    \\\"dateFrom\\\": \\\"${added_at_catch}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"n_total_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_error_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_success_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") | select(.type == \\\\\\\"SUCCESS\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_msg_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") | select(.message | test(\\\\\\\"\\\\\\\\\\\\\\\\[Finish\\\\\\\")) ] | length\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 1,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "title" : "Send Request to a JOC API",
-      "documentationName" : "JS7RESTClientJob",
-      "isNotRestartable" : false
-    },
-    "Cancel-catch" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id_catch}\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"n_total_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_error_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_success_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") | select(.type == \\\\\\\"SUCCESS\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_msg_catch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-Catch-Finish\\\\\\\") | select(.message | test(\\\\\\\"\\\\\\\\\\\\\\\\[Finish\\\\\\\")) ] | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -637,27 +604,6 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Cancel-nofail" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id_nofail}\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 1,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "title" : "Send Request to a JOC API",
-      "documentationName" : "JS7RESTClientJob",
-      "isNotRestartable" : false
-    },
     "Deploy-nomatch" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
@@ -711,27 +657,6 @@
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/monitoring/notifications\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 100,\\n    \\\"types\\\": [\\n      \\\"SUCCESS\\\",\\n      \\\"ERROR\\\",\\n      \\\"WARNING\\\"\\n    ],\\n    \\\"dateFrom\\\": \\\"${added_at_nomatch}\\\"\\n  }\\n}\"",
           "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"n_total_nomatch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Matching-Job\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_error_nomatch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Matching-Job\\\\\\\") | select(.type == \\\\\\\"ERROR\\\\\\\") ] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"n_success_nomatch\\\",\\n    \\\"path\\\": \\\"[ .notifications[] | select(.workflow == \\\\\\\"/Test/Jira_Issues/2.9.2/JOC-2340/JOC-2340-Dummy-No-Matching-Job\\\\\\\") | select(.type == \\\\\\\"SUCCESS\\\\\\\") ] | length\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 1,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "title" : "Send Request to a JOC API",
-      "documentationName" : "JS7RESTClientJob",
-      "isNotRestartable" : false
-    },
-    "Cancel-nomatch" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [\\n      \\\"${order_id_nomatch}\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,

@@ -4,35 +4,43 @@
   "timeZone" : "Europe/Berlin",
   "jobResourceNames" : [ "agent_operations" ],
   "instructions" : [ {
-    "TYPE" : "Execute.Named",
-    "jobName" : "install_python_modules",
-    "label" : "install_python_modules"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "export_agents",
-    "label" : "export_agents"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "revoke_agents",
-    "label" : "revoke_agents"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "remove_agents",
-    "label" : "remove_agents"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "import_agents",
-    "label" : "import_agents"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "deploy_agents",
-    "label" : "deploy_agents"
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "install_python_modules",
+        "label" : "install_python_modules"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "export_agents",
+        "label" : "export_agents"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "revoke_agents",
+        "label" : "revoke_agents"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove_agents",
+        "label" : "remove_agents"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "import_agents",
+        "label" : "import_agents"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "deploy_agents",
+        "label" : "deploy_agents"
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "PY-Lock"
+    } ]
   } ],
   "jobs" : {
     "install_python_modules" : {

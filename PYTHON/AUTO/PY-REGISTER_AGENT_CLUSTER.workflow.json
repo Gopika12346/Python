@@ -17,156 +17,164 @@
   },
   "jobResourceNames" : [ "agent_register_cluster" ],
   "instructions" : [ {
-    "TYPE" : "Execute.Named",
-    "jobName" : "install_python_modules",
-    "label" : "install_python_modules"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store_cluster_agents",
-    "label" : "store_cluster_agents"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store_subagent_clusters",
-    "label" : "store_subagent_clusters"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_agent_status_info_1",
-    "label" : "get_agent_status_info_1"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "switchover_agent",
-    "label" : "switchover_agent"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "30"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_agent_status_info_2",
-    "label" : "get_agent_status_info_2"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "reset_subagent",
-    "label" : "reset_subagent"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "30"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_agent_status_info_3",
-    "label" : "get_agent_status_info_3"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "reset_agents",
-    "label" : "reset_agents"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "60"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_agent_status_info_4",
-    "label" : "get_agent_status_info_4"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store_configuration",
-    "label" : "store_configuration"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "add_order",
-    "label" : "add_order"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "revoke-workflow",
-    "label" : "revoke-workflow"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "remove_configuration",
-    "label" : "remove_configuration"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "revoke_cluster_agents",
-    "label" : "revoke_cluster_agents"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "revoke_subagent_clusters",
-    "label" : "revoke_subagent_clusters"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "disable_subagents",
-    "label" : "disable_subagents"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "enable_subagents",
-    "label" : "enable_subagents"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "delete_subagent_clusters",
-    "label" : "delete_subagent_clusters"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "delete_subagent",
-    "label" : "delete_subagent"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_agent_status_info_copy_1",
-    "label" : "get_agent_status_info_copy_1"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "unregister_controller",
-    "label" : "unregister_controller"
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "install_python_modules",
+        "label" : "install_python_modules"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store_cluster_agents",
+        "label" : "store_cluster_agents"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store_subagent_clusters",
+        "label" : "store_subagent_clusters"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_agent_status_info_1",
+        "label" : "get_agent_status_info_1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "switchover_agent",
+        "label" : "switchover_agent"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "30"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_agent_status_info_2",
+        "label" : "get_agent_status_info_2"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "reset_subagent",
+        "label" : "reset_subagent"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "30"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_agent_status_info_3",
+        "label" : "get_agent_status_info_3"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "reset_agents",
+        "label" : "reset_agents"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "60"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_agent_status_info_4",
+        "label" : "get_agent_status_info_4"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store_configuration",
+        "label" : "store_configuration"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "add_order",
+        "label" : "add_order"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "revoke-workflow",
+        "label" : "revoke-workflow"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove_configuration",
+        "label" : "remove_configuration"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "revoke_cluster_agents",
+        "label" : "revoke_cluster_agents"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "revoke_subagent_clusters",
+        "label" : "revoke_subagent_clusters"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "disable_subagents",
+        "label" : "disable_subagents"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "enable_subagents",
+        "label" : "enable_subagents"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "delete_subagent_clusters",
+        "label" : "delete_subagent_clusters"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "delete_subagent",
+        "label" : "delete_subagent"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_agent_status_info_copy_1",
+        "label" : "get_agent_status_info_copy_1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "unregister_controller",
+        "label" : "unregister_controller"
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "PY-Lock"
+    } ]
   } ],
   "jobs" : {
     "install_python_modules" : {

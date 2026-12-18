@@ -4,154 +4,162 @@
   "timeZone" : "Asia/Kolkata",
   "jobResourceNames" : [ "iam_certificate" ],
   "instructions" : [ {
-    "TYPE" : "Execute.Named",
-    "jobName" : "install_python_modules",
-    "label" : "install_python_modules"
-  }, {
-    "TYPE" : "Try",
-    "try" : {
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
       "instructions" : [ {
         "TYPE" : "Execute.Named",
-        "jobName" : "create_certificate_service",
-        "label" : "1.1.1.1"
+        "jobName" : "install_python_modules",
+        "label" : "install_python_modules"
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "create_certificate_service_second_factor",
-        "label" : "1.1.1.2"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "ordering_certificate_service",
-        "label" : "1.1.1.4"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "disable_certificate_service",
-        "label" : "1.1.1.7"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "enable_certificate_service",
-        "label" : "1.1.1.8"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "delete_certificate_service_second_factor",
-        "label" : "1.1.1.9"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "create_test_role",
-        "label" : "1.1.2.1"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "rename_test_role",
-        "label" : "1.1.2.7"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "delete_test_role",
-        "label" : "1.1.2.9"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "create_role",
-        "label" : "1.1.3.0"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "grant_permissions",
-        "label" : "1.1.3.1"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "deny_permissions",
-        "label" : "1.1.3.2"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "add_folder_to_role",
-        "label" : "1.1.3.3"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "create_account",
-        "label" : "1.1.4.1"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "rename_account",
-        "label" : "1.1.4.5"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "disable_account",
-        "label" : "1.1.4.9"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "enable_account",
-        "label" : "1.1.4.10"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "delete_account",
-        "label" : "1.1.4.12"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "cleanup_certificate_services",
-        "label" : "cleanup"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "create_certificate_service",
+            "label" : "1.1.1.1"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "create_certificate_service_second_factor",
+            "label" : "1.1.1.2"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "ordering_certificate_service",
+            "label" : "1.1.1.4"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "disable_certificate_service",
+            "label" : "1.1.1.7"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "enable_certificate_service",
+            "label" : "1.1.1.8"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete_certificate_service_second_factor",
+            "label" : "1.1.1.9"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "create_test_role",
+            "label" : "1.1.2.1"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "rename_test_role",
+            "label" : "1.1.2.7"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete_test_role",
+            "label" : "1.1.2.9"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "create_role",
+            "label" : "1.1.3.0"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "grant_permissions",
+            "label" : "1.1.3.1"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "deny_permissions",
+            "label" : "1.1.3.2"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "add_folder_to_role",
+            "label" : "1.1.3.3"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "create_account",
+            "label" : "1.1.4.1"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "rename_account",
+            "label" : "1.1.4.5"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "disable_account",
+            "label" : "1.1.4.9"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "enable_account",
+            "label" : "1.1.4.10"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete_account",
+            "label" : "1.1.4.12"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "cleanup_certificate_services",
+            "label" : "cleanup"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "cleanup_certificate_services",
+            "label" : "cleanup_on_error"
+          }, {
+            "TYPE" : "Finish",
+            "unsuccessful" : true
+          } ]
+        }
       } ]
     },
-    "catch" : {
-      "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "cleanup_certificate_services",
-        "label" : "cleanup_on_error"
-      }, {
-        "TYPE" : "Finish",
-        "unsuccessful" : true
-      } ]
-    }
+    "demands" : [ {
+      "lockName" : "PY-Lock"
+    } ]
   } ],
   "jobs" : {
     "install_python_modules" : {

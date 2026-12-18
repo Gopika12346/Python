@@ -4,163 +4,171 @@
   "timeZone" : "Asia/Kolkata",
   "jobResourceNames" : [ "iam_ldap_joc" ],
   "instructions" : [ {
-    "TYPE" : "Execute.Named",
-    "jobName" : "install_python_modules",
-    "label" : "install_python_modules"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store-identity-service",
-    "label" : "store-identity-service"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_identity_services",
-    "label" : "get_identity_services"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store_identity_service_settings",
-    "label" : "store_identity_service_setting"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_identity_service_settings",
-    "label" : "get_identity_service_settings"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store-role",
-    "label" : "store-role"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store-account",
-    "label" : "store-account"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_accounts",
-    "label" : "get_accounts"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get-roles",
-    "label" : "get-roles"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "set-permissions",
-    "label" : "set-permissions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_permissions",
-    "label" : "get_permissions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "rename_permission",
-    "label" : "rename_permission"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "set_folder_permissions",
-    "label" : "set_folder_permissions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_folder_permissions",
-    "label" : "get_folder_permissions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "remove_folder_permissions",
-    "label" : "remove_folder_permissions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "rename_identity_service",
-    "label" : "rename_identity_service"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "block_account",
-    "label" : "block_account"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_blocked_accounts",
-    "label" : "get_blocked_accounts"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "unblock_accounts",
-    "label" : "unblock_accounts"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "disable_accounts",
-    "label" : "disable_accounts"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "enable_accounts",
-    "label" : "enable_accounts"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "login",
-    "label" : "login"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "remove_identity_service",
-    "label" : "remove_identity_service"
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "install_python_modules",
+        "label" : "install_python_modules"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store-identity-service",
+        "label" : "store-identity-service"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_identity_services",
+        "label" : "get_identity_services"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store_identity_service_settings",
+        "label" : "store_identity_service_setting"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_identity_service_settings",
+        "label" : "get_identity_service_settings"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store-role",
+        "label" : "store-role"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store-account",
+        "label" : "store-account"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_accounts",
+        "label" : "get_accounts"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get-roles",
+        "label" : "get-roles"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "set-permissions",
+        "label" : "set-permissions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_permissions",
+        "label" : "get_permissions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "rename_permission",
+        "label" : "rename_permission"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "set_folder_permissions",
+        "label" : "set_folder_permissions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_folder_permissions",
+        "label" : "get_folder_permissions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove_folder_permissions",
+        "label" : "remove_folder_permissions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "rename_identity_service",
+        "label" : "rename_identity_service"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "block_account",
+        "label" : "block_account"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_blocked_accounts",
+        "label" : "get_blocked_accounts"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "unblock_accounts",
+        "label" : "unblock_accounts"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "disable_accounts",
+        "label" : "disable_accounts"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "enable_accounts",
+        "label" : "enable_accounts"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "login",
+        "label" : "login"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove_identity_service",
+        "label" : "remove_identity_service"
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "PY-Lock"
+    } ]
   } ],
   "jobs" : {
     "install_python_modules" : {
@@ -559,12 +567,12 @@
       "warnOnErrWritten" : false,
       "isNotRestartable" : false
     },
-    "remove_identity_service" : {
+    "login" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \nok=client.iam.manage.remove_identity_service(\n    identity_service_name=os.environ.get(\"NEW_IDENTITY_SERVICE_NAME\")\n)\nprint(\"Identity service removed:\", ok)\nPYEOF",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\necho \"DEBUG python_bin=[${python_bin}]\"\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\nclient = js7.Client(\n    http_config=js7.model.HTTPConfiguration(\n        host=os.environ[\"JOC_HOST\"],\n        port=int(os.environ[\"JOC_PORT\"])\n    ),\n    auth_config=js7.model.AuthConfiguration(\n        basic_auth=js7.model.BasicAuth(\n            username=os.environ[\"USERNAME_LDAP\"],\n            password=os.environ[\"PASSWORD_LDAP\"]\n        )\n    )\n)\n\nprint(f\"LOGIN OK: user={os.environ['USERNAME']} host={os.environ['JOC_HOST']}:{os.environ['JOC_PORT']}\")\nclient.logout()\nprint(\"LOGOUT OK\")\nPYEOF",
         "env" : {
           "python_bin" : "$python_bin"
         },
@@ -578,12 +586,12 @@
       "warnOnErrWritten" : false,
       "isNotRestartable" : false
     },
-    "login" : {
+    "remove_identity_service" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\nset -Eeuo pipefail\necho \"DEBUG python_bin=[${python_bin}]\"\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n\nclient = js7.Client(\n    http_config=js7.model.HTTPConfiguration(\n        host=os.environ[\"JOC_HOST\"],\n        port=int(os.environ[\"JOC_PORT\"])\n    ),\n    auth_config=js7.model.AuthConfiguration(\n        basic_auth=js7.model.BasicAuth(\n            username=os.environ[\"USERNAME_LDAP\"],\n            password=os.environ[\"PASSWORD_LDAP\"]\n        )\n    )\n)\n\nprint(f\"LOGIN OK: user={os.environ['USERNAME']} host={os.environ['JOC_HOST']}:{os.environ['JOC_PORT']}\")\nclient.logout()\nprint(\"LOGOUT OK\")\nPYEOF",
+        "script" : "#!/bin/bash\nset -Eeuo pipefail\nif [ -z \"${python_bin:-}\" ] || [ ! -x \"$python_bin\" ]; then\n    echo \"ERROR: python_bin is missing or not executable: ${python_bin:-<empty>}\" >&2\n    exit 1\nfi\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\n##!include agent_register_scriptinclude \nok=client.iam.manage.remove_identity_service(\n    identity_service_name=os.environ.get(\"NEW_IDENTITY_SERVICE_NAME\")\n)\nprint(\"Identity service removed:\", ok)\nPYEOF",
         "env" : {
           "python_bin" : "$python_bin"
         },

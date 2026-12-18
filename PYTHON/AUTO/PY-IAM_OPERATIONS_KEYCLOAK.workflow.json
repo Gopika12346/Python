@@ -4,72 +4,80 @@
   "timeZone" : "Asia/Kolkata",
   "jobResourceNames" : [ "iam_keycloak" ],
   "instructions" : [ {
-    "TYPE" : "Execute.Named",
-    "jobName" : "install_python_modules",
-    "label" : "install_python_modules"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store-identity-service",
-    "label" : "store-identity-service"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_identity_services",
-    "label" : "get_identity_services"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store_identity_service_settings",
-    "label" : "store_identity_service_settings"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_identity_service_settings",
-    "label" : "get_identity_service_settings"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store-role",
-    "label" : "store-role"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "set-permissions",
-    "label" : "set-permissions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_permissions",
-    "label" : "get_permissions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "login_with_keycloak_account",
-    "label" : "login_with_keycloak_account"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "remove_identity_service",
-    "label" : "remove_identity_service"
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "install_python_modules",
+        "label" : "install_python_modules"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store-identity-service",
+        "label" : "store-identity-service"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_identity_services",
+        "label" : "get_identity_services"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store_identity_service_settings",
+        "label" : "store_identity_service_settings"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_identity_service_settings",
+        "label" : "get_identity_service_settings"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store-role",
+        "label" : "store-role"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "set-permissions",
+        "label" : "set-permissions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_permissions",
+        "label" : "get_permissions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "login_with_keycloak_account",
+        "label" : "login_with_keycloak_account"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove_identity_service",
+        "label" : "remove_identity_service"
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "PY-Lock"
+    } ]
   } ],
   "jobs" : {
     "install_python_modules" : {

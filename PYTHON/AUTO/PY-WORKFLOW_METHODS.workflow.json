@@ -4,58 +4,66 @@
   "timeZone" : "Europe/Berlin",
   "jobResourceNames" : [ "workflow_methods" ],
   "instructions" : [ {
-    "TYPE" : "Execute.Named",
-    "jobName" : "install_python_modules",
-    "label" : "install_python_modules"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_workflow_versions",
-    "label" : "job"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "suspend_workflows",
-    "label" : "suspend_workflows"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "resume_workflow",
-    "label" : "resume_workflow"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "skip_job_instructions",
-    "label" : "skip_job_instructions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "stop_job_instructions",
-    "label" : "stop_job_instructions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "unskip_job_instructions",
-    "label" : "unskip_job_instructions"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "10"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "unstop_job_instructions",
-    "label" : "unstop_job_instructions"
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "install_python_modules",
+        "label" : "install_python_modules"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_workflow_versions",
+        "label" : "job"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "suspend_workflows",
+        "label" : "suspend_workflows"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "resume_workflow",
+        "label" : "resume_workflow"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "skip_job_instructions",
+        "label" : "skip_job_instructions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "stop_job_instructions",
+        "label" : "stop_job_instructions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "unskip_job_instructions",
+        "label" : "unskip_job_instructions"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "10"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "unstop_job_instructions",
+        "label" : "unstop_job_instructions"
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "PY-Lock"
+    } ]
   } ],
   "jobs" : {
     "install_python_modules" : {

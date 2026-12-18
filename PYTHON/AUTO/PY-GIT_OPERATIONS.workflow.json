@@ -4,104 +4,112 @@
   "timeZone" : "Asia/Kolkata",
   "jobResourceNames" : [ "git_operations" ],
   "instructions" : [ {
-    "TYPE" : "Execute.Named",
-    "jobName" : "install_python_modules",
-    "label" : "install_python_modules"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "git_store_credentials",
-    "label" : "git_store_credentials"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "get_git_credentials",
-    "label" : "get_git_credentials"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "git_clone",
-    "label" : "git_clone"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "store_configuration",
-    "label" : "store_configuration"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "update_repository_configuration",
-    "label" : "update_repository_configuratio"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "read_from_local_repository",
-    "label" : "read_from_local_repository"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "git_add",
-    "label" : "git_add"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "git_commit",
-    "label" : "git_commit"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "git_push",
-    "label" : "git_push"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "git_checkout",
-    "label" : "git_checkout"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "git_pull",
-    "label" : "git_pull"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "remove_repository_configuration",
-    "label" : "remove_repository_configuratio"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "remove_repository_configuration_copy_1",
-    "label" : "remove_repository_configuration_copy_1"
-  }, {
-    "TYPE" : "Sleep",
-    "duration" : "5"
-  }, {
-    "TYPE" : "Execute.Named",
-    "jobName" : "remove_git_credentials",
-    "label" : "remove_git_credentials"
+    "TYPE" : "Lock",
+    "lockedWorkflow" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "install_python_modules",
+        "label" : "install_python_modules"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "git_store_credentials",
+        "label" : "git_store_credentials"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "get_git_credentials",
+        "label" : "get_git_credentials"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "git_clone",
+        "label" : "git_clone"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "store_configuration",
+        "label" : "store_configuration"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "update_repository_configuration",
+        "label" : "update_repository_configuratio"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "read_from_local_repository",
+        "label" : "read_from_local_repository"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "git_add",
+        "label" : "git_add"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "git_commit",
+        "label" : "git_commit"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "git_push",
+        "label" : "git_push"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "git_checkout",
+        "label" : "git_checkout"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "git_pull",
+        "label" : "git_pull"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove_repository_configuration",
+        "label" : "remove_repository_configuratio"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove_repository_configuration_copy_1",
+        "label" : "remove_repository_configuration_copy_1"
+      }, {
+        "TYPE" : "Sleep",
+        "duration" : "5"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "remove_git_credentials",
+        "label" : "remove_git_credentials"
+      } ]
+    },
+    "demands" : [ {
+      "lockName" : "PY-Lock"
+    } ]
   } ],
   "jobs" : {
     "install_python_modules" : {
