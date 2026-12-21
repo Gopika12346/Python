@@ -8,7 +8,7 @@
     "try" : {
       "instructions" : [ {
         "TYPE" : "ExpectNotices",
-        "noticeBoardNames" : "'GIT-Get-The-Git-Credentials-From-The-JOC'",
+        "noticeBoardNames" : "'GIT-Get-The-Git-Credentials-From-The-JOC'\n",
         "whenNotAnnounced" : "Wait"
       }, {
         "TYPE" : "Execute.Named",
