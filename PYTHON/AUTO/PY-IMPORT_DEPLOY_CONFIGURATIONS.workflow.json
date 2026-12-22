@@ -3,21 +3,32 @@
   "version" : "1.9.2",
   "timeZone" : "Asia/Kolkata",
   "instructions" : [ {
-    "TYPE" : "Lock",
-    "lockedWorkflow" : {
+    "TYPE" : "Try",
+    "try" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "install_python_modules",
-        "label" : "install_python_modules"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "import_deploy_configurations",
-        "label" : "import_deploy_configurations"
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "install_python_modules",
+            "label" : "install_python_modules"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "import_deploy_configurations",
+            "label" : "import_deploy_configurations"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "PY-Lock"
+        } ]
       } ]
     },
-    "demands" : [ {
-      "lockName" : "PY-Lock"
-    } ]
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
   } ],
   "jobs" : {
     "install_python_modules" : {

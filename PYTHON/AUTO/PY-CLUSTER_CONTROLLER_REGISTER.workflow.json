@@ -4,31 +4,42 @@
   "timeZone" : "Asia/Kolkata",
   "jobResourceNames" : [ "agent_register_cluster" ],
   "instructions" : [ {
-    "TYPE" : "Lock",
-    "lockedWorkflow" : {
+    "TYPE" : "Try",
+    "try" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "install_python_modules",
-        "label" : "install_python_modules"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "test_controller_instance",
-        "label" : "test_controller_instance"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "controller_register",
-        "label" : "controller_register"
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "install_python_modules",
+            "label" : "install_python_modules"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "test_controller_instance",
+            "label" : "test_controller_instance"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "controller_register",
+            "label" : "controller_register"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "PY-Lock"
+        } ]
       } ]
     },
-    "demands" : [ {
-      "lockName" : "PY-Lock"
-    } ]
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
   } ],
   "jobs" : {
     "install_python_modules" : {

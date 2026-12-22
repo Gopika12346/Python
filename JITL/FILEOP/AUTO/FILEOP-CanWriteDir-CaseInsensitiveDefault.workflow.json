@@ -2,7 +2,7 @@
   "TYPE" : "Workflow",
   "version" : "1.9.2",
   "timeZone" : "Etc/UTC",
-  "title" : "CanWriteJob: file_spec is CASE_INSENSITIVE by default",
+  "title" : "CanWriteJob dir-mode: file_spec default is CASE_INSENSITIVE",
   "instructions" : [ {
     "TYPE" : "Try",
     "try" : {
@@ -14,6 +14,16 @@
         "TYPE" : "Execute.Named",
         "jobName" : "can-write",
         "label" : "can-write"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode != 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "CanWriteJob case-insensitive default: expected returnCode=0 on all three casings",
+            "unsuccessful" : true
+          } ]
+        }
       }, {
         "TYPE" : "Execute.Named",
         "jobName" : "cleanup",
@@ -38,7 +48,7 @@
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\nset -euo pipefail\nmkdir -p ./incoming/canwrite-caseinsens\nfor f in FILE.TXT file.txt File.Txt; do echo content > ./incoming/canwrite-caseinsens/$f; chmod 644 ./incoming/canwrite-caseinsens/$f; done\nls -l ./incoming/canwrite-caseinsens\n",
+        "script" : "#!/bin/bash\nset -euo pipefail\nchmod -R u+w,g+w ./incoming/canwrite-caseinsens 2>/dev/null || true\ncase './incoming/canwrite-caseinsens' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-caseinsens' ;; esac\nmkdir -p ./incoming/canwrite-caseinsens\nfor f in FILE.TXT file.txt File.Txt; do echo content > ./incoming/canwrite-caseinsens/$f; chmod 666 ./incoming/canwrite-caseinsens/$f; done\nls -l ./incoming/canwrite-caseinsens\n",
         "v1Compatible" : false
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -47,7 +57,7 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "Directory with mixed-case .txt filenames",
+      "title" : "Mixed-case .txt files, all chmod 666",
       "isNotRestartable" : false
     },
     "can-write" : {
@@ -78,7 +88,7 @@
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\ncase './incoming/canwrite-caseinsens' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-caseinsens' ;; esac\nexit 0\n",
+        "script" : "#!/bin/bash\nchmod -R u+w,g+w ./incoming/canwrite-caseinsens 2>/dev/null || true\ncase './incoming/canwrite-caseinsens' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-caseinsens' ;; esac\nexit 0\n",
         "v1Compatible" : false
       },
       "skipIfNoAdmissionForOrderDay" : false,

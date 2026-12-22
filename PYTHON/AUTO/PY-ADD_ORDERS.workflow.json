@@ -85,7 +85,8 @@
         },
         "catch" : {
           "instructions" : [ {
-            "TYPE" : "Finish"
+            "TYPE" : "Finish",
+            "unsuccessful" : true
           } ]
         }
       } ]

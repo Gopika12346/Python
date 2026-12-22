@@ -4,21 +4,32 @@
   "timeZone" : "Europe/Berlin",
   "jobResourceNames" : [ "agent_operations" ],
   "instructions" : [ {
-    "TYPE" : "Lock",
-    "lockedWorkflow" : {
+    "TYPE" : "Try",
+    "try" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "install_python_modules",
-        "label" : "install_python_modules"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "export_agents",
-        "label" : "export_agents"
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "install_python_modules",
+            "label" : "install_python_modules"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "export_agents",
+            "label" : "export_agents"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "PY-Lock"
+        } ]
       } ]
     },
-    "demands" : [ {
-      "lockName" : "PY-Lock"
-    } ]
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
   } ],
   "jobs" : {
     "install_python_modules" : {

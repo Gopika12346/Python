@@ -4,21 +4,32 @@
   "timeZone" : "Asia/Kolkata",
   "jobResourceNames" : [ "get_task_history_info" ],
   "instructions" : [ {
-    "TYPE" : "Lock",
-    "lockedWorkflow" : {
+    "TYPE" : "Try",
+    "try" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "install_python_modules",
-        "label" : "install_python_modules"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "get_task_history_info",
-        "label" : "get_task_history_info"
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "install_python_modules",
+            "label" : "install_python_modules"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get_task_history_info",
+            "label" : "get_task_history_info"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "PY-Lock"
+        } ]
       } ]
     },
-    "demands" : [ {
-      "lockName" : "PY-Lock"
-    } ]
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
   } ],
   "jobs" : {
     "install_python_modules" : {

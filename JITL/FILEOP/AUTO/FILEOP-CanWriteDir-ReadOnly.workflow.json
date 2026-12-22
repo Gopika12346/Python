@@ -1,0 +1,123 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "setup",
+        "label" : "setup"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "can-write",
+        "label" : "can-write"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode == 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "CanWriteJob dir-mode: expected rejection of chmod 444 file but reported writable",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "confirm-expected-failure",
+        "label" : "confirm-expected-failure"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup_safety"
+      }, {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "cleanup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nchmod -R u+w,g+w ./incoming/canwrite-readonly 2>/dev/null || true\ncase './incoming/canwrite-readonly' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-readonly' ;; esac\nexit 0\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Restore permissions and remove test directory",
+      "isNotRestartable" : false
+    },
+    "setup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nchmod -R u+w,g+w ./incoming/canwrite-readonly 2>/dev/null || true\ncase './incoming/canwrite-readonly' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-readonly' ;; esac\nmkdir -p ./incoming/canwrite-readonly\necho content > ./incoming/canwrite-readonly/f1.txt\nchmod 444 ./incoming/canwrite-readonly/f1.txt\nls -l ./incoming/canwrite-readonly/f1.txt\nif [ \"$(id -u)\" = \"0\" ]; then\n  echo \"WARNING: Agent runs as root; chmod 444 is not enforced. Test may false-pass.\" >&2\nfi\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Directory with one chmod 444 file",
+      "isNotRestartable" : false
+    },
+    "can-write" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.file.CanWriteJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "source_file" : "\"./incoming/canwrite-readonly\"",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "CanWriteJob dir-mode: expected returnCode=1 on chmod 444 file inside directory",
+      "documentationName" : "CanWriteJob",
+      "isNotRestartable" : false
+    },
+    "confirm-expected-failure" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\necho '[expected-failure] CanWriteJob correctly rejected the read-only file.'\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Confirm the expected-failure path was taken",
+      "isNotRestartable" : false
+    }
+  }
+}

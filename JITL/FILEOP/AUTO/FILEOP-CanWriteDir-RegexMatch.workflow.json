@@ -2,7 +2,7 @@
   "TYPE" : "Workflow",
   "version" : "1.9.2",
   "timeZone" : "Etc/UTC",
-  "title" : "CanWriteJob: regex file_spec restricts the check to matching files",
+  "title" : "CanWriteJob dir-mode: file_spec regex restricts the check to matching files",
   "instructions" : [ {
     "TYPE" : "Try",
     "try" : {
@@ -14,6 +14,16 @@
         "TYPE" : "Execute.Named",
         "jobName" : "can-write",
         "label" : "can-write"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode != 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "CanWriteJob regex: expected returnCode=0 when all .txt files are writable",
+            "unsuccessful" : true
+          } ]
+        }
       }, {
         "TYPE" : "Execute.Named",
         "jobName" : "cleanup",
@@ -38,7 +48,7 @@
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\nset -euo pipefail\nmkdir -p ./incoming/canwrite-regex-match\nfor f in a.txt c.txt; do echo content > ./incoming/canwrite-regex-match/$f; chmod 644 ./incoming/canwrite-regex-match/$f; done\necho content > ./incoming/canwrite-regex-match/b.log; chmod 644 ./incoming/canwrite-regex-match/b.log\nls -l ./incoming/canwrite-regex-match\n",
+        "script" : "#!/bin/bash\nset -euo pipefail\nchmod -R u+w,g+w ./incoming/canwrite-regex-match 2>/dev/null || true\ncase './incoming/canwrite-regex-match' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-regex-match' ;; esac\nmkdir -p ./incoming/canwrite-regex-match\nfor f in a.txt c.txt; do echo content > ./incoming/canwrite-regex-match/$f; chmod 666 ./incoming/canwrite-regex-match/$f; done\necho content > ./incoming/canwrite-regex-match/b.log; chmod 666 ./incoming/canwrite-regex-match/b.log\nls -l ./incoming/canwrite-regex-match\n",
         "v1Compatible" : false
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -47,7 +57,7 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "Directory with .txt and .log files",
+      "title" : "Mixed .txt / .log directory, all chmod 666",
       "isNotRestartable" : false
     },
     "can-write" : {
@@ -69,7 +79,7 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "CanWriteJob: regex filters to writable .txt files only",
+      "title" : "CanWriteJob: regex filters to the .txt files",
       "documentationName" : "CanWriteJob",
       "isNotRestartable" : false
     },
@@ -78,7 +88,7 @@
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\ncase './incoming/canwrite-regex-match' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-regex-match' ;; esac\nexit 0\n",
+        "script" : "#!/bin/bash\nchmod -R u+w,g+w ./incoming/canwrite-regex-match 2>/dev/null || true\ncase './incoming/canwrite-regex-match' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-regex-match' ;; esac\nexit 0\n",
         "v1Compatible" : false
       },
       "skipIfNoAdmissionForOrderDay" : false,

@@ -13,112 +13,123 @@
   },
   "jobResourceNames" : [ "agent_register" ],
   "instructions" : [ {
-    "TYPE" : "Lock",
-    "lockedWorkflow" : {
+    "TYPE" : "Try",
+    "try" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "install_python_modules",
-        "label" : "install_python_modules"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "test_controller_instance",
-        "label" : "test_controller_instance"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "controller_register",
-        "label" : "controller_register"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "agent_register",
-        "label" : "agent_register"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "get_agent_status_info",
-        "label" : "get_agent_status_info"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "disable_agent",
-        "label" : "disable_agent"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "enable_agent",
-        "label" : "enable_agent"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "store_configuration",
-        "label" : "store_configuration"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "2"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "add_order",
-        "label" : "add_order"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "revoke-workflow",
-        "label" : "revoke-workflow"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "remove_configuration",
-        "label" : "remove_configuration"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "revoke_agent",
-        "label" : "revoke_agent"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "remove_agent",
-        "label" : "remove_agent"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "get_agent_status_info_copy_1",
-        "label" : "get_agent_status_info_copy_1"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "unregister_controller",
-        "label" : "unregister_controller"
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "install_python_modules",
+            "label" : "install_python_modules"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "test_controller_instance",
+            "label" : "test_controller_instance"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "controller_register",
+            "label" : "controller_register"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "agent_register",
+            "label" : "agent_register"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get_agent_status_info",
+            "label" : "get_agent_status_info"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "disable_agent",
+            "label" : "disable_agent"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "enable_agent",
+            "label" : "enable_agent"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "store_configuration",
+            "label" : "store_configuration"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "2"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "add_order",
+            "label" : "add_order"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "revoke-workflow",
+            "label" : "revoke-workflow"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "remove_configuration",
+            "label" : "remove_configuration"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "revoke_agent",
+            "label" : "revoke_agent"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "remove_agent",
+            "label" : "remove_agent"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get_agent_status_info_copy_1",
+            "label" : "get_agent_status_info_copy_1"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "unregister_controller",
+            "label" : "unregister_controller"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "PY-Lock"
+        } ]
       } ]
     },
-    "demands" : [ {
-      "lockName" : "PY-Lock"
-    } ]
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
   } ],
   "jobs" : {
     "install_python_modules" : {

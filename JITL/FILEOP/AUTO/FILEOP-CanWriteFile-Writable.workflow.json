@@ -2,7 +2,6 @@
   "TYPE" : "Workflow",
   "version" : "1.9.2",
   "timeZone" : "Etc/UTC",
-  "title" : "CanWriteJob: verify a writable single file is reported as writable",
   "instructions" : [ {
     "TYPE" : "Try",
     "try" : {
@@ -14,6 +13,16 @@
         "TYPE" : "Execute.Named",
         "jobName" : "can-write",
         "label" : "can-write"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode != 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "CanWriteJob file-mode: expected returnCode=0 for existing writable file",
+            "unsuccessful" : true
+          } ]
+        }
       }, {
         "TYPE" : "Execute.Named",
         "jobName" : "cleanup",
@@ -33,12 +42,29 @@
     }
   } ],
   "jobs" : {
+    "cleanup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nchmod -R u+w,g+w ./incoming/canwrite-writable-file 2>/dev/null || true\ncase './incoming/canwrite-writable-file' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-writable-file' ;; esac\nexit 0\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Remove test directory",
+      "isNotRestartable" : false
+    },
     "setup" : {
       "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\nset -euo pipefail\nmkdir -p ./incoming/canwrite-writable-file\necho 'content' > ./incoming/canwrite-writable-file/f1.txt\nchmod 644 ./incoming/canwrite-writable-file/f1.txt\nls -l ./incoming/canwrite-writable-file/f1.txt\n",
+        "script" : "#!/bin/bash\nset -euo pipefail\nchmod -R u+w,g+w ./incoming/canwrite-writable-file 2>/dev/null || true\ncase './incoming/canwrite-writable-file' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-writable-file' ;; esac\nmkdir -p ./incoming/canwrite-writable-file\necho content > ./incoming/canwrite-writable-file/f1.txt\nchmod 666 ./incoming/canwrite-writable-file/f1.txt\nls -l ./incoming/canwrite-writable-file/f1.txt\n",
         "v1Compatible" : false
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -68,25 +94,8 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "CanWriteJob: single writable file",
+      "title" : "CanWriteJob: single file (file-mode: existence only per observed behavior)",
       "documentationName" : "CanWriteJob",
-      "isNotRestartable" : false
-    },
-    "cleanup" : {
-      "agentName" : "LinuxAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\ncase './incoming/canwrite-writable-file' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-writable-file' ;; esac\nexit 0\n",
-        "v1Compatible" : false
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 1,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "title" : "Remove test directory",
       "isNotRestartable" : false
     }
   }

@@ -11,6 +11,10 @@
     "TYPE" : "Execute.Named",
     "jobName" : "import_agents",
     "label" : "import_agents"
+  }, {
+    "TYPE" : "Execute.Named",
+    "jobName" : "store_settings",
+    "label" : "store_settings"
   } ],
   "jobs" : {
     "install_python_modules" : {
@@ -46,6 +50,26 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "isNotRestartable" : false
+    },
+    "store_settings" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nexec \"$python_bin\" <<'PYEOF'\nimport js7\nimport os\nimport json\nfrom pathlib import Path\n##!include agent_register_scriptinclude\naudit_log = js7.model.AuditLog(\n    comment=\"Updating global JOC settings\",\n    time_spent=5\n)\nsettings_file = Path(\n    os.environ[\"GLOBAL_SETTINGS_FILE\"]\n)\n\nwith settings_file.open(\"r\", encoding=\"utf-8\") as f:\n    payload = json.load(f)\n\nok = client.joc.manage.store_settings(\n    payload=payload,\n    audit_log=audit_log\n)\n\nprint(ok)\nPYEOF\n",
+        "env" : {
+          "python_bin" : "$python_bin"
+        },
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "criticality" : "NORMAL",
       "isNotRestartable" : false
     }
   }

@@ -13,122 +13,133 @@
   },
   "jobResourceNames" : [ "daily_plan" ],
   "instructions" : [ {
-    "TYPE" : "Lock",
-    "lockedWorkflow" : {
+    "TYPE" : "Try",
+    "try" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "install_python_modules",
-        "label" : "install_python_modules"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "store_config",
-        "label" : "store_config"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "recreate_projections",
-        "label" : "recreate_projections"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "run_service",
-        "label" : "run_service"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "get_projection_dates",
-        "label" : "get_projection_dates"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "get_calendar_projections",
-        "label" : "get_calendar_projections"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "generate_orders",
-        "label" : "generate_orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "get_planned_orders",
-        "label" : "get_planned_orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "submit_orders",
-        "label" : "submit_orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "get_submitted_orders",
-        "label" : "get_submitted_orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "modify_orders",
-        "label" : "modify_orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "copy_orders",
-        "label" : "copy_orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "get_orders",
-        "label" : "get_orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "cancel_orders",
-        "label" : "cancel_orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "delete_orders",
-        "label" : "delete_orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "delete_submissions",
-        "label" : "delete_submissions"
+        "TYPE" : "Lock",
+        "lockedWorkflow" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "install_python_modules",
+            "label" : "install_python_modules"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "store_config",
+            "label" : "store_config"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "recreate_projections",
+            "label" : "recreate_projections"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "run_service",
+            "label" : "run_service"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get_projection_dates",
+            "label" : "get_projection_dates"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get_calendar_projections",
+            "label" : "get_calendar_projections"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "generate_orders",
+            "label" : "generate_orders"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get_planned_orders",
+            "label" : "get_planned_orders"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "submit_orders",
+            "label" : "submit_orders"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get_submitted_orders",
+            "label" : "get_submitted_orders"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "modify_orders",
+            "label" : "modify_orders"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "copy_orders",
+            "label" : "copy_orders"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "get_orders",
+            "label" : "get_orders"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "cancel_orders",
+            "label" : "cancel_orders"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete_orders",
+            "label" : "delete_orders"
+          }, {
+            "TYPE" : "Sleep",
+            "duration" : "10"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "delete_submissions",
+            "label" : "delete_submissions"
+          } ]
+        },
+        "demands" : [ {
+          "lockName" : "PY-Lock"
+        } ]
       } ]
     },
-    "demands" : [ {
-      "lockName" : "PY-Lock"
-    } ]
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Finish",
+        "unsuccessful" : true
+      } ]
+    }
   } ],
   "jobs" : {
     "install_python_modules" : {

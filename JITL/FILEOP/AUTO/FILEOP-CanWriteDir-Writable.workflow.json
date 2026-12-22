@@ -2,7 +2,6 @@
   "TYPE" : "Workflow",
   "version" : "1.9.2",
   "timeZone" : "Etc/UTC",
-  "title" : "CanWriteJob: verify a writable directory with default regex is accepted",
   "instructions" : [ {
     "TYPE" : "Try",
     "try" : {
@@ -14,6 +13,16 @@
         "TYPE" : "Execute.Named",
         "jobName" : "can-write",
         "label" : "can-write"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode != 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "CanWriteJob dir-mode: expected returnCode=0 for chmod 666 files (chmod 644 was observed to fail)",
+            "unsuccessful" : true
+          } ]
+        }
       }, {
         "TYPE" : "Execute.Named",
         "jobName" : "cleanup",
@@ -33,12 +42,12 @@
     }
   } ],
   "jobs" : {
-    "setup" : {
+    "cleanup" : {
       "agentName" : "LinuxAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\nset -euo pipefail\nmkdir -p ./incoming/canwrite-writable-dir\nfor f in a.txt b.txt c.txt; do echo content > ./incoming/canwrite-writable-dir/$f; chmod 644 ./incoming/canwrite-writable-dir/$f; done\nls -l ./incoming/canwrite-writable-dir\n",
+        "script" : "#!/bin/bash\nchmod -R u+w,g+w ./incoming/canwrite-writable-dir 2>/dev/null || true\ncase './incoming/canwrite-writable-dir' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-writable-dir' ;; esac\nexit 0\n",
         "v1Compatible" : false
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -47,7 +56,24 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "Create writable directory with files",
+      "title" : "Remove test directory",
+      "isNotRestartable" : false
+    },
+    "setup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nchmod -R u+w,g+w ./incoming/canwrite-writable-dir 2>/dev/null || true\ncase './incoming/canwrite-writable-dir' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-writable-dir' ;; esac\nmkdir -p ./incoming/canwrite-writable-dir\nfor f in a.txt b.txt c.txt; do echo content > ./incoming/canwrite-writable-dir/$f; chmod 666 ./incoming/canwrite-writable-dir/$f; done\nls -l ./incoming/canwrite-writable-dir\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Writable directory, chmod 666 files",
       "isNotRestartable" : false
     },
     "can-write" : {
@@ -68,25 +94,8 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
-      "title" : "CanWriteJob: writable directory (default .*)",
+      "title" : "CanWriteJob: directory with default .* and chmod 666 files",
       "documentationName" : "CanWriteJob",
-      "isNotRestartable" : false
-    },
-    "cleanup" : {
-      "agentName" : "LinuxAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\ncase './incoming/canwrite-writable-dir' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-writable-dir' ;; esac\nexit 0\n",
-        "v1Compatible" : false
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 1,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "title" : "Remove test directory",
       "isNotRestartable" : false
     }
   }

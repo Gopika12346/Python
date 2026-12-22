@@ -1,0 +1,105 @@
+{
+  "TYPE" : "Workflow",
+  "version" : "1.9.2",
+  "timeZone" : "Etc/UTC",
+  "title" : "CanWriteJob dir-mode: documents that gracious=true does NOT suppress empty-match error",
+  "instructions" : [ {
+    "TYPE" : "Try",
+    "try" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "setup",
+        "label" : "setup"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "can-write",
+        "label" : "can-write"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "$returnCode == 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Finish",
+            "message" : "CanWriteJob: gracious=true did not fail on empty result -- behavior may have changed; revisit test",
+            "unsuccessful" : true
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup"
+      } ]
+    },
+    "catch" : {
+      "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "cleanup",
+        "label" : "cleanup_safety"
+      }, {
+        "TYPE" : "Finish",
+        "message" : "testcase failed",
+        "unsuccessful" : true
+      } ]
+    }
+  } ],
+  "jobs" : {
+    "setup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nset -euo pipefail\nchmod -R u+w,g+w ./incoming/canwrite-gracious 2>/dev/null || true\ncase './incoming/canwrite-gracious' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-gracious' ;; esac\nmkdir -p ./incoming/canwrite-gracious\nfor f in a.txt b.txt; do echo content > ./incoming/canwrite-gracious/$f; chmod 666 ./incoming/canwrite-gracious/$f; done\nls -l ./incoming/canwrite-gracious\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : ".txt-only directory to force regex empty match",
+      "isNotRestartable" : false
+    },
+    "can-write" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.file.CanWriteJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "source_file" : "\"./incoming/canwrite-gracious\"",
+          "file_spec" : "'.*\\.xml'",
+          "gracious" : "true",
+          "log_level" : "\"debug\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "CanWriteJob with gracious=true and empty-match regex (expected: returnCode=1)",
+      "documentationName" : "CanWriteJob",
+      "isNotRestartable" : false
+    },
+    "cleanup" : {
+      "agentName" : "LinuxAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "ShellScriptExecutable",
+        "script" : "#!/bin/bash\nchmod -R u+w,g+w ./incoming/canwrite-gracious 2>/dev/null || true\ncase './incoming/canwrite-gracious' in ./incoming/canwrite-*) rm -rf './incoming/canwrite-gracious' ;; esac\nexit 0\n",
+        "v1Compatible" : false
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Remove test directory",
+      "isNotRestartable" : false
+    }
+  }
+}
