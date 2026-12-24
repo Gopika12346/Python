@@ -1,18 +1,12 @@
 {
   "TYPE" : "Workflow",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "timeZone" : "Europe/Berlin",
-  "title" : "Add orders",
   "orderPreparation" : {
     "parameters" : {
-      "workflow" : {
+      "var_folder" : {
         "type" : "String",
-        "default" : "\"WFL-Orders-Workflow\""
-      },
-      "log_level" : {
-        "type" : "String",
-        "default" : "\"info\"",
-        "list" : [ "\"info\"", "\"debug\"", "\"trace\"" ]
+        "default" : "\"/Test/WFL\""
       }
     },
     "allowUndeclared" : false
@@ -23,54 +17,124 @@
     "try" : {
       "instructions" : [ {
         "TYPE" : "Execute.Named",
-        "jobName" : "Deploy-workflow",
-        "label" : "Deploy-workflow"
+        "jobName" : "Deploy-Workflow",
+        "label" : "Deploy-Workflow"
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-In-Sync",
+            "label" : "Check-In-Sync"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$sync_state != \"IN_SYNC\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'WFL-Orders-Workflow not IN_SYNC: ' ++ $sync_state",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "add-orders",
-        "label" : "add-orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "display-results",
-        "label" : "display-results"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "get-orders",
-        "label" : "get-orders"
+        "jobName" : "Add-Orders",
+        "label" : "Add-Orders"
       }, {
         "TYPE" : "If",
-        "predicate" : "$order_added_count.toNumber != $order_get_count.toNumber",
+        "predicate" : "toBoolean($added_ok) == false",
         "then" : {
           "instructions" : [ {
             "TYPE" : "Fail",
-            "message" : "'number of orders added [${order_added_count}] does not match number of current orders [${order_get_count}]'",
+            "message" : "'/orders/add returned order IDs for ' ++ ${added_names} ++ ' - expected [\"add-test-1\", \"add-test-2\", \"add-test-3\", \"add-test-4\", \"add-test-5\"]'",
             "outcome" : {
               "returnCode" : 1
             },
             "uncatchable" : false
           } ]
         }
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Orders-Known",
+            "label" : "Check-Orders-Known"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($known_count) != 5 && toNumber($known_count) != 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Only ' ++ $known_count ++ ' of 5 orders found in the Controller: ' ++ ${known}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-History",
+            "label" : "Get-History"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($done_count) != 5",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "\"'' ++ \\$done_count ++ ' of 5 orders SUCCESSFUL so far: ' ++ \\${done}\"",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       } ]
     },
     "catch" : {
       "instructions" : [ {
         "TYPE" : "Finish",
-        "message" : "testcase failed",
+        "message" : "Testcase failed - see the Fail message above in the order log",
         "unsuccessful" : true
       } ]
     }
   } ],
   "jobs" : {
-    "Deploy-workflow" : {
+    "Deploy-Workflow" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -78,18 +142,20 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/WFL-Orders-Workflow\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Orders-Add: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/WFL-Orders-Workflow\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "add-orders" : {
+    "Check-In-Sync" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -97,40 +163,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"AddOrders-1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"AddOrders-2\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"AddOrders-3\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"AddOrders-4\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${workflow}\\\",\\n        \\\"orderName\\\": \\\"AddOrders-5\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"5 orders added to workflow [${workflow}] by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/WFL-Orders-Workflow\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"sync_state\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | .state._text] | .[0] // \\\\\\\"not found\\\\\\\" || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "display-results" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\n\necho \"Delivery Date: $DELIVERY_DATE\"\necho \"Order added count: $ORDER_ADDED_COUNT\"\necho \"Order IDs: $ORDER_IDS\"\n",
-        "env" : {
-          "DELIVERY_DATE" : "$delivery_date",
-          "ORDER_IDS" : "$order_ids",
-          "ORDER_ADDED_COUNT" : "$order_added_count"
-        },
-        "v1Compatible" : false
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : true,
-      "warnOnErrWritten" : false,
-      "isNotRestartable" : false
-    },
-    "get-orders" : {
+    "Add-Orders" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -138,16 +185,62 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids}\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orders[].orderId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_get_count\\\",\\n    \\\"path\\\": \\\"[ .orders[] | select(.state._text == \\\\\\\"RUNNING\\\\\\\") | .orderId ] | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Orders-Add: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/WFL-Orders-Workflow\\\",\\n        \\\"orderName\\\": \\\"add-test-1\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"duration\\\": 5\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/WFL-Orders-Workflow\\\",\\n        \\\"orderName\\\": \\\"add-test-2\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"duration\\\": 5\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/WFL-Orders-Workflow\\\",\\n        \\\"orderName\\\": \\\"add-test-3\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"duration\\\": 5\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/WFL-Orders-Workflow\\\",\\n        \\\"orderName\\\": \\\"add-test-4\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"duration\\\": 5\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/WFL-Orders-Workflow\\\",\\n        \\\"orderName\\\": \\\"add-test-5\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {\\n          \\\"duration\\\": 5\\n        },\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"csv_add\\\",\\n    \\\"path\\\": \\\".orderIds | join(\\\\\\\",\\\\\\\") || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"added_names\\\",\\n    \\\"path\\\": \\\"[(.orderIds // [])[] | split(\\\\\\\"-add-test-\\\\\\\") | last | \\\\\\\"add-test-\\\\\\\" + .] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"added_ok\\\",\\n    \\\"path\\\": \\\"[(.orderIds // [])[] | split(\\\\\\\"-add-test-\\\\\\\") | last | \\\\\\\"add-test-\\\\\\\" + .] | sort == [\\\\\\\"add-test-1\\\\\\\", \\\\\\\"add-test-2\\\\\\\", \\\\\\\"add-test-3\\\\\\\", \\\\\\\"add-test-4\\\\\\\", \\\\\\\"add-test-5\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Orders-Known" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/WFL-Orders-Workflow\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"known\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${csv_add},\\\\\\\")) | (.orderId | split(\\\\\\\"-add-test-\\\\\\\") | last | \\\\\\\"add-test-\\\\\\\" + .) + \\\\\\\" \\\\\\\" + .state._text] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"known_count\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${csv_add},\\\\\\\"))] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-History" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Orders-Workflow\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 100\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"done\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${csv_add},\\\\\\\")) | (.orderId | split(\\\\\\\"-add-test-\\\\\\\") | last | \\\\\\\"add-test-\\\\\\\" + .) + \\\\\\\" \\\\\\\" + .state._text] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"done_count\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${csv_add},\\\\\\\")) | select(.state._text == \\\\\\\"SUCCESSFUL\\\\\\\")] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     }
   }

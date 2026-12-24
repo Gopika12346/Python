@@ -1,6 +1,6 @@
 {
   "TYPE" : "Workflow",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "timeZone" : "Europe/Berlin",
   "title" : "JOC-2340 target: all jobs succeed, no job matches the WorkflowJob filter",
   "instructions" : [ {

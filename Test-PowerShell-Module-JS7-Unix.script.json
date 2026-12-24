@@ -1,5 +1,5 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "title" : "PowerShell Shebang for Unix",
   "script" : "#!/usr/bin/env -S NO_COLOR=1 pwsh\n\nImport-Module JS7\n\n$credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $env:JOC_API_USER, ($env:JOC_API_PASSWORD | ConvertTo-SecureString -AsPlainText -Force)\n\n$JS7_Connect_Arguments = @{}\n$JS7_Connect_Arguments.add('Url', \"$env:JS7_JOC_URL\")\n$JS7_Connect_Arguments.add('Id', \"$env:JS7_CONTROLLER_ID\")\n$JS7_Connect_Arguments.add('Credential', $credential)\n\n# Write-Output \".. Agent home directory: $env:JS7_AGENT_HOME\"\n# Write-Output \".. Agent config directory: $env:JS7_AGENT_CONFIG_DIR\""
 }

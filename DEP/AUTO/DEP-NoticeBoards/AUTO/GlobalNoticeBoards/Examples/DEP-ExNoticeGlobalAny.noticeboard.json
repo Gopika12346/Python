@@ -4,6 +4,6 @@
   "postOrderToNoticeId" : "'any'",
   "endOfLife" : "$js7EpochMilli + 24 * 60 * 60 * 1000",
   "expectOrderToNoticeId" : "'any'",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "title" : "Synchronize workflows by any orders on from a global Notice Board"
 }

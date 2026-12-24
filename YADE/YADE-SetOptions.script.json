@@ -1,4 +1,4 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "script" : "YADE_Set_Options()\n{\n    yade_options=()\n\n    if [ -n \"${log_level}\" ]; then yade_options+=(--log-level=\"${log_level}\"); fi\n    if [ -n \"${source_dir}\" ]; then yade_options+=(--source-dir=\"${source_dir}\"); fi\n    if [ -n \"${source_file_path}\" ]; then yade_options+=(--source-file-path=\"${source_file_path}\"); fi\n    if [ -n \"${source_file_spec}\" ]; then yade_options+=(--source-file-spec=\"${source_file_spec}\"); fi\n    if [ -n \"${source_file_list}\" ]; then yade_options+=(--source-file-list=\"${source_file_list}\"); fi\n    if [ -n \"${source_excluded_directories}\" ]; then yade_options+=(--source-excluded-directories=\"${source_excluded_directories}\"); fi\n    if [ -n \"${source_recursive}\" ]; then yade_options+=(--source-recursive=\"${source_recursive}\"); fi\n    if [ -n \"${target_dir}\" ]; then yade_options+=(--target-dir=\"${target_dir}\"); fi\n} \n\nYADE_Set_Options\n"
 }

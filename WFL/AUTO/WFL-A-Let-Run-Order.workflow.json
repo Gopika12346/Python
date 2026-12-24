@@ -1,47 +1,217 @@
 {
   "TYPE" : "Workflow",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "var_folder" : {
+        "type" : "String",
+        "default" : "\"/Test/WFL\""
+      }
+    },
+    "allowUndeclared" : false
+  },
   "jobResourceNames" : [ "Test-AuthenticationSettings" ],
   "instructions" : [ {
     "TYPE" : "Try",
     "try" : {
       "instructions" : [ {
         "TYPE" : "Execute.Named",
-        "jobName" : "Deploy-workflow",
-        "label" : "Deploy-workflow"
+        "jobName" : "Deploy-Workflow",
+        "label" : "Deploy-Workflow"
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-In-Sync",
+            "label" : "Check-In-Sync"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$sync_state != \"IN_SYNC\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'WFL-Let-Run-Order not IN_SYNC: ' ++ $sync_state",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "add-order",
-        "label" : "add-order"
+        "jobName" : "Add-Order-Scheduled",
+        "label" : "Add-Order-Scheduled"
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Order-Scheduled",
+            "label" : "Check-Order-Scheduled"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$before_scheduled != \"SCHEDULED\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order ' ++ $oid_scheduled ++ ' state before let run: ' ++ $before_scheduled ++ ' - expected SCHEDULED'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "Let_run_order",
-        "label" : "Let_run_order"
+        "jobName" : "Let-Run-Scheduled",
+        "label" : "Let-Run-Scheduled"
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-History-Let-Run-Scheduled",
+            "label" : "Get-History-Let-Run-Scheduled"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$state_letrun_scheduled != \"SUCCESSFUL\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order ' ++ $oid_scheduled ++ ' of WFL-Let-Run-Order (let run from SCHEDULED) not SUCCESSFUL yet - history state: ' ++ $state_letrun_scheduled",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "Check_history",
-        "label" : "Check_history"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "jobName" : "Get-Tasks-Let-Run-Scheduled",
+        "label" : "Get-Tasks-Let-Run-Scheduled"
       }, {
         "TYPE" : "If",
-        "predicate" : "$order_state != '\"FINISHED\"' ||$order_id_let_run != $order_ids",
+        "predicate" : "toNumber($count_letrun_scheduled) != 1",
         "then" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Let run failed",
-            "unsuccessful" : true
+            "TYPE" : "Fail",
+            "message" : "'WFL-Let-Run-Order (let run from SCHEDULED): order ' ++ $oid_scheduled ++ ' ran ' ++ $count_letrun_scheduled ++ ' tasks ' ++ ${jobs_letrun_scheduled} ++ ' - expected 1 [\"job\"]'",
+            "outcome" : {
+              "returnCode" : 1
+            },
+            "uncatchable" : false
+          } ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Order-Pending",
+        "label" : "Add-Order-Pending"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Order-Pending",
+            "label" : "Check-Order-Pending"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$before_pending != \"PENDING\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order ' ++ $oid_pending ++ ' state before let run: ' ++ $before_pending ++ ' - expected PENDING'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Let-Run-Pending",
+        "label" : "Let-Run-Pending"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-History-Let-Run-Pending",
+            "label" : "Get-History-Let-Run-Pending"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$state_letrun_pending != \"SUCCESSFUL\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order ' ++ $oid_pending ++ ' of WFL-Let-Run-Order (let run from PENDING) not SUCCESSFUL yet - history state: ' ++ $state_letrun_pending",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Get-Tasks-Let-Run-Pending",
+        "label" : "Get-Tasks-Let-Run-Pending"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($count_letrun_pending) != 1",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Fail",
+            "message" : "'WFL-Let-Run-Order (let run from PENDING): order ' ++ $oid_pending ++ ' ran ' ++ $count_letrun_pending ++ ' tasks ' ++ ${jobs_letrun_pending} ++ ' - expected 1 [\"job\"]'",
+            "outcome" : {
+              "returnCode" : 1
+            },
+            "uncatchable" : false
           } ]
         }
       } ]
@@ -49,13 +219,13 @@
     "catch" : {
       "instructions" : [ {
         "TYPE" : "Finish",
-        "message" : "testcase failed",
+        "message" : "Testcase failed - see the Fail message above in the order log",
         "unsuccessful" : true
       } ]
     }
   } ],
   "jobs" : {
-    "Deploy-workflow" : {
+    "Deploy-Workflow" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -63,48 +233,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/WFL-Let-Run-Order\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "isNotRestartable" : false
-    },
-    "add-order" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/WFL/WFL-Let-Run-Order\\\",\\n        \\\"orderName\\\": \\\"Let_run_order\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+60\\\"\\n      }\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds[0]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "isNotRestartable" : false
-    },
-    "Let_run_order" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/continue\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": [${order_ids}],\\n    \\\"kill\\\": false\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_run\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Let-Run-Order: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/WFL-Let-Run-Order\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -117,7 +246,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Check_history" : {
+    "Check-In-Sync" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -125,16 +254,236 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Let-Run-Order\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 1\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"order_id_let_run\\\",\\n    \\\"path\\\": \\\".history[0].orderId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_state\\\",\\n    \\\"path\\\": \\\".history[0].orderState._text\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/WFL-Let-Run-Order\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"sync_state\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | .state._text] | .[0] // \\\\\\\"not found\\\\\\\" || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Order-Scheduled" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Let-Run-Order: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/WFL-Let-Run-Order\\\",\\n        \\\"orderName\\\": \\\"letrun-test-scheduled\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+3600\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"oid_scheduled\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Order-Scheduled" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/WFL-Let-Run-Order\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"before_scheduled\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.orderId == \\\\\\\"${oid_scheduled}\\\\\\\")][0].state._text // \\\\\\\"not found\\\\\\\" || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Let-Run-Scheduled" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/continue\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Let-Run-Order: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orderIds\\\": [\\n      \\\"${oid_scheduled}\\\"\\n    ],\\n    \\\"kill\\\": false\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-History-Let-Run-Scheduled" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Let-Run-Order\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 100\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"state_letrun_scheduled\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_scheduled}\\\\\\\")][0].state._text // \\\\\\\"not found\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"hid_letrun_scheduled\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_scheduled}\\\\\\\")][0].historyId // 0\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-Tasks-Let-Run-Scheduled" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${hid_letrun_scheduled}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"count_letrun_scheduled\\\",\\n    \\\"path\\\": \\\"(.children // []) | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobs_letrun_scheduled\\\",\\n    \\\"path\\\": \\\"[(.children // [])[] | ((.task.job // .job // \\\\\\\"?\\\\\\\") | tostring)] | sort\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Order-Pending" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Let-Run-Order: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/WFL-Let-Run-Order\\\",\\n        \\\"orderName\\\": \\\"letrun-test-pending\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"never\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"oid_pending\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Order-Pending" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/WFL-Let-Run-Order\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"before_pending\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.orderId == \\\\\\\"${oid_pending}\\\\\\\")][0].state._text // \\\\\\\"not found\\\\\\\" || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Let-Run-Pending" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/continue\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Let-Run-Order: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orderIds\\\": [\\n      \\\"${oid_pending}\\\"\\n    ],\\n    \\\"kill\\\": false\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-History-Let-Run-Pending" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"WFL-Let-Run-Order\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 100\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"state_letrun_pending\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_pending}\\\\\\\")][0].state._text // \\\\\\\"not found\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"hid_letrun_pending\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_pending}\\\\\\\")][0].historyId // 0\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-Tasks-Let-Run-Pending" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${hid_letrun_pending}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"count_letrun_pending\\\",\\n    \\\"path\\\": \\\"(.children // []) | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobs_letrun_pending\\\",\\n    \\\"path\\\": \\\"[(.children // [])[] | ((.task.job // .job // \\\\\\\"?\\\\\\\") | tostring)] | sort\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     }
   }

@@ -1,5 +1,5 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "executable" : {
     "TYPE" : "ShellScriptExecutable",
     "script" : "#!/bin/bash\n\n##!include YADE-SetOptions \n\n$JS7_YADE_BIN \\\n  --settings=\"${SETTINGS}\" \\\n  --profile=\"${transfer_profile}\"-\"${JS7_JOB_NAME}\" \\\n  \"${yade_options[@]}\"\n",

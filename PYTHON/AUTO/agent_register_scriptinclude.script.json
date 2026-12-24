@@ -1,4 +1,4 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "script" : "client = js7.Client(\n    http_config=js7.model.HTTPConfiguration(\n        host=os.environ.get(\"JOC_HOST\"),\n        port=int(os.environ.get(\"JOC_PORT\"))\n        ),\n    auth_config=js7.model.AuthConfiguration(\n        basic_auth=js7.model.BasicAuth(\n            username=os.environ.get(\"USERNAME\"),\n            password=os.environ.get(\"PASSWORD\")\n        )\n    )\n)"
 }

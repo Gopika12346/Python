@@ -1,108 +1,192 @@
 {
   "TYPE" : "Workflow",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "var_folder" : {
+        "type" : "String",
+        "default" : "\"/Test/WFL\""
+      }
+    },
+    "allowUndeclared" : false
+  },
   "jobResourceNames" : [ "Test-AuthenticationSettings" ],
   "instructions" : [ {
     "TYPE" : "Try",
     "try" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Deploy-workflow",
-        "label" : "Deploy-workflow"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "add-orders",
-        "label" : "add-orders"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Order_count_All",
-        "label" : "Order_count_All"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Order_count_Today",
-        "label" : "Order_count_Today"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Order_count_Next_hour",
-        "label" : "Order_count_Next_hour"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Order_count_Next_12_hour",
-        "label" : "Order_count_Next_12_hour"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Order_count_Next_24_hour",
-        "label" : "Order_count_Next_24_hour"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Order_count_Next_day",
-        "label" : "Order_count_Next_day"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Order_count_Next_7_days",
-        "label" : "Order_count_Next_7_days"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "20"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "cancel-orders",
-        "label" : "cancel-orders"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Print_values",
-        "label" : "Print_values"
-      }, {
-        "TYPE" : "If",
-        "predicate" : "toNumber($WFL_All) != 7 ||toNumber($WFL_Today) !=3  ||toNumber($WFL_Next_hour) != 1 ||toNumber($WFL_Next_12_hour) != 3 ||toNumber($WFL_Next_24_hour) != 4 ||toNumber($WFL_Next_day) != 5 ||toNumber($WFL_Next_7_days) != 6",
-        "then" : {
+        "TYPE" : "Try",
+        "try" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Order count job failed",
-            "unsuccessful" : true
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Clean-Start",
+            "label" : "Check-Clean-Start"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($open_start_count) != 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Orders of an earlier run are still open in ' ++ $var_folder ++ '/Order_Filter: ' ++ ${open_start}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
           } ]
-        }
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-Workflows",
+        "label" : "Deploy-Workflows"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-In-Sync",
+            "label" : "Check-In-Sync"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($sync_ok) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order filter workflows not IN_SYNC: ' ++ ${sync_states}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Orders",
+        "label" : "Add-Orders"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Order-Count-All",
+            "label" : "Order-Count-All"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Order-Count-Next-Hour",
+            "label" : "Order-Count-Next-Hour"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Order-Count-Next-12-Hours",
+            "label" : "Order-Count-Next-12-Hours"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Order-Count-Next-24-Hours",
+            "label" : "Order-Count-Next-24-Hours"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Order-Count-Next-7-Days",
+            "label" : "Order-Count-Next-7-Days"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Order-Count-Today",
+            "label" : "Order-Count-Today"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Order-List-Today",
+            "label" : "Order-List-Today"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Order-Count-Next-Day",
+            "label" : "Order-Count-Next-Day"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Order-List-Next-Day",
+            "label" : "Order-List-Next-Day"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($cnt_all) != 7 || toNumber($cnt_next_hour) != 1 || toNumber($cnt_next_12_hours) != 3 || toNumber($cnt_next_24_hours) != 4 || toNumber($cnt_next_7_days) != 6 || toNumber($cnt_today) != toNumber($lst_today) || toNumber($cnt_next_day) != toNumber($lst_next_day)",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order counts: All ' ++ $cnt_all ++ ' (expected 7), Next-Hour ' ++ $cnt_next_hour ++ ' (expected 1), Next-12-Hours ' ++ $cnt_next_12_hours ++ ' (expected 3), Next-24-Hours ' ++ $cnt_next_24_hours ++ ' (expected 4), Next-7-Days ' ++ $cnt_next_7_days ++ ' (expected 6), Today ' ++ $cnt_today ++ ' (orders list: ' ++ $lst_today ++ '), Next-Day ' ++ $cnt_next_day ++ ' (orders list: ' ++ $lst_next_day ++ ')'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Let-Run-Orders",
+        "label" : "Let-Run-Orders"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Clean-End",
+            "label" : "Check-Clean-End"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($open_end_count) != 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Orders still open after let run: ' ++ ${open_end}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       } ]
     },
     "catch" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "cancel-orders",
-        "label" : "cancel-orders_copy_1"
-      }, {
         "TYPE" : "Finish",
-        "message" : "testcase failed",
+        "message" : "Testcase failed - see the Fail message above in the order log",
         "unsuccessful" : true
       } ]
     }
   } ],
   "jobs" : {
-    "cancel-orders" : {
+    "Order-Count-All" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -110,68 +194,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orderIds\\\": ${order_ids},\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"${order_added_count} orders cancelled by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
-          "return_variable" : "\"[   \\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"survey_date\\\",\\n    \\\"path\\\": \\\".surveyDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_status\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "isNotRestartable" : false
-    },
-    "Deploy-workflow" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {},\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-All\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-12-Hour\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-24-Hour\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-7-Day\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Day\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Hour\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Today\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "isNotRestartable" : false
-    },
-    "add-orders" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/WFL/Order-Filter/WFL-All\\\",\\n        \\\"orderName\\\": \\\"WFL-All\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+691200\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/WFL/Order-Filter/WFL-Next-Hour\\\",\\n        \\\"orderName\\\": \\\"WFL-Next-Hour\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+3500\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/WFL/Order-Filter/WFL-Next-Day\\\",\\n        \\\"orderName\\\": \\\"WFL-Next-Day\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+86800\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/WFL/Order-Filter/WFL-Next-7-Day\\\",\\n        \\\"orderName\\\": \\\"WFL-Next-7-Day\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+518400\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/WFL/Order-Filter/WFL-Next-24-Hour\\\",\\n        \\\"orderName\\\": \\\"WFL-Next-24-Hour\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+79200\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/WFL/Order-Filter/WFL-Today\\\",\\n        \\\"orderName\\\": \\\"WFL-Today\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+36000\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"/Test/WFL/Order-Filter/WFL-Next-12-Hour\\\",\\n        \\\"orderName\\\": \\\"WFL-Next-12-Hour\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+39600\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {\\n        \\\"comment\\\": \\\"7 orders added by workflow: ${js7WorkflowPath}\\\"\\n    }\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "isNotRestartable" : false
-    },
-    "Order_count_All" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-All\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Today\\\"\\n      }\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"WFL_All\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.scheduled\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"cnt_all\\\",\\n    \\\"path\\\": \\\"(.numOfAllOrders.scheduled // 0)\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -184,7 +208,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Order_count_Today" : {
+    "Order-Count-Next-Hour" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -192,8 +216,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-All\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Today\\\"\\n      }\\n    ],\\n    \\\"dateTo\\\": \\\"1d\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"WFL_Today\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.scheduled\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"dateTo\\\": \\\"1h\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"cnt_next_hour\\\",\\n    \\\"path\\\": \\\"(.numOfAllOrders.scheduled // 0)\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -206,7 +230,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Order_count_Next_hour" : {
+    "Order-Count-Next-12-Hours" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -214,8 +238,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-All\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Today\\\"\\n      }\\n    ],\\n    \\\"dateTo\\\": \\\"1h\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"WFL_Next_hour\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.scheduled\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"dateTo\\\": \\\"12h\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"cnt_next_12_hours\\\",\\n    \\\"path\\\": \\\"(.numOfAllOrders.scheduled // 0)\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -228,7 +252,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Order_count_Next_12_hour" : {
+    "Order-Count-Next-24-Hours" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -236,8 +260,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-All\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Today\\\"\\n      }\\n    ],\\n    \\\"dateTo\\\": \\\"12h\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"WFL_Next_12_hour\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.scheduled\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"dateTo\\\": \\\"24h\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"cnt_next_24_hours\\\",\\n    \\\"path\\\": \\\"(.numOfAllOrders.scheduled // 0)\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -250,7 +274,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Order_count_Next_24_hour" : {
+    "Order-Count-Next-7-Days" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -258,8 +282,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-All\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Today\\\"\\n      }\\n    ],\\n    \\\"dateTo\\\": \\\"24h\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"WFL_Next_24_hour\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.scheduled\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"dateTo\\\": \\\"7d\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"cnt_next_7_days\\\",\\n    \\\"path\\\": \\\"(.numOfAllOrders.scheduled // 0)\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -272,7 +296,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Order_count_Next_day" : {
+    "Order-Count-Today" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -280,8 +304,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-All\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Today\\\"\\n      }\\n    ],\\n    \\\"dateTo\\\": \\\"2d\\\",\\n    \\\"dateFrom\\\": \\\"1d\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"WFL_Next_day\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.scheduled\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"dateTo\\\": \\\"1d\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"cnt_today\\\",\\n    \\\"path\\\": \\\"(.numOfAllOrders.scheduled // 0)\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -294,7 +318,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Order_count_Next_7_days" : {
+    "Order-List-Today" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -302,8 +326,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-All\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Order_Filter/WFL-Today\\\"\\n      }\\n    ],\\n    \\\"dateTo\\\": \\\"7d\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"WFL_Next_7_days\\\",\\n    \\\"path\\\": \\\".numOfAllOrders.scheduled\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"limit\\\": 5000,\\n    \\\"dateTo\\\": \\\"1d\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"lst_today\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${csv_filter},\\\\\\\")) | select(.state._text == \\\\\\\"SCHEDULED\\\\\\\")] | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -316,22 +340,17 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Print_values" : {
+    "Order-Count-Next-Day" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
-        "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\necho \"Results:\"\necho \"All: \"$WFL_All \"--- Expected: 7\"\necho \"Today: \"$WFL_Today \"--- Expected: 3\"\necho \"Next hour: \"$WFL_Next_hour \"--- Expected: 1\"\necho \"Next 12 hour: \"$WFL_Next_12_hour \"--- Expected: 3\"\necho \"Next 24 hour: \"$WFL_Next_24_hour \"--- Expected: 4\"\necho \"Next day: \"$WFL_Next_day \"--- Expected: 5\"\necho \"Next 7 days: \"$WFL_Next_7_days \"--- Expected: 6\"\n\necho \"--------------------------------------\"\necho \"Given values\"\necho \"All - 8 days\"\necho \"Next hour - 1hr 5 min\"\necho \"Next day - 1 day\"\necho \"Next 7 days - 6 days\"\necho \"Next 24 hour - 22 hr\"\necho \"Today - 10hr\"\necho \"Next 12 hour - 11 hr\"",
-        "env" : {
-          "WFL_All" : "$WFL_All",
-          "WFL_Today" : "$WFL_Today",
-          "WFL_Next_hour" : "$WFL_Next_hour",
-          "WFL_Next_12_hour" : "$WFL_Next_12_hour",
-          "WFL_Next_24_hour" : "$WFL_Next_24_hour",
-          "WFL_Next_day" : "$WFL_Next_day",
-          "WFL_Next_7_days" : "$WFL_Next_7_days"
-        },
-        "v1Compatible" : false
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"dateFrom\\\": \\\"1d\\\",\\n    \\\"dateTo\\\": \\\"2d\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"cnt_next_day\\\",\\n    \\\"path\\\": \\\"(.numOfAllOrders.scheduled // 0)\\\"\\n  }\\n]\""
+        }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
@@ -339,6 +358,160 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Order-List-Next-Day" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"limit\\\": 5000,\\n    \\\"dateFrom\\\": \\\"1d\\\",\\n    \\\"dateTo\\\": \\\"2d\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"lst_next_day\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${csv_filter},\\\\\\\")) | select(.state._text == \\\\\\\"SCHEDULED\\\\\\\")] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Clean-Start" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"open_start\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | .orderId + \\\\\\\" \\\\\\\" + .state._text]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"open_start_count\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | .orderId + \\\\\\\" \\\\\\\" + .state._text] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Deploy-Workflows" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Order-Filter: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-In-Sync" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"sync_ok\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select(.state._text == \\\\\\\"IN_SYNC\\\\\\\") | .path | split(\\\\\\\"/\\\\\\\") | last] | sort == [\\\\\\\"WFL-All\\\\\\\", \\\\\\\"WFL-Next-12-Hour\\\\\\\", \\\\\\\"WFL-Next-24-Hour\\\\\\\", \\\\\\\"WFL-Next-7-Day\\\\\\\", \\\\\\\"WFL-Next-Day\\\\\\\", \\\\\\\"WFL-Next-Hour\\\\\\\", \\\\\\\"WFL-Today\\\\\\\"]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"sync_states\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | (.path | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Order-Filter: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\",\\n        \\\"orderName\\\": \\\"filter-test-next-hour\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+3500\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\",\\n        \\\"orderName\\\": \\\"filter-test-today\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+36000\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\",\\n        \\\"orderName\\\": \\\"filter-test-next-12-hour\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+39600\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\",\\n        \\\"orderName\\\": \\\"filter-test-next-24-hour\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+79200\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\",\\n        \\\"orderName\\\": \\\"filter-test-next-day\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+86800\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\",\\n        \\\"orderName\\\": \\\"filter-test-next-7-day\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+518400\\\"\\n      },\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\",\\n        \\\"orderName\\\": \\\"filter-test-all\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now+691200\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"oids_filter\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"csv_filter\\\",\\n    \\\"path\\\": \\\".orderIds | join(\\\\\\\",\\\\\\\") || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Let-Run-Orders" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/continue\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Order-Filter: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orderIds\\\": ${oids_filter},\\n    \\\"kill\\\": false\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Clean-End" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"open_end\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | .orderId + \\\\\\\" \\\\\\\" + .state._text]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"open_end_count\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | .orderId + \\\\\\\" \\\\\\\" + .state._text] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     }
   }

@@ -1,5 +1,5 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "title" : "PowerShell Shebang for Windows",
   "script" : "@@setlocal enabledelayedexpansion & set NO_COLOR=1 & set f=%RANDOM%.ps1 & @@findstr/v \"^@@[fs].*&\" \"%~f0\" > !f! & powershell.exe -ExecutionPolicy Bypass -NonInteractive -File !f! & set e=!errorlevel! & del /q !f! & exit !e!/b&"
 }

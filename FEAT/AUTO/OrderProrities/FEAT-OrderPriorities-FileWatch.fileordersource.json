@@ -1,6 +1,6 @@
 {
   "TYPE" : "FileWatch",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "workflowName" : "FEAT-OrderPriorities-FileWatch",
   "agentName" : "LinuxAgent",
   "directoryExpr" : "\"/tmp\"",

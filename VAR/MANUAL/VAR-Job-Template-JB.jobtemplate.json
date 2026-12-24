@@ -1,5 +1,5 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "executable" : {
     "TYPE" : "ShellScriptExecutable",
     "script" : "#!/bin/bash\n\necho Workflow_Name= $JS7_WORKFLOW_LABEL\necho Job_Name= $JS7_JOB_NAME\n\necho \"Value of String type Variable Var_S\"= $Var_S\necho \"Value of Number type Variable Var_N\"= $Var_N\necho \"Value of Boolean type Variable Var_B\"= $Var_B\n",

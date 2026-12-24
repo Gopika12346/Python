@@ -1,4 +1,4 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "script" : "@@setlocal enabledelayedexpansion & set f=%RANDOM%.ps1 & @@findstr/v \"^@@[fs].*&\" \"%~f0\" > !f! & powershell.exe -NonInteractive -File !f! & set e=!errorlevel! & del /q !f! & exit !e!/b&\n\n$headers = New-Object \"System.Collections.Generic.Dictionary[[String],[String]]\"\n$headers.Add(\"Content-Type\", \"application/json\")\n$headers.Add(\"Authorization\", \"Basic cm9vdDpyb290\")\n\n$response = Invoke-RestMethod $env:JOC_URL'/joc/api/authentication/login' -Method 'POST' -Headers $headers\n$response | ConvertTo-Json\n\nWrite-Host $response.accessToken\n\n$Token = $response.accessToken"
 }

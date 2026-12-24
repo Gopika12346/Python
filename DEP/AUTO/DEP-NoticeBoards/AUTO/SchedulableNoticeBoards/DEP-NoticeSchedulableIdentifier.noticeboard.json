@@ -2,6 +2,6 @@
   "TYPE" : "Board",
   "boardType" : "PLANNABLE",
   "postOrderToNoticeId" : "'accounting'",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "title" : "Synchronize workflows by global condition"
 }

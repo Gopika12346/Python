@@ -1,5 +1,5 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "executable" : {
     "TYPE" : "ShellScriptExecutable",
     "script" : "#!/bin/bash\n\necho var1 - \"${var1}\"\necho num1 - \"${num1}\"\necho bool1 - \"${bool1}\"",

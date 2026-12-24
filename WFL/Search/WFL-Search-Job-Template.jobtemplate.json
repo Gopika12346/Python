@@ -1,5 +1,5 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "executable" : {
     "TYPE" : "ShellScriptExecutable",
     "script" : "#!/bin/bash\necho WFL-Search-Job-Template",
@@ -12,6 +12,6 @@
   "failOnErrWritten" : false,
   "warnOnErrWritten" : false,
   "arguments" : { },
-  "hash" : "41dec28efd9e583b0fe84936d51fc4e474048ab6a33f251194dce7e279c539f7",
+  "hash" : "dd67b0cc9de0c6207bbace3b8d861bb9d46ebedb0d9ca860f79c73a2a98ce8f6",
   "isNotRestartable" : false
 }

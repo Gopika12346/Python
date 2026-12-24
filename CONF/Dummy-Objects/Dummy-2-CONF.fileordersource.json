@@ -1,6 +1,6 @@
 {
   "TYPE" : "FileWatch",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "workflowName" : "Dummy-2-CONF",
   "agentName" : "primaryAgent",
   "directoryExpr" : "\"test\"",

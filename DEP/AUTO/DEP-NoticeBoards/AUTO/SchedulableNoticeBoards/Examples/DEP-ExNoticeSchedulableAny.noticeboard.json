@@ -1,6 +1,6 @@
 {
   "TYPE" : "Board",
   "boardType" : "PLANNABLE",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "title" : "Synchronize workflows by schedulable Notice Board"
 }

@@ -1,4 +1,4 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "script" : "@@setlocal enabledelayedexpansion & set f=%RANDOM%.ps1 & @@findstr/v \"^@@[fs].*&\" \"%~f0\" > !f! & powershell.exe -NonInteractive -File !f! & set e=!errorlevel! & del /q !f! & exit !e!/b&\n\nImport-Module JS7 -force\n\n$credential = ( New-Object -typename System.Management.Automation.PSCredential -ArgumentList 'root', ( 'root' | ConvertTo-SecureString -AsPlainText -Force) )\n$JS7_Connect_Arguments = @{}\n$JS7_Connect_Arguments.add('Url',\"http://localhost:3720\")\n$JS7_Connect_Arguments.add('Id',\"controller-3721\")\n$JS7_Connect_Arguments.add('Credential',$credential)\n\nConnect-JS7 @JS7_Connect_Arguments"
 }

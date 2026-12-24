@@ -1,5 +1,5 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "executable" : {
     "TYPE" : "ShellScriptExecutable",
     "script" : "#!/bin/bash\n\nset -e\n\nroot_dir=./files\nincoming_dir=${root_dir}/incoming/${transfer_host}/${transfer_profile}\noutgoing_dir=${root_dir}/outgoing/${transfer_host}/${transfer_profile}\n\nif [ -d \"$incoming_dir\" ]; then\n  echo \"removing incoming directory: ${incoming_dir}\"\n  rm -fr \"${incoming_dir}\"\nfi\n\nif [ -d \"$outgoing_dir\" ]; then\n  echo \"removing outgoing directory: ${outgoing_dir}\"\n  rm -fr \"${outgoing_dir}\"\nfi\n\nrm -f \"$incoming_dir\"*\nrm -f \"$outgoing_dir\"*\n",

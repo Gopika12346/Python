@@ -1,6 +1,6 @@
 {
   "TYPE" : "Workflow",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "timeZone" : "Etc/UTC",
   "title" : "Post Notices to DEP-ExNoticeSchedulableAny and DEP-ExNoticeSchedulableIdentifier NoticeDailyPlan* Notice Boardss",
   "jobResourceNames" : [ "Default" ],

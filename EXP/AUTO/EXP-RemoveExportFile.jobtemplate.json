@@ -1,5 +1,5 @@
 {
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "executable" : {
     "TYPE" : "ShellScriptExecutable",
     "script" : "#!/bin/bash\n\necho \"checking existence of export file: ${EXPORT_DIR}/${EXPORT_FILE}\"\n\nif [ -f \"${EXPORT_DIR}/${EXPORT_FILE}\" ]\nthen\n  echo \"removing export file: ${EXPORT_DIR}/${EXPORT_FILE}\"\n  rm -f \"${EXPORT_DIR}/${EXPORT_FILE}\"\nfi\n",

@@ -1,289 +1,1028 @@
 {
   "TYPE" : "Workflow",
-  "version" : "1.9.2",
+  "version" : "1.9.3",
   "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "var_folder" : {
+        "type" : "String",
+        "default" : "\"/Test/WFL\""
+      }
+    },
+    "allowUndeclared" : false
+  },
   "jobResourceNames" : [ "Test-AuthenticationSettings" ],
   "instructions" : [ {
     "TYPE" : "Try",
     "try" : {
       "instructions" : [ {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Deploy-workflow",
-        "label" : "Deploy-workflow"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Release-workflow",
-        "label" : "Release-workflow"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Search_by_name",
-        "label" : "Search_by_name"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Suspend_workflow",
-        "label" : "Suspend_workflow"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Suspended_workflows",
-        "label" : "Search_suspended_workflows"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Resume_workflow",
-        "label" : "Resume_workflow"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Synchronized_workflows",
-        "label" : "Synchronized_workflows"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Stop_job",
-        "label" : "Stop_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Skip_job",
-        "label" : "Skip_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Skipped_jobs",
-        "label" : "Skipped_jobs"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Stopped_jobs",
-        "label" : "Stopped_jobs"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Skip-job-filter",
-        "label" : "Skip-job-filter"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Stop-job-filter",
-        "label" : "Stop-job-filter"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Unskip_job",
-        "label" : "Unskip_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Unstop_job",
-        "label" : "Unstop_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "File_Order_Source_job",
-        "label" : "File_Order_Source_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Job_resource_job",
-        "label" : "Job_resource_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Notice_board_job",
-        "label" : "Notice_board_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Resource_lock_job",
-        "label" : "Resource_lock_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Script_include_job",
-        "label" : "Script_include_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Schedule_job",
-        "label" : "Schedule_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Calendar_job",
-        "label" : "Calendar_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Job_Template_job",
-        "label" : "Job_Template_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Job_Name_job",
-        "label" : "Job_Name_job"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Exact_match_for_Job_Name",
-        "label" : "Exact_match_for_Job_Name"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Job_Criticality-Critical",
-        "label" : "Job_Criticality-Critical"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Job_Criticality-Minor",
-        "label" : "Job_Criticality-Minor"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Job_Criticality-Major",
-        "label" : "Job_Criticality-Major"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Job_Criticality-Normal",
-        "label" : "Job_Criticality-Normal"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Job_script",
-        "label" : "Job_script"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Argument_name",
-        "label" : "Argument_name"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Argument_value",
-        "label" : "Argument_value"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Env_var_name",
-        "label" : "Env_var_name"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Env_var_value",
-        "label" : "Env_var_value"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Count_jobs",
-        "label" : "Count_jobs"
-      }, {
-        "TYPE" : "If",
-        "predicate" : "toNumber($total_entries_name) != 1 || \ntoNumber($total_entries_suspended) != 1 ||\ntoNumber($total_entries_sync) != 3 ||\ntoNumber($total_entries_skip_job) != 1 ||\ntoNumber($total_entries_stop_job) != 1 ||\ntoNumber($total_entries_fileorder_source) != 1 ||\ntoNumber($total_entries_job_resource) != 1 ||\ntoNumber($total_entries_notice_board) != 1 ||\ntoNumber($total_entries_resource_lock) != 1 ||\ntoNumber($total_entries_script_include) != 1 ||\ntoNumber($total_entries_schedule) != 1 ||\ntoNumber($total_entries_calendar) != 1 ||\ntoNumber($total_entries_job_template) != 1 ||\ntoNumber($total_entries_job_name) != 1 ||\ntoNumber($total_entries_job_name_exact) != 1 ||\ntoNumber($total_entries_job_script) != 1 ||\ntoNumber($total_entries_argument_name) != 1 ||\ntoNumber($total_entries_argument_value) != 1 ||\ntoNumber($total_entries_env_var_name) != 1 ||\ntoNumber($total_entries_env_var_value) != 1 ||\ntoNumber($total_entries_count_jobs) != 1 ||\ntoNumber($no_of_skipped_jobs) != 1 ||\ntoNumber($no_of_stopped_jobs) != 1",
-        "then" : {
-          "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Advanced search failed",
-            "unsuccessful" : true
-          } ]
-        }
-      }, {
-        "TYPE" : "If",
-        "predicate" : "toNumber($total_entries_critical) != 1 ||\ntoNumber($total_entries_minor) != 1 ||\ntoNumber($total_entries_major) != 1 ||\ntoNumber($total_entries_normal) != 3",
-        "then" : {
+        "TYPE" : "Try",
+        "try" : {
           "instructions" : [ {
             "TYPE" : "Execute.Named",
-            "jobName" : "job_criticality_result",
-            "label" : "job_criticality_result"
-          }, {
-            "TYPE" : "Finish",
-            "message" : "Job criticality search failed",
-            "unsuccessful" : true
+            "jobName" : "Pre-Resume-Workflow",
+            "label" : "Pre-Resume-Workflow"
           } ]
+        },
+        "catch" : {
+          "instructions" : [ ]
         }
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Pre-Unskip-Job",
+            "label" : "Pre-Unskip-Job"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ ]
+        }
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Pre-Unstop-Job",
+            "label" : "Pre-Unstop-Job"
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ ]
+        }
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Deploy-Objects",
+        "label" : "Deploy-Objects"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Release-Objects",
+        "label" : "Release-Objects"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-In-Sync",
+            "label" : "Check-In-Sync"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($sync_ok) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search workflows not IN_SYNC: ' ++ ${sync_states}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Name",
+            "label" : "Search-Name"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_name) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Name {\"search\": \"WFL-Search-Workflow\"} found ' ++ ${found_name} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Suspend-Workflow",
+        "label" : "Suspend-Workflow"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-State-Suspended",
+            "label" : "Search-State-Suspended"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_state_suspended) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search State-Suspended {\"search\": \"WFL\", \"states\": [\"SUSPENDED\"]} found ' ++ ${found_state_suspended} ++ ' - expected [\"WFL-Search-Suspended\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Resume-Workflow",
+        "label" : "Resume-Workflow"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-State-In-Sync",
+            "label" : "Search-State-In-Sync"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_state_in_sync) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search State-In-Sync {\"search\": \"WFL\", \"states\": [\"IN_SYNC\"]} found ' ++ ${found_state_in_sync} ++ ' - expected [\"WFL-Search-Count-Jobs\", \"WFL-Search-Suspended\", \"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Skip-Job",
+        "label" : "Skip-Job"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Skipped",
+            "label" : "Check-Skipped"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$lbl_skipped != \"SKIPPED\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Label Skipped-job of WFL-Search-Suspended has state ' ++ $lbl_skipped ++ ' - expected SKIPPED'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Stop-Job",
+        "label" : "Stop-Job"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Stopped",
+            "label" : "Check-Stopped"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$lbl_stopped != \"STOPPED\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Label Stopped-job of WFL-Search-Suspended has state ' ++ $lbl_stopped ++ ' - expected STOPPED'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Instr-Skipped",
+            "label" : "Search-Instr-Skipped"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_instr_skipped) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Instr-Skipped {\"instructionStates\": [\"SKIPPED\"]} found ' ++ ${found_instr_skipped} ++ ' - expected [\"WFL-Search-Suspended\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Instr-Stopped",
+            "label" : "Search-Instr-Stopped"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_instr_stopped) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Instr-Stopped {\"instructionStates\": [\"STOPPED\"]} found ' ++ ${found_instr_stopped} ++ ' - expected [\"WFL-Search-Suspended\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Filter-Skipped",
+            "label" : "Search-Filter-Skipped"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_filter_skipped) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Filter-Skipped {\"instructionStates\": [\"SKIPPED\"]} found ' ++ ${found_filter_skipped} ++ ' - expected [\"WFL-Search-Suspended\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Filter-Stopped",
+            "label" : "Search-Filter-Stopped"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_filter_stopped) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Filter-Stopped {\"instructionStates\": [\"STOPPED\"]} found ' ++ ${found_filter_stopped} ++ ' - expected [\"WFL-Search-Suspended\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Unskip-Job",
+        "label" : "Unskip-Job"
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Unstop-Job",
+        "label" : "Unstop-Job"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Unskipped",
+            "label" : "Check-Unskipped"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$lbl_unskipped != \"none\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Label Skipped-job of WFL-Search-Suspended has state ' ++ $lbl_unskipped ++ ' - expected none'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Unstopped",
+            "label" : "Check-Unstopped"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$lbl_unstopped != \"none\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Label Stopped-job of WFL-Search-Suspended has state ' ++ $lbl_unstopped ++ ' - expected none'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-File-Order-Source",
+            "label" : "Search-File-Order-Source"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_file_order_source) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search File-Order-Source {\"advanced\": {\"fileOrderSource\": \"WFL-Search-File-Order-Source\"}} found ' ++ ${found_file_order_source} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Job-Resource",
+            "label" : "Search-Job-Resource"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_job_resource) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Job-Resource {\"advanced\": {\"jobResources\": \"WFL-Search-Job-Resource\"}} found ' ++ ${found_job_resource} ++ ' - expected [\"WFL-Search-Suspended\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Notice-Board",
+            "label" : "Search-Notice-Board"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_notice_board) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Notice-Board {\"advanced\": {\"noticeBoards\": \"WFL-Search-Notice-Boards\"}} found ' ++ ${found_notice_board} ++ ' - expected [\"WFL-Search-Suspended\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Lock",
+            "label" : "Search-Lock"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_lock) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Lock {\"advanced\": {\"lock\": \"WFL-Search-Resource-Locks\"}} found ' ++ ${found_lock} ++ ' - expected [\"WFL-Search-Suspended\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Script-Include",
+            "label" : "Search-Script-Include"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_script_include) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Script-Include {\"advanced\": {\"includeScripts\": \"WFL-Search-Script-Includes\"}} found ' ++ ${found_script_include} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Schedule",
+            "label" : "Search-Schedule"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_schedule) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Schedule {\"advanced\": {\"schedule\": \"WFL-Search-Schedule\"}} found ' ++ ${found_schedule} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Calendar",
+            "label" : "Search-Calendar"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_calendar) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Calendar {\"advanced\": {\"calendar\": \"WFL-Search-Calendar\"}} found ' ++ ${found_calendar} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Job-Template",
+            "label" : "Search-Job-Template"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_job_template) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Job-Template {\"advanced\": {\"jobTemplate\": \"WFL-Search-Job-Template\"}} found ' ++ ${found_job_template} ++ ' - expected [\"WFL-Search-Count-Jobs\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Job-Name",
+            "label" : "Search-Job-Name"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_job_name) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Job-Name {\"advanced\": {\"jobName\": \"job-name\"}} found ' ++ ${found_job_name} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Job-Name-Exact",
+            "label" : "Search-Job-Name-Exact"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_job_name_exact) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Job-Name-Exact {\"advanced\": {\"jobName\": \"job-name-check\", \"jobNameExactMatch\": true}} found ' ++ ${found_job_name_exact} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Criticality-Critical",
+            "label" : "Search-Criticality-Critical"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_criticality_critical) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Criticality-Critical {\"advanced\": {\"jobCriticality\": \"CRITICAL\"}} found ' ++ ${found_criticality_critical} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Criticality-Major",
+            "label" : "Search-Criticality-Major"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_criticality_major) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Criticality-Major {\"advanced\": {\"jobCriticality\": \"MAJOR\"}} found ' ++ ${found_criticality_major} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Criticality-Minor",
+            "label" : "Search-Criticality-Minor"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_criticality_minor) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Criticality-Minor {\"advanced\": {\"jobCriticality\": \"MINOR\"}} found ' ++ ${found_criticality_minor} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Criticality-Normal",
+            "label" : "Search-Criticality-Normal"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_criticality_normal) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Criticality-Normal {\"advanced\": {\"jobCriticality\": \"NORMAL\"}} found ' ++ ${found_criticality_normal} ++ ' - expected [\"WFL-Search-Count-Jobs\", \"WFL-Search-Suspended\", \"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Job-Script",
+            "label" : "Search-Job-Script"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_job_script) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Job-Script {\"advanced\": {\"jobScript\": \"echo job-script-check\"}} found ' ++ ${found_job_script} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Argument-Name",
+            "label" : "Search-Argument-Name"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_argument_name) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Argument-Name {\"advanced\": {\"argumentName\": \"job_argument_name_check\"}} found ' ++ ${found_argument_name} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Argument-Value",
+            "label" : "Search-Argument-Value"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_argument_value) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Argument-Value {\"advanced\": {\"argumentValue\": \"job_argument_value_check\"}} found ' ++ ${found_argument_value} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Env-Name",
+            "label" : "Search-Env-Name"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_env_name) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Env-Name {\"advanced\": {\"envName\": \"env_var_check\"}} found ' ++ ${found_env_name} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Env-Value",
+            "label" : "Search-Env-Value"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_env_value) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Env-Value {\"advanced\": {\"envValue\": \"env_value_check\"}} found ' ++ ${found_env_value} ++ ' - expected [\"WFL-Search-Workflow\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Search-Job-Count",
+            "label" : "Search-Job-Count"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_job_count) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Search Job-Count {\"advanced\": {\"jobCountFrom\": 6, \"jobCountTo\": 9}} found ' ++ ${found_job_count} ++ ' - expected [\"WFL-Search-Count-Jobs\"]'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       } ]
     },
     "catch" : {
       "instructions" : [ {
         "TYPE" : "Finish",
-        "message" : "testcase failed",
+        "message" : "Testcase failed - see the Fail message above in the order log",
         "unsuccessful" : true
       } ]
     }
   } ],
   "jobs" : {
-    "Deploy-workflow" : {
+    "Pre-Resume-Workflow" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -291,48 +1030,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Count-Jobs\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Suspended\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Workflow\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-File-Order-Source\\\",\\n            \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Job-Resource\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Notice-Boards\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Resource-Locks\\\",\\n            \\\"objectType\\\": \\\"LOCK\\\"\\n          }\\n        }\\n      ]\\n    },\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deploy\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "isNotRestartable" : false
-    },
-    "Release-workflow" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"update\\\": [\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Schedule\\\",\\n        \\\"objectType\\\": \\\"SCHEDULE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Job-Template\\\",\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Script-Includes\\\",\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Calendar\\\",\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      }\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_release\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
-        }
-      },
-      "skipIfNoAdmissionForOrderDay" : false,
-      "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
-      "graceTimeout" : 1,
-      "failOnErrWritten" : false,
-      "warnOnErrWritten" : false,
-      "isNotRestartable" : false
-    },
-    "Search_by_name" : {
-      "agentName" : "primaryAgent",
-      "withSubagentClusterIdExpr" : false,
-      "executable" : {
-        "TYPE" : "InternalExecutable",
-        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
-        "internalType" : "JITL",
-        "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"search\\\": \\\"WFL-Search-Workflow\\\",\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_name\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"workflowPaths\\\": [\\n      \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -345,7 +1043,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Suspend_workflow" : {
+    "Pre-Unskip-Job" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -353,8 +1051,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/suspend\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowPaths\\\": [\\n      \\\"/Test/WFL/Search/WFL-Search-Suspended\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_suspend\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/unskip\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"workflowPath\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\",\\n    \\\"labels\\\": [\\n      \\\"Skipped-job\\\"\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -367,7 +1064,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Suspended_workflows" : {
+    "Pre-Unstop-Job" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -375,8 +1072,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"search\\\": \\\"WFL\\\",\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"states\\\": [\\n      \\\"SUSPENDED\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_suspended\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/unstop\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    },\\n    \\\"positions\\\": [\\n      [\\n        0,\\n        \\\"lock\\\",\\n        2\\n      ]\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -389,7 +1085,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Resume_workflow" : {
+    "Deploy-Objects" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -397,8 +1093,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowPaths\\\": [\\n      \\\"/Test/WFL/Search/WFL-Search-Suspended\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_resume\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Count-Jobs\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Workflow\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-File-Order-Source\\\",\\n            \\\"objectType\\\": \\\"FILEORDERSOURCE\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Job-Resource\\\",\\n            \\\"objectType\\\": \\\"JOBRESOURCE\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Notice-Boards\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Resource-Locks\\\",\\n            \\\"objectType\\\": \\\"LOCK\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -411,7 +1106,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Synchronized_workflows" : {
+    "Release-Objects" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -419,8 +1114,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"search\\\": \\\"WFL\\\",\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"states\\\": [\\n      \\\"IN_SYNC\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_sync\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/release\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"update\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Schedule\\\",\\n        \\\"objectType\\\": \\\"SCHEDULE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Job-Template\\\",\\n        \\\"objectType\\\": \\\"JOBTEMPLATE\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Script-Includes\\\",\\n        \\\"objectType\\\": \\\"INCLUDESCRIPT\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Calendar\\\",\\n        \\\"objectType\\\": \\\"WORKINGDAYSCALENDAR\\\"\\n      }\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -433,7 +1127,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Stop_job" : {
+    "Check-In-Sync" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -441,8 +1135,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/stop\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"positions\\\": [\\n      [\\n        1\\n      ]\\n    ],\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Suspended\\\"\\n    }\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_stop\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Count-Jobs\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Workflow\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"sync_ok\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select(.state._text == \\\\\\\"IN_SYNC\\\\\\\") | .path | split(\\\\\\\"/\\\\\\\") | last] | sort == [\\\\\\\"WFL-Search-Count-Jobs\\\\\\\", \\\\\\\"WFL-Search-Suspended\\\\\\\", \\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"sync_states\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | (.path | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -455,7 +1149,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Skip_job" : {
+    "Search-Name" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -463,8 +1157,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/skip\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"labels\\\": [\\n      \\\"Skipped-job\\\"\\n    ],\\n    \\\"workflowPath\\\": \\\"/Test/WFL/Search/WFL-Search-Suspended\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_skip\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"search\\\": \\\"WFL-Search-Workflow\\\"\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_name\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_name\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -477,7 +1171,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Skipped_jobs" : {
+    "Suspend-Workflow" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -485,8 +1179,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"instructionStates\\\": [\\n      \\\"SKIPPED\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_skip_job\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/suspend\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"workflowPaths\\\": [\\n      \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -499,7 +1192,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Stopped_jobs" : {
+    "Search-State-Suspended" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -507,8 +1200,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"instructionStates\\\": [\\n      \\\"STOPPED\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_stop_job\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"search\\\": \\\"WFL\\\",\\n    \\\"states\\\": [\\n      \\\"SUSPENDED\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_state_suspended\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_state_suspended\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Suspended\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -521,7 +1214,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Skip-job-filter" : {
+    "Resume-Workflow" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -529,8 +1222,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"compact\\\": false,\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"/Test/WFL/Search\\\"\\n      }\\n    ],\\n    \\\"instructionStates\\\": [\\n      \\\"SKIPPED\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"no_of_skipped_jobs\\\",\\n    \\\"path\\\": \\\".workflows | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"skipped_job\\\",\\n    \\\"path\\\": \\\".workflows[0].path\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/resume\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"workflowPaths\\\": [\\n      \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -543,7 +1235,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Stop-job-filter" : {
+    "Search-State-In-Sync" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -551,8 +1243,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"compact\\\": false,\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"/Test/WFL/Search\\\"\\n      }\\n    ],\\n    \\\"instructionStates\\\": [\\n      \\\"STOPPED\\\"\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"no_of_stopped_jobs\\\",\\n    \\\"path\\\": \\\".workflows | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"stopped_job\\\",\\n    \\\"path\\\": \\\".workflows[0].path\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"search\\\": \\\"WFL\\\",\\n    \\\"states\\\": [\\n      \\\"IN_SYNC\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_state_in_sync\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_state_in_sync\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Count-Jobs\\\\\\\", \\\\\\\"WFL-Search-Suspended\\\\\\\", \\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -565,7 +1257,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Unskip_job" : {
+    "Skip-Job" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -573,7 +1265,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/unskip\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"labels\\\": [\\n      \\\"Skipped-job\\\"\\n    ],\\n    \\\"workflowPath\\\": \\\"/Test/WFL/Search/WFL-Search-Suspended\\\"\\n  }\\n}\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/skip\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"workflowPath\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\",\\n    \\\"labels\\\": [\\n      \\\"Skipped-job\\\"\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -586,7 +1278,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Unstop_job" : {
+    "Check-Skipped" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -594,7 +1286,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/unstop\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"positions\\\": [\\n      [\\n        1\\n      ]\\n    ],\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"/Test/WFL/Search/WFL-Search-Suspended\\\"\\n    }\\n  }\\n}\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"lbl_skipped\\\",\\n    \\\"path\\\": \\\"[.. | objects | select(.label? == \\\\\\\"Skipped-job\\\\\\\")] | .[0] | ((.state._text // .state // \\\\\\\"none\\\\\\\") | tostring) || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -607,7 +1300,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "File_Order_Source_job" : {
+    "Stop-Job" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -615,8 +1308,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"fileOrderSource\\\": \\\"WFL-Search-File-Order-Source\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_fileorder_source\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/stop\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    },\\n    \\\"positions\\\": [\\n      [\\n        0,\\n        \\\"lock\\\",\\n        2\\n      ]\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -629,7 +1321,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Job_resource_job" : {
+    "Check-Stopped" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -637,8 +1329,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobResources\\\": \\\"WFL-Search-Job-Resource\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_job_resource\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"lbl_stopped\\\",\\n    \\\"path\\\": \\\"[.. | objects | select(.label? == \\\\\\\"Stopped-job\\\\\\\")] | .[0] | ((.state._text // .state // \\\\\\\"none\\\\\\\") | tostring) || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -651,7 +1343,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice_board_job" : {
+    "Search-Instr-Skipped" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -659,8 +1351,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"noticeBoards\\\": \\\"WFL-Search-Notice-Boards\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_notice_board\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"instructionStates\\\": [\\n      \\\"SKIPPED\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_instr_skipped\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_instr_skipped\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Suspended\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -673,7 +1365,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Resource_lock_job" : {
+    "Search-Instr-Stopped" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -681,8 +1373,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"lock\\\": \\\"WFL-Search-Resource-Locks\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_resource_lock\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"instructionStates\\\": [\\n      \\\"STOPPED\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_instr_stopped\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_instr_stopped\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Suspended\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -695,7 +1387,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Script_include_job" : {
+    "Search-Filter-Skipped" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -703,8 +1395,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"includeScripts\\\": \\\"WFL-Search-Script-Includes\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_script_include\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"compact\\\": true,\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"${var_folder}/Search\\\",\\n        \\\"recursive\\\": false\\n      }\\n    ],\\n    \\\"instructionStates\\\": [\\n      \\\"SKIPPED\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_filter_skipped\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_filter_skipped\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Suspended\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -717,7 +1409,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Schedule_job" : {
+    "Search-Filter-Stopped" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -725,8 +1417,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"schedule\\\": \\\"WFL-Search-Schedule\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_schedule\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"compact\\\": true,\\n    \\\"folders\\\": [\\n      {\\n        \\\"folder\\\": \\\"${var_folder}/Search\\\",\\n        \\\"recursive\\\": false\\n      }\\n    ],\\n    \\\"instructionStates\\\": [\\n      \\\"STOPPED\\\"\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_filter_stopped\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_filter_stopped\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Suspended\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -739,7 +1431,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Calendar_job" : {
+    "Unskip-Job" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -747,8 +1439,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"calendar\\\": \\\"WFL-Search-Calendar\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_calendar\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/unskip\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"workflowPath\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\",\\n    \\\"labels\\\": [\\n      \\\"Skipped-job\\\"\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -761,7 +1452,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Job_Template_job" : {
+    "Unstop-Job" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -769,8 +1460,7 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobTemplate\\\": \\\"WFL-Search-Job-Template\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_job_template\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow/unstop\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Search: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    },\\n    \\\"positions\\\": [\\n      [\\n        0,\\n        \\\"lock\\\",\\n        2\\n      ]\\n    ]\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -783,7 +1473,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Job_Name_job" : {
+    "Check-Unskipped" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -791,8 +1481,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobName\\\": \\\"job-name\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_job_name\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"lbl_unskipped\\\",\\n    \\\"path\\\": \\\"[.. | objects | select(.label? == \\\\\\\"Skipped-job\\\\\\\")] | .[0] | ((.state._text // .state // \\\\\\\"none\\\\\\\") | tostring) || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -805,7 +1495,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Exact_match_for_Job_Name" : {
+    "Check-Unstopped" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -813,8 +1503,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobName\\\": \\\"job-name-check\\\",\\n      \\\"jobNameExactMatch\\\": true\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_job_name_exact\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflow\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowId\\\": {\\n      \\\"path\\\": \\\"${var_folder}/Search/WFL-Search-Suspended\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"lbl_unstopped\\\",\\n    \\\"path\\\": \\\"[.. | objects | select(.label? == \\\\\\\"Stopped-job\\\\\\\")] | .[0] | ((.state._text // .state // \\\\\\\"none\\\\\\\") | tostring) || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -827,7 +1517,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Job_Criticality-Critical" : {
+    "Search-File-Order-Source" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -835,8 +1525,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCriticality\\\": \\\"CRITICAL\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_critical\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"fileOrderSource\\\": \\\"WFL-Search-File-Order-Source\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_file_order_source\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_file_order_source\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -849,7 +1539,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Job_Criticality-Minor" : {
+    "Search-Job-Resource" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -857,8 +1547,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCriticality\\\": \\\"MINOR\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_minor\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobResources\\\": \\\"WFL-Search-Job-Resource\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_job_resource\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_job_resource\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Suspended\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -871,7 +1561,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Job_Criticality-Major" : {
+    "Search-Notice-Board" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -879,8 +1569,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCriticality\\\": \\\"MAJOR\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_major\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"noticeBoards\\\": \\\"WFL-Search-Notice-Boards\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_notice_board\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_notice_board\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Suspended\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -893,7 +1583,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Job_Criticality-Normal" : {
+    "Search-Lock" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -901,8 +1591,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCriticality\\\": \\\"NORMAL\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_normal\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"lock\\\": \\\"WFL-Search-Resource-Locks\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_lock\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_lock\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Suspended\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -915,7 +1605,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Job_script" : {
+    "Search-Script-Include" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -923,8 +1613,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobScript\\\": \\\"echo job-script-check\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_job_script\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"includeScripts\\\": \\\"WFL-Search-Script-Includes\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_script_include\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_script_include\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -937,7 +1627,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Argument_name" : {
+    "Search-Schedule" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -945,8 +1635,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"argumentName\\\": \\\"job_argument_name_check\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_argument_name\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"schedule\\\": \\\"WFL-Search-Schedule\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_schedule\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_schedule\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -959,7 +1649,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Argument_value" : {
+    "Search-Calendar" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -967,8 +1657,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"argumentValue\\\": \\\"job_argument_value_check\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_argument_value\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"calendar\\\": \\\"WFL-Search-Calendar\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_calendar\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_calendar\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -981,7 +1671,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Env_var_name" : {
+    "Search-Job-Template" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -989,8 +1679,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"envName\\\": \\\"env_var_check\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_env_var_name\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobTemplate\\\": \\\"WFL-Search-Job-Template\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_job_template\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_job_template\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Count-Jobs\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -1003,7 +1693,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Env_var_value" : {
+    "Search-Job-Name" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -1011,8 +1701,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"envValue\\\": \\\"env_value_check\\\"\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_env_var_value\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobName\\\": \\\"job-name\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_job_name\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_job_name\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -1025,7 +1715,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Count_jobs" : {
+    "Search-Job-Name-Exact" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -1033,8 +1723,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"folders\\\": [\\n      \\\"/Test/WFL/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCountFrom\\\": 6,\\n      \\\"jobCountTo\\\": 9\\n    },\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\"\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"total_entries_count_jobs\\\",\\n    \\\"path\\\": \\\".results | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobName\\\": \\\"job-name-check\\\",\\n      \\\"jobNameExactMatch\\\": true\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_job_name_exact\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_job_name_exact\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -1047,19 +1737,17 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "job_criticality_result" : {
+    "Search-Criticality-Critical" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
-        "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\n\necho \"Expected values:\"\necho \"total_entries_critical - 1\"\necho \"total_entries_minor - 1\"\necho \"total_entries_major - 1\"\necho \"total_entries_normal - 3\"\necho \"-----------------------------\"\necho \"Actual values:\"\necho \"total_entries_critical -\" $total_entries_critical\necho \"total_entries_minor -\" $total_entries_minor\necho \"total_entries_major -\" $total_entries_major\necho \"total_entries_normal -\" $total_entries_normal",
-        "env" : {
-          "total_entries_critical" : "$total_entries_critical",
-          "total_entries_normal" : "$total_entries_normal",
-          "total_entries_minor" : "$total_entries_minor",
-          "total_entries_major" : "$total_entries_major"
-        },
-        "v1Compatible" : false
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCriticality\\\": \\\"CRITICAL\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_criticality_critical\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_criticality_critical\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
+        }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
@@ -1067,6 +1755,206 @@
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Search-Criticality-Major" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCriticality\\\": \\\"MAJOR\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_criticality_major\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_criticality_major\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Search-Criticality-Minor" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCriticality\\\": \\\"MINOR\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_criticality_minor\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_criticality_minor\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Search-Criticality-Normal" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCriticality\\\": \\\"NORMAL\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_criticality_normal\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_criticality_normal\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Count-Jobs\\\\\\\", \\\\\\\"WFL-Search-Suspended\\\\\\\", \\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Search-Job-Script" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobScript\\\": \\\"echo job-script-check\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_job_script\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_job_script\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Search-Argument-Name" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"argumentName\\\": \\\"job_argument_name_check\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_argument_name\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_argument_name\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Search-Argument-Value" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"argumentValue\\\": \\\"job_argument_value_check\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_argument_value\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_argument_value\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Search-Env-Name" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"envName\\\": \\\"env_var_check\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_env_name\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_env_name\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Search-Env-Value" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"envValue\\\": \\\"env_value_check\\\"\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_env_value\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_env_value\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Workflow\\\\\\\"]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Search-Job-Count" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/search\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"folders\\\": [\\n      \\\"${var_folder}/Search\\\"\\n    ],\\n    \\\"advanced\\\": {\\n      \\\"jobCountFrom\\\": 6,\\n      \\\"jobCountTo\\\": 9\\n    }\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"found_job_count\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_job_count\\\",\\n    \\\"path\\\": \\\"[(.results // .workflows // [])[] | ((.path // .name // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last)] | sort == [\\\\\\\"WFL-Search-Count-Jobs\\\\\\\"]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     }
   }
