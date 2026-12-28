@@ -16,6 +16,20 @@
     "TYPE" : "Try",
     "try" : {
       "instructions" : [ {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Read-Leftovers",
+        "label" : "Read-Leftovers"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($leftover_count) > 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Let-Run-Leftovers",
+            "label" : "Let-Run-Leftovers"
+          } ]
+        }
+      }, {
         "TYPE" : "Try",
         "try" : {
           "instructions" : [ {
@@ -372,6 +386,49 @@
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"limit\\\": 5000,\\n    \\\"dateFrom\\\": \\\"1d\\\",\\n    \\\"dateTo\\\": \\\"2d\\\"\\n  }\\n}\"",
           "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"lst_next_day\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${csv_filter},\\\\\\\")) | select(.state._text == \\\\\\\"SCHEDULED\\\\\\\")] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Read-Leftovers" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Today\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-12-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-24-Hour\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-Next-7-Day\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Order_Filter/WFL-All\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"leftover_ids\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text == \\\\\\\"SCHEDULED\\\\\\\" or .state._text == \\\\\\\"PENDING\\\\\\\") | .orderId]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"leftover_count\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text == \\\\\\\"SCHEDULED\\\\\\\" or .state._text == \\\\\\\"PENDING\\\\\\\")] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Let-Run-Leftovers" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/continue\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Order-Filter: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orderIds\\\": ${leftover_ids},\\n    \\\"kill\\\": false\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
