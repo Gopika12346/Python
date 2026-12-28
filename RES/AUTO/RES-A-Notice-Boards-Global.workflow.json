@@ -2,215 +2,661 @@
   "TYPE" : "Workflow",
   "version" : "1.9.3",
   "timeZone" : "Europe/Berlin",
+  "orderPreparation" : {
+    "parameters" : {
+      "var_folder" : {
+        "type" : "String",
+        "default" : "\"/Test/RES\""
+      }
+    },
+    "allowUndeclared" : false
+  },
   "jobResourceNames" : [ "Test-AuthenticationSettings" ],
   "instructions" : [ {
     "TYPE" : "Try",
     "try" : {
       "instructions" : [ {
         "TYPE" : "Execute.Named",
-        "jobName" : "Deploy",
-        "label" : "Deploy"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "add-order-post",
-        "label" : "add-order-post"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Notice-check-post",
-        "label" : "Notice-check-post"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Notice-delete",
-        "label" : "Notice-delete"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Notice-delete-check",
-        "label" : "Notice-delete-check"
+        "jobName" : "Read-Targets-Sync",
+        "label" : "Read-Targets-Sync"
       }, {
         "TYPE" : "If",
-        "predicate" : "$board_type_global != '\"GLOBAL\"' ||\ntoNumber($no_of_posted_notices) != 1 ||\ntoNumber($no_of_notices) != 1 ||\n$state_of_notice != '\"POSTED\"'",
+        "predicate" : "toBoolean($targets_in_sync) == false",
         "then" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Notice-check-post job failed",
-            "unsuccessful" : true
-          } ]
-        }
-      }, {
-        "TYPE" : "If",
-        "predicate" : "toBoolean($ok_deleted_global) != true ||\ntoNumber($no_of_notices_after_delete) != 0",
-        "then" : {
-          "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Notice-delete-check job failed",
-            "unsuccessful" : true
+            "TYPE" : "Execute.Named",
+            "jobName" : "Deploy-Targets",
+            "label" : "Deploy-Targets"
+          }, {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-Targets-In-Sync",
+                "label" : "Check-Targets-In-Sync"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "toBoolean($deployed_in_sync) == false",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Fail",
+                    "message" : "'Target workflows not IN_SYNC after deploy: ' ++ ${deployed_states} ++ ' - before deploy: ' ++ ${targets_states}",
+                    "outcome" : {
+                      "returnCode" : 1
+                    },
+                    "uncatchable" : false
+                  } ]
+                }
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Retry"
+              } ]
+            },
+            "maxTries" : 10,
+            "retryDelays" : [ 10 ]
           } ]
         }
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "Notice-post-manual",
-        "label" : "Notice-post-manual"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Notice-check-post_manual",
-        "label" : "Notice-check-post_manual"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Notice-delete-bulk",
-        "label" : "Notice-delete-bulk"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Notice-check-delete-bulk",
-        "label" : "Notice-check-delete-bulk"
+        "jobName" : "Read-Leftovers",
+        "label" : "Read-Leftovers"
       }, {
         "TYPE" : "If",
-        "predicate" : "toNumber($no_of_posted_notice) != 1 ||\n$state_of_notice != '\"POSTED\"' ||\ntoNumber($no_of_notices) != 1\n",
+        "predicate" : "toNumber($waiting_left) > 0",
         "then" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Notice-check-post_manual job failed",
-            "unsuccessful" : true
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Post-Expected-Leftovers",
+                "label" : "Post-Expected-Leftovers"
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ ]
+            }
           } ]
         }
       }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Clean-Start",
+            "label" : "Check-Clean-Start"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($open_start_count) != 0",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Orders of an earlier run are still open: ' ++ ${open_start}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Read-Leftover-Notices",
+        "label" : "Read-Leftover-Notices"
+      }, {
         "TYPE" : "If",
-        "predicate" : "toBoolean($ok_deleted_bulk) != true ||\ntoNumber($no_of_notices_after_bulk_delete) != 0",
+        "predicate" : "toNumber($left_count) > 0",
         "then" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Notice-check-delete-bulk job failed",
-            "unsuccessful" : true
+            "TYPE" : "Execute.Named",
+            "jobName" : "Delete-Leftover-Notices",
+            "label" : "Delete-Leftover-Notices"
           } ]
         }
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Board-Empty-Start",
+            "label" : "Check-Board-Empty-Start"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_board_empty_start) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Board not empty at start' ++ ' - board: ' ++ $bs_check_board_empty_start ++ ', notices: ' ++ ${bn_check_board_empty_start}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "add-order-expect",
-        "label" : "add-order-expect"
+        "jobName" : "Add-Order-Post",
+        "label" : "Add-Order-Post"
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-History-Post",
+            "label" : "Get-History-Post"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$state_post != \"SUCCESSFUL\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order ' ++ $oid_post ++ ' of RES-Notice-global-Post (posting order) not SUCCESSFUL yet - history state: ' ++ $state_post",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "Notice-expect-check",
-        "label" : "Notice-expect-check"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Notice-post-manual_1",
-        "label" : "Notice-post-manual_1"
-      }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
-      }, {
-        "TYPE" : "Execute.Named",
-        "jobName" : "Notice-delete_1",
-        "label" : "Notice-delete_1"
+        "jobName" : "Get-Tasks-Post",
+        "label" : "Get-Tasks-Post"
       }, {
         "TYPE" : "If",
-        "predicate" : "toNumber($no_of_notices) != 1 ||\ntoNumber($no_of_expecting_orders) != 1 ||\n$state_of_notice != '\"EXPECTED\"'",
+        "predicate" : "toNumber($count_post) != 1",
         "then" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Notice-expect-check job failed",
-            "unsuccessful" : true
+            "TYPE" : "Fail",
+            "message" : "'RES-Notice-global-Post (posting order): order ' ++ $oid_post ++ ' ran ' ++ $count_post ++ ' tasks ' ++ ${jobs_post} ++ ' - expected 1 [\"job\"]'",
+            "outcome" : {
+              "returnCode" : 1
+            },
+            "uncatchable" : false
           } ]
         }
       }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Posted-By-Workflow",
+            "label" : "Check-Posted-By-Workflow"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_posted_by_workflow) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'After the posting order: expected type GLOBAL, 1 notice ' ++ $notice_id ++ ' POSTED' ++ ' - board: ' ++ $bs_check_posted_by_workflow ++ ', notices: ' ++ ${bn_check_posted_by_workflow}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Delete-Notice",
+        "label" : "Delete-Notice"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Deleted",
+            "label" : "Check-Deleted"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_deleted) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Notice ' ++ $notice_id ++ ' not deleted' ++ ' - board: ' ++ $bs_check_deleted ++ ', notices: ' ++ ${bn_check_deleted}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Post-Notice-Manual",
+        "label" : "Post-Notice-Manual"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Posted-Manually",
+            "label" : "Check-Posted-Manually"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_posted_manually) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'After manual post: expected 1 notice manual-global-notice POSTED' ++ ' - board: ' ++ $bs_check_posted_manually ++ ', notices: ' ++ ${bn_check_posted_manually}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Delete-Notices-Bulk",
+        "label" : "Delete-Notices-Bulk"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Deleted-Bulk",
+            "label" : "Check-Deleted-Bulk"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_deleted_bulk) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Notice manual-global-notice not deleted by bulk delete' ++ ' - board: ' ++ $bs_check_deleted_bulk ++ ', notices: ' ++ ${bn_check_deleted_bulk}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Add-Order-Expect",
+        "label" : "Add-Order-Expect"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Wait-Expect-Waiting",
+            "label" : "Wait-Expect-Waiting"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($ok_wait_expect_waiting) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Expecting order: orders ' ++ ${st_wait_expect_waiting} ++ ' - expected 1 in WAITING'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Expected",
+            "label" : "Check-Expected"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_expected) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Expected notice ' ++ $notice_id_exp ++ ' EXPECTED with expecting order ' ++ $oid_exp ++ ' - board: ' ++ $bs_check_expected ++ ', notices: ' ++ ${bn_check_expected}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Post-Notice-For-Expect",
+        "label" : "Post-Notice-For-Expect"
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-History-Expect",
+            "label" : "Get-History-Expect"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$state_exp != \"SUCCESSFUL\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order ' ++ $oid_exp ++ ' of RES-Notice-global-Expect (expecting order after manual post) not SUCCESSFUL yet - history state: ' ++ $state_exp",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Get-Tasks-Expect",
+        "label" : "Get-Tasks-Expect"
+      }, {
         "TYPE" : "If",
-        "predicate" : "toBoolean($ok_deleted_expect) != true",
+        "predicate" : "toNumber($count_exp) != 1",
         "then" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Notice-delete_1 job failed",
-            "unsuccessful" : true
+            "TYPE" : "Fail",
+            "message" : "'RES-Notice-global-Expect (expecting order after manual post): order ' ++ $oid_exp ++ ' ran ' ++ $count_exp ++ ' tasks ' ++ ${jobs_exp} ++ ' - expected 1 [\"job\"]'",
+            "outcome" : {
+              "returnCode" : 1
+            },
+            "uncatchable" : false
           } ]
         }
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Notice-Kept",
+            "label" : "Check-Notice-Kept"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_notice_kept) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'After the expecting order: notice ' ++ $notice_id_exp ++ ' should still be POSTED (ExpectNotices does not consume)' ++ ' - board: ' ++ $bs_check_notice_kept ++ ', notices: ' ++ ${bn_check_notice_kept}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "add-order-consume",
-        "label" : "add-order-consume"
+        "jobName" : "Delete-Notice-Expect",
+        "label" : "Delete-Notice-Expect"
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Deleted-Expect",
+            "label" : "Check-Deleted-Expect"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_deleted_expect) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Notice ' ++ $notice_id_exp ++ ' not deleted' ++ ' - board: ' ++ $bs_check_deleted_expect ++ ', notices: ' ++ ${bn_check_deleted_expect}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "Notice-consume-check",
-        "label" : "Notice-consume-check"
+        "jobName" : "Add-Order-Consume",
+        "label" : "Add-Order-Consume"
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Wait-Consume-Waiting",
+            "label" : "Wait-Consume-Waiting"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toNumber($ok_wait_consume_waiting) != 1",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Consuming order: orders ' ++ ${st_wait_consume_waiting} ++ ' - expected 1 in WAITING'",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Expected-Consume",
+            "label" : "Check-Expected-Consume"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_expected_consume) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Expected notice ' ++ $notice_id_con ++ ' EXPECTED with consuming order ' ++ $oid_con ++ ' - board: ' ++ $bs_check_expected_consume ++ ', notices: ' ++ ${bn_check_expected_consume}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "Notice-post-workflow-view",
-        "label" : "Notice-post-workflow-view"
+        "jobName" : "Post-Expected-Notices",
+        "label" : "Post-Expected-Notices"
       }, {
-        "TYPE" : "Sleep",
-        "duration" : "10"
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Get-History-Consume",
+            "label" : "Get-History-Consume"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "$state_con != \"SUCCESSFUL\"",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order ' ++ $oid_con ++ ' of RES-Notice-global-Consume (consuming order after post expected) not SUCCESSFUL yet - history state: ' ++ $state_con",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "Notice-expect-check_1",
-        "label" : "Notice-expect-check_1"
+        "jobName" : "Get-Tasks-Consume",
+        "label" : "Get-Tasks-Consume"
       }, {
         "TYPE" : "If",
-        "predicate" : "toNumber($no_of_notices) != 1 ||\ntoNumber($no_of_expecting_order) != 1 ||\n$state_of_notice != '\"EXPECTED\"'",
+        "predicate" : "toNumber($count_con) != 1",
         "then" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Notice-consume-check job failed",
-            "unsuccessful" : true
+            "TYPE" : "Fail",
+            "message" : "'RES-Notice-global-Consume (consuming order after post expected): order ' ++ $oid_con ++ ' ran ' ++ $count_con ++ ' tasks ' ++ ${jobs_con} ++ ' - expected 1 [\"job\"]'",
+            "outcome" : {
+              "returnCode" : 1
+            },
+            "uncatchable" : false
           } ]
         }
       }, {
-        "TYPE" : "If",
-        "predicate" : "toNumber($no_of_notices_check) != 0 ||\ntoNumber($no_of_expecting_orders_check) != 0 ||\ntoNumber($no_of_posted_notice_check) != 0",
-        "then" : {
+        "TYPE" : "Try",
+        "try" : {
           "instructions" : [ {
-            "TYPE" : "Finish",
-            "message" : "Resource lock tab job failed",
-            "unsuccessful" : true
+            "TYPE" : "Execute.Named",
+            "jobName" : "Check-Consumed",
+            "label" : "Check-Consumed"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "toBoolean($ok_check_consumed) == false",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'After the consuming order: board should be empty (ConsumeNotices deletes the notice)' ++ ' - board: ' ++ $bs_check_consumed ++ ', notices: ' ++ ${bn_check_consumed}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
           } ]
-        }
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Retry"
+          } ]
+        },
+        "maxTries" : 10,
+        "retryDelays" : [ 10 ]
       } ]
     },
     "catch" : {
       "instructions" : [ {
         "TYPE" : "Finish",
-        "message" : "testcase failed",
+        "message" : "Testcase failed - see the Fail message above in the order log",
         "unsuccessful" : true
       } ]
     }
   } ],
   "jobs" : {
-    "Deploy" : {
+    "Read-Targets-Sync" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -218,7 +664,8 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"body\\\": {\\n    \\\"includeLate\\\": false,\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/RES/RES-Notice-global-Post\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/RES/RES-Notice-global-Expect\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/RES/RES-Notice-global-Consume\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"/Test/RES/RES-Notice-global\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        }\\n      ]\\n    },\\n    \\\"auditLog\\\": {}\\n  }\\n}\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Post\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Expect\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Consume\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"targets_in_sync\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select(.state._text == \\\\\\\"IN_SYNC\\\\\\\") | .path | split(\\\\\\\"/\\\\\\\") | last] | unique | sort == [\\\\\\\"RES-Notice-global-Consume\\\\\\\", \\\\\\\"RES-Notice-global-Expect\\\\\\\", \\\\\\\"RES-Notice-global-Post\\\\\\\"]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"targets_states\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | (.path | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -231,7 +678,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "add-order-post" : {
+    "Deploy-Targets" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -239,19 +686,20 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"RES-Notice-global-Post\\\",\\n        \\\"orderName\\\": \\\"RES-Notice-global-Post\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids_global_post\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/inventory/deployment/deploy\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerIds\\\": [\\n      \\\"${js7ControllerId}\\\"\\n    ],\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"includeLate\\\": false,\\n    \\\"addOrdersDateFrom\\\": \\\"now\\\",\\n    \\\"store\\\": {\\n      \\\"draftConfigurations\\\": [\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Post\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Expect\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Consume\\\",\\n            \\\"objectType\\\": \\\"WORKFLOW\\\"\\n          }\\n        },\\n        {\\n          \\\"configuration\\\": {\\n            \\\"path\\\": \\\"${var_folder}/RES-Notice-global\\\",\\n            \\\"objectType\\\": \\\"NOTICEBOARD\\\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-check-post" : {
+    "Check-Targets-In-Sync" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -259,19 +707,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"/Test/RES/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"board_type_global\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].boardType\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"no_of_posted_notices\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfPostedNotices\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"no_of_notices\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfNotices\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"state_of_notice\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].state._text\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice_id_global\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].id || -r\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Post\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Expect\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Consume\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"deployed_in_sync\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select(.state._text == \\\\\\\"IN_SYNC\\\\\\\") | .path | split(\\\\\\\"/\\\\\\\") | last] | unique | sort == [\\\\\\\"RES-Notice-global-Consume\\\\\\\", \\\\\\\"RES-Notice-global-Expect\\\\\\\", \\\\\\\"RES-Notice-global-Post\\\\\\\"]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"deployed_states\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | (.path | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-delete" : {
+    "Read-Leftovers" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -279,19 +729,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"noticeBoardPath\\\": \\\"/Test/RES/RES-Notice-global\\\",\\n    \\\"noticeId\\\": \\\"${notice_id_global}\\\",\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deleted_global\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Post\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Expect\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Consume\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"waiting_left\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text == \\\\\\\"WAITING\\\\\\\")] | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-delete-check" : {
+    "Post-Expected-Leftovers" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -299,19 +751,20 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"/Test/RES/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"no_of_notices_after_delete\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfNotices\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice_length_after_delete\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notices/post/expected\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"expectedNotices\\\": [\\n      {\\n        \\\"noticeBoardPath\\\": \\\"${var_folder}/RES-Notice-global\\\",\\n        \\\"workflowPaths\\\": [\\n          \\\"${var_folder}/RES-Notice-global-Expect\\\",\\n          \\\"${var_folder}/RES-Notice-global-Consume\\\"\\n        ]\\n      }\\n    ],\\n    \\\"endOfLife\\\": \\\"600s\\\"\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-post-manual" : {
+    "Check-Clean-Start" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -319,18 +772,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/post\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"auditLog\\\": {},\\n    \\\"noticeBoardPath\\\": \\\"/Test/RES/RES-Notice-global\\\",\\n    \\\"noticeId\\\": \\\"manual-global-notice\\\",\\n    \\\"endOfLife\\\": \\\"60s\\\"\\n  }\\n}\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Post\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Expect\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Consume\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"open_start\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | ((.workflowId.path // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + .orderId + \\\\\\\" \\\\\\\" + .state._text] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"open_start_count\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\")] | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-check-post_manual" : {
+    "Read-Leftover-Notices" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -338,19 +794,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"/Test/RES/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"no_of_posted_notice\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfPostedNotices\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"manual_notice_posted_id\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].id\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"state_of_notice\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].state._text\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"no_of_notices\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfNotices\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"left_ids\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | .id]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"left_count\\\",\\n    \\\"path\\\": \\\"(((.noticeBoards // [])[0] // {}) | .notices // []) | length\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-delete-bulk" : {
+    "Delete-Leftover-Notices" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -358,19 +816,20 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notices/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"noticeBoardPath\\\": \\\"/Test/RES/RES-Notice-global\\\",\\n    \\\"noticeIds\\\": [\\n      \\\"manual-global-notice\\\"\\n    ],\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deleted_bulk\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notices/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"noticeBoardPath\\\": \\\"${var_folder}/RES-Notice-global\\\",\\n    \\\"noticeIds\\\": ${left_ids}\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-check-delete-bulk" : {
+    "Check-Board-Empty-Start" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -378,19 +837,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"/Test/RES/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"no_of_notices_after_bulk_delete\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfNotices\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice_length_after_bulk_delete\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_board_empty_start\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_board_empty_start\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_board_empty_start\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | (.numOfNotices == 0)\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "add-order-expect" : {
+    "Add-Order-Post" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -398,19 +859,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"RES-Notice-global-Expect\\\",\\n        \\\"orderName\\\": \\\"RES-Notice-global-Expect\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids_global_expect\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/RES-Notice-global-Post\\\",\\n        \\\"orderName\\\": \\\"RES-Global-Post\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"oid_post\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice_id\\\",\\n    \\\"path\\\": \\\".orderIds[0] | split(\\\\\\\"#\\\\\\\") | .[1] || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-expect-check" : {
+    "Get-History-Post" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -418,19 +881,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"/Test/RES/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"no_of_notices\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfNotices\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"no_of_expecting_orders\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfExpectingOrders\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_id_expecting_order\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].expectingOrders[0].orderId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"state_of_notice\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].state._text\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice_id_expecting\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].id || -r\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"RES-Notice-global-Post\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 100\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"state_post\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_post}\\\\\\\")][0].state._text // \\\\\\\"not found\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"hid_post\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_post}\\\\\\\")][0].historyId // 0\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-post-manual_1" : {
+    "Get-Tasks-Post" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -438,18 +903,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/post\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"auditLog\\\": {},\\n    \\\"noticeBoardPath\\\": \\\"/Test/RES/RES-Notice-global\\\",\\n    \\\"noticeId\\\": \\\"${notice_id_expecting}\\\",\\n    \\\"endOfLife\\\": \\\"50s\\\"\\n  }\\n}\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${hid_post}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"count_post\\\",\\n    \\\"path\\\": \\\"(.children // []) | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobs_post\\\",\\n    \\\"path\\\": \\\"[(.children // [])[] | ((.task.job // .job // \\\\\\\"?\\\\\\\") | tostring)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"tasks_post\\\",\\n    \\\"path\\\": \\\"[(.children // [])[] | ((.task.job // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.task.state._text // .task.state // \\\\\\\"n/a\\\\\\\") | tostring) + \\\\\\\" rc=\\\\\\\" + ((.task.exitCode // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-delete_1" : {
+    "Check-Posted-By-Workflow" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -457,19 +925,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"noticeBoardPath\\\": \\\"/Test/RES/RES-Notice-global\\\",\\n    \\\"noticeId\\\": \\\"${notice_id_expecting}\\\",\\n    \\\"auditLog\\\": {}\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"ok_deleted_expect\\\",\\n    \\\"path\\\": \\\".ok\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_posted_by_workflow\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_posted_by_workflow\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_posted_by_workflow\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | (.boardType == \\\\\\\"GLOBAL\\\\\\\" and .numOfNotices == 1 and .numOfPostedNotices == 1) and (([(.notices // [])[] | select(.id == \\\\\\\"${notice_id}\\\\\\\")][0] // {}) | .state._text == \\\\\\\"POSTED\\\\\\\")\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "add-order-consume" : {
+    "Delete-Notice" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -477,19 +947,20 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"RES-Notice-global-Consume\\\",\\n        \\\"orderName\\\": \\\"RES-Notice-global-Consume\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"delivery_date\\\",\\n    \\\"path\\\": \\\".deliveryDate\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_ids_global_consume\\\",\\n    \\\"path\\\": \\\".orderIds\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_added_count\\\",\\n    \\\"path\\\": \\\".orderIds | length\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"noticeBoardPath\\\": \\\"${var_folder}/RES-Notice-global\\\",\\n    \\\"noticeId\\\": \\\"${notice_id}\\\"\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-consume-check" : {
+    "Check-Deleted" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -497,19 +968,21 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"/Test/RES/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"no_of_expecting_order\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfExpectingOrders\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"no_of_notices\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfNotices\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"order_id_consume\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].expectingOrders[0].orderId\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"state_of_notice\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].state._text\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice_id_consume\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].notices[0].id || -r\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_deleted\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_deleted\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_deleted\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | (.numOfNotices == 0)\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-post-workflow-view" : {
+    "Post-Notice-Manual" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -517,18 +990,20 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notices/post/expected\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"auditLog\\\": {},\\n    \\\"expectedNotices\\\": [\\n      {\\n        \\\"noticeBoardPath\\\": \\\"RES-Notice-global\\\",\\n        \\\"workflowPaths\\\": [\\n          \\\"/Test/RES/RES-Notice-global-Consume\\\"\\n        ]\\n      }\\n    ],\\n    \\\"endOfLife\\\": \\\"60s\\\"\\n  }\\n}\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/post\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"noticeBoardPath\\\": \\\"${var_folder}/RES-Notice-global\\\",\\n    \\\"noticeId\\\": \\\"manual-global-notice\\\",\\n    \\\"endOfLife\\\": \\\"600s\\\"\\n  }\\n}\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Notice-expect-check_1" : {
+    "Check-Posted-Manually" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -536,16 +1011,410 @@
         "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
         "internalType" : "JITL",
         "arguments" : {
-          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"/Test/RES/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"no_of_notices_check\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfNotices\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"no_of_expecting_orders_check\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfExpectingOrders\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"no_of_posted_notice_check\\\",\\n    \\\"path\\\": \\\".noticeBoards[0].numOfPostedNotices\\\"\\n  }\\n]\""
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_posted_manually\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_posted_manually\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_posted_manually\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | (.numOfNotices == 1 and .numOfPostedNotices == 1) and (([(.notices // [])[] | select(.id == \\\\\\\"manual-global-notice\\\\\\\")][0] // {}) | .state._text == \\\\\\\"POSTED\\\\\\\")\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
       "killAtEndOfAdmissionPeriod" : false,
-      "parallelism" : 100,
+      "parallelism" : 1,
       "graceTimeout" : 1,
       "failOnErrWritten" : false,
       "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Notices-Bulk" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notices/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"noticeBoardPath\\\": \\\"${var_folder}/RES-Notice-global\\\",\\n    \\\"noticeIds\\\": [\\n      \\\"manual-global-notice\\\"\\n    ]\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Deleted-Bulk" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_deleted_bulk\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_deleted_bulk\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_deleted_bulk\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | (.numOfNotices == 0)\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Order-Expect" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/RES-Notice-global-Expect\\\",\\n        \\\"orderName\\\": \\\"RES-Global-Expect\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"oid_exp\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice_id_exp\\\",\\n    \\\"path\\\": \\\".orderIds[0] | split(\\\\\\\"#\\\\\\\") | .[1] || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Wait-Expect-Waiting" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Expect\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"st_wait_expect_waiting\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${oid_exp},\\\\\\\")) | .orderId + \\\\\\\" \\\\\\\" + .state._text + ((.marked._text // \\\\\\\"\\\\\\\") | if . == \\\\\\\"\\\\\\\" then \\\\\\\"\\\\\\\" else \\\\\\\" marked \\\\\\\" + . end) + \\\\\\\" at \\\\\\\" + ((.label // (.position | tostring)) // \\\\\\\"?\\\\\\\")] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_wait_expect_waiting\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${oid_exp},\\\\\\\")) | select((.state._text == \\\\\\\"WAITING\\\\\\\"))] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Expected" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_expected\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_expected\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_expected\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | (.numOfNotices == 1 and .numOfExpectingOrders == 1) and (([(.notices // [])[] | select(.id == \\\\\\\"${notice_id_exp}\\\\\\\")][0] // {}) | .state._text == \\\\\\\"EXPECTED\\\\\\\" and ([(.expectingOrders // [])[] | .orderId] == [\\\\\\\"${oid_exp}\\\\\\\"]))\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Post-Notice-For-Expect" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/post\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"noticeBoardPath\\\": \\\"${var_folder}/RES-Notice-global\\\",\\n    \\\"noticeId\\\": \\\"${notice_id_exp}\\\",\\n    \\\"endOfLife\\\": \\\"600s\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-History-Expect" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"RES-Notice-global-Expect\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 100\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"state_exp\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_exp}\\\\\\\")][0].state._text // \\\\\\\"not found\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"hid_exp\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_exp}\\\\\\\")][0].historyId // 0\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-Tasks-Expect" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${hid_exp}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"count_exp\\\",\\n    \\\"path\\\": \\\"(.children // []) | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobs_exp\\\",\\n    \\\"path\\\": \\\"[(.children // [])[] | ((.task.job // .job // \\\\\\\"?\\\\\\\") | tostring)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"tasks_exp\\\",\\n    \\\"path\\\": \\\"[(.children // [])[] | ((.task.job // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.task.state._text // .task.state // \\\\\\\"n/a\\\\\\\") | tostring) + \\\\\\\" rc=\\\\\\\" + ((.task.exitCode // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Notice-Kept" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_notice_kept\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_notice_kept\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_notice_kept\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | (.numOfNotices == 1 and .numOfExpectingOrders == 0) and (([(.notices // [])[] | select(.id == \\\\\\\"${notice_id_exp}\\\\\\\")][0] // {}) | .state._text == \\\\\\\"POSTED\\\\\\\")\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Delete-Notice-Expect" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/delete\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"noticeBoardPath\\\": \\\"${var_folder}/RES-Notice-global\\\",\\n    \\\"noticeId\\\": \\\"${notice_id_exp}\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Deleted-Expect" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_deleted_expect\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_deleted_expect\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_deleted_expect\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | (.numOfNotices == 0)\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Add-Order-Consume" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/add\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"${var_folder}/RES-Notice-global-Consume\\\",\\n        \\\"orderName\\\": \\\"RES-Global-Consume\\\",\\n        \\\"forceJobAdmission\\\": false,\\n        \\\"tags\\\": [],\\n        \\\"arguments\\\": {},\\n        \\\"scheduledFor\\\": \\\"now\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"oid_con\\\",\\n    \\\"path\\\": \\\".orderIds[0] || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"notice_id_con\\\",\\n    \\\"path\\\": \\\".orderIds[0] | split(\\\\\\\"#\\\\\\\") | .[1] || -r\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Wait-Consume-Waiting" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/RES-Notice-global-Consume\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"st_wait_consume_waiting\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${oid_con},\\\\\\\")) | .orderId + \\\\\\\" \\\\\\\" + .state._text + ((.marked._text // \\\\\\\"\\\\\\\") | if . == \\\\\\\"\\\\\\\" then \\\\\\\"\\\\\\\" else \\\\\\\" marked \\\\\\\" + . end) + \\\\\\\" at \\\\\\\" + ((.label // (.position | tostring)) // \\\\\\\"?\\\\\\\")] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_wait_consume_waiting\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select((\\\\\\\",\\\\\\\" + .orderId + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${oid_con},\\\\\\\")) | select((.state._text == \\\\\\\"WAITING\\\\\\\"))] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Expected-Consume" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_expected_consume\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_expected_consume\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_expected_consume\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | (.numOfNotices == 1 and .numOfExpectingOrders == 1) and (([(.notices // [])[] | select(.id == \\\\\\\"${notice_id_con}\\\\\\\")][0] // {}) | .state._text == \\\\\\\"EXPECTED\\\\\\\" and ([(.expectingOrders // [])[] | .orderId] == [\\\\\\\"${oid_con}\\\\\\\"]))\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Post-Expected-Notices" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notices/post/expected\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"timeZone\\\": \\\"Europe/Berlin\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"RES-A-Notice-Boards-Global: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"expectedNotices\\\": [\\n      {\\n        \\\"noticeBoardPath\\\": \\\"${var_folder}/RES-Notice-global\\\",\\n        \\\"workflowPaths\\\": [\\n          \\\"${var_folder}/RES-Notice-global-Consume\\\"\\n        ]\\n      }\\n    ],\\n    \\\"endOfLife\\\": \\\"600s\\\"\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-History-Consume" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"orders\\\": [\\n      {\\n        \\\"workflowPath\\\": \\\"RES-Notice-global-Consume\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 100\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"state_con\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_con}\\\\\\\")][0].state._text // \\\\\\\"not found\\\\\\\" || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"hid_con\\\",\\n    \\\"path\\\": \\\"[(.history // [])[] | select(.orderId == \\\\\\\"${oid_con}\\\\\\\")][0].historyId // 0\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Get-Tasks-Consume" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/order/history\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"historyId\\\": ${hid_con}\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"count_con\\\",\\n    \\\"path\\\": \\\"(.children // []) | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"jobs_con\\\",\\n    \\\"path\\\": \\\"[(.children // [])[] | ((.task.job // .job // \\\\\\\"?\\\\\\\") | tostring)] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"tasks_con\\\",\\n    \\\"path\\\": \\\"[(.children // [])[] | ((.task.job // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.task.state._text // .task.state // \\\\\\\"n/a\\\\\\\") | tostring) + \\\\\\\" rc=\\\\\\\" + ((.task.exitCode // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Check-Consumed" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/notice/boards\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"noticeBoardPaths\\\": [\\n      \\\"${var_folder}/RES-Notice-global\\\"\\n    ],\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"bs_check_consumed\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | \\\\\\\"type=\\\\\\\" + ((.boardType // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" notices=\\\\\\\" + ((.numOfNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" posted=\\\\\\\" + ((.numOfPostedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expected=\\\\\\\" + ((.numOfExpectedNotices // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" announced=\\\\\\\" + ((.numOfAnnouncements // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ((.numOfExpectingOrders // \\\\\\\"?\\\\\\\") | tostring) || -r\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"bn_check_consumed\\\",\\n    \\\"path\\\": \\\"[(((.noticeBoards // [])[0] // {}) | .notices // [])[] | ((.id // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"?\\\\\\\") | tostring) + \\\\\\\" expecting=\\\\\\\" + ([(.expectingOrders // [])[] | (.orderId // \\\\\\\"?\\\\\\\")] | join(\\\\\\\" \\\\\\\"))] | sort\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"ok_check_consumed\\\",\\n    \\\"path\\\": \\\"((.noticeBoards // [])[0] // {}) | ((.numOfNotices // 0) == 0 and (.numOfPostedNotices // 0) == 0 and (.numOfExpectingOrders // 0) == 0)\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     }
   }

@@ -32,6 +32,20 @@
         "jobName" : "Pre-Remove-File",
         "label" : "Pre-Remove-File"
       }, {
+        "TYPE" : "Execute.Named",
+        "jobName" : "Read-Leftovers",
+        "label" : "Read-Leftovers"
+      }, {
+        "TYPE" : "If",
+        "predicate" : "toNumber($leftover_count) > 0",
+        "then" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Cancel-Leftovers",
+            "label" : "Cancel-Leftovers"
+          } ]
+        }
+      }, {
         "TYPE" : "Try",
         "try" : {
           "instructions" : [ {
@@ -62,37 +76,47 @@
         "retryDelays" : [ 10 ]
       }, {
         "TYPE" : "Execute.Named",
-        "jobName" : "Deploy-Objects",
-        "label" : "Deploy-Objects"
+        "jobName" : "Read-Versions-Before",
+        "label" : "Read-Versions-Before"
       }, {
-        "TYPE" : "Try",
-        "try" : {
+        "TYPE" : "If",
+        "predicate" : "toNumber($pre_sync_count) != 10",
+        "then" : {
           "instructions" : [ {
             "TYPE" : "Execute.Named",
-            "jobName" : "Check-In-Sync",
-            "label" : "Check-In-Sync"
+            "jobName" : "Deploy-Objects",
+            "label" : "Deploy-Objects"
           }, {
-            "TYPE" : "If",
-            "predicate" : "toBoolean($sync_ok) == false",
-            "then" : {
+            "TYPE" : "Try",
+            "try" : {
               "instructions" : [ {
-                "TYPE" : "Fail",
-                "message" : "'Order workflows not IN_SYNC: ' ++ ${sync_states}",
-                "outcome" : {
-                  "returnCode" : 1
-                },
-                "uncatchable" : false
+                "TYPE" : "Execute.Named",
+                "jobName" : "Check-New-Version",
+                "label" : "Check-New-Version"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "toBoolean($new_ok) == false",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Fail",
+                    "message" : "'Order workflows not yet all IN_SYNC in one new version (before: ' ++ $pre_versions ++ '): ' ++ ${new_states}",
+                    "outcome" : {
+                      "returnCode" : 1
+                    },
+                    "uncatchable" : false
+                  } ]
+                }
               } ]
-            }
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Retry"
+              } ]
+            },
+            "maxTries" : 10,
+            "retryDelays" : [ 10 ]
           } ]
-        },
-        "catch" : {
-          "instructions" : [ {
-            "TYPE" : "Retry"
-          } ]
-        },
-        "maxTries" : 10,
-        "retryDelays" : [ 10 ]
+        }
       }, {
         "TYPE" : "Execute.Named",
         "jobName" : "Suspend-Workflow-Blocked",
@@ -134,19 +158,15 @@
         "try" : {
           "instructions" : [ {
             "TYPE" : "Execute.Named",
-            "jobName" : "Read-Order-States",
-            "label" : "Read-Order-States"
-          }, {
-            "TYPE" : "Execute.Named",
-            "jobName" : "Order-Count",
-            "label" : "Order-Count"
+            "jobName" : "Check-File-Order",
+            "label" : "Check-File-Order"
           }, {
             "TYPE" : "If",
-            "predicate" : "toBoolean($counts_ok) == false",
+            "predicate" : "toNumber($file_order_count) < 1",
             "then" : {
               "instructions" : [ {
                 "TYPE" : "Fail",
-                "message" : "'Order count ' ++ ${counts} ++ ' - expected 1 each for pending, scheduled, inProgress, running, prompting, suspended, waiting, blocked, failed, terminated - orders: ' ++ ${states_now}",
+                "message" : "'No file order in ' ++ $var_folder ++ '/Orders/WFL-Completed yet (file order source WFL-File-Order-Source, directory /var/sos-berlin.com/js7/agent/var_4445/files/file_order_source) - orders of WFL-Completed: ' ++ ${file_orders}",
                 "outcome" : {
                   "returnCode" : 1
                 },
@@ -160,8 +180,70 @@
             "TYPE" : "Retry"
           } ]
         },
-        "maxTries" : 10,
+        "maxTries" : 30,
         "retryDelays" : [ 10 ]
+      }, {
+        "TYPE" : "Try",
+        "try" : {
+          "instructions" : [ {
+            "TYPE" : "Try",
+            "try" : {
+              "instructions" : [ {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Read-Order-States",
+                "label" : "Read-Order-States"
+              }, {
+                "TYPE" : "Execute.Named",
+                "jobName" : "Order-Count",
+                "label" : "Order-Count"
+              }, {
+                "TYPE" : "If",
+                "predicate" : "toBoolean($counts_ok) == false",
+                "then" : {
+                  "instructions" : [ {
+                    "TYPE" : "Fail",
+                    "message" : "'Order count ' ++ ${counts} ++ ' - expected 1 each for pending, scheduled, inProgress, running, prompting, suspended, waiting, blocked, failed, terminated - orders: ' ++ ${states_now}",
+                    "outcome" : {
+                      "returnCode" : 1
+                    },
+                    "uncatchable" : false
+                  } ]
+                }
+              } ]
+            },
+            "catch" : {
+              "instructions" : [ {
+                "TYPE" : "Retry"
+              } ]
+            },
+            "maxTries" : 10,
+            "retryDelays" : [ 10 ]
+          } ]
+        },
+        "catch" : {
+          "instructions" : [ {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Diag-Order-Count-Raw",
+            "label" : "Diag-Order-Count-Raw"
+          }, {
+            "TYPE" : "Execute.Named",
+            "jobName" : "Diag-Orders-Full",
+            "label" : "Diag-Orders-Full"
+          }, {
+            "TYPE" : "If",
+            "predicate" : "true",
+            "then" : {
+              "instructions" : [ {
+                "TYPE" : "Fail",
+                "message" : "'Order count stayed wrong for 10 reads - see diag_order_count and diag_orders above. Last count: ' ++ ${counts} ++ ' - orders: ' ++ ${states_now}",
+                "outcome" : {
+                  "returnCode" : 1
+                },
+                "uncatchable" : false
+              } ]
+            }
+          } ]
+        }
       }, {
         "TYPE" : "Execute.Named",
         "jobName" : "Remove-File",
@@ -321,6 +403,49 @@
       "title" : "Shell job",
       "isNotRestartable" : false
     },
+    "Read-Leftovers" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Blocked\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Completed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Failed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-InProgress\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Pending\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Prompting\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Running\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Scheduled\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Suspended\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Waiting\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"leftover_ids\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | .orderId]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"leftover_count\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"leftovers\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | ((.workflowId.path // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + .orderId + \\\\\\\" \\\\\\\" + .state._text]\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Cancel-Leftovers" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders/cancel\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"auditLog\\\": {\\n      \\\"comment\\\": \\\"WFL-A-Order-Count: ${js7WorkflowPath}\\\"\\n    },\\n    \\\"orderIds\\\": ${leftover_ids},\\n    \\\"kill\\\": true\\n  }\\n}\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
     "Check-Clean-Start" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
@@ -331,6 +456,28 @@
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Blocked\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Completed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Failed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-InProgress\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Pending\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Prompting\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Running\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Scheduled\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Suspended\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Waiting\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
           "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"open_start\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | ((.workflowId.path // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + .orderId + \\\\\\\" \\\\\\\" + .state._text]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"open_start_count\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | select(.state._text != \\\\\\\"FINISHED\\\\\\\" and .state._text != \\\\\\\"CANCELLED\\\\\\\") | ((.workflowId.path // \\\\\\\"?\\\\\\\") | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + .orderId + \\\\\\\" \\\\\\\" + .state._text] | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Read-Versions-Before" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Blocked\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Completed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Failed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-InProgress\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Pending\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Prompting\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Running\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Scheduled\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Suspended\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Waiting\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"pre_sync_count\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select(.state._text == \\\\\\\"IN_SYNC\\\\\\\")] | length\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"pre_versions\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | .versionId // \\\\\\\"\\\\\\\"] | unique | join(\\\\\\\",\\\\\\\") || -r\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -364,7 +511,7 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
-    "Check-In-Sync" : {
+    "Check-New-Version" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
       "executable" : {
@@ -373,7 +520,7 @@
         "internalType" : "JITL",
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Blocked\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Completed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Failed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-InProgress\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Pending\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Prompting\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Running\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Scheduled\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Suspended\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Waiting\\\"\\n      }\\n    ]\\n  }\\n}\"",
-          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"sync_ok\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | select(.state._text == \\\\\\\"IN_SYNC\\\\\\\") | .path | split(\\\\\\\"/\\\\\\\") | last] | sort == [\\\\\\\"WFL-Blocked\\\\\\\", \\\\\\\"WFL-Completed\\\\\\\", \\\\\\\"WFL-Failed\\\\\\\", \\\\\\\"WFL-InProgress\\\\\\\", \\\\\\\"WFL-Pending\\\\\\\", \\\\\\\"WFL-Prompting\\\\\\\", \\\\\\\"WFL-Running\\\\\\\", \\\\\\\"WFL-Scheduled\\\\\\\", \\\\\\\"WFL-Suspended\\\\\\\", \\\\\\\"WFL-Waiting\\\\\\\"]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"sync_states\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | (.path | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"n/a\\\\\\\") | tostring)]\\\"\\n  }\\n]\""
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"new_ok\\\",\\n    \\\"path\\\": \\\"([(.workflows // [])[] | select(.state._text == \\\\\\\"IN_SYNC\\\\\\\")] | length == 10) and ([(.workflows // [])[] | .versionId // \\\\\\\"\\\\\\\"] | unique | (length == 1) and ((\\\\\\\",\\\\\\\" + .[0] + \\\\\\\",\\\\\\\") | inside(\\\\\\\",${pre_versions},\\\\\\\") | not))\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"new_states\\\",\\n    \\\"path\\\": \\\"[(.workflows // [])[] | (.path | split(\\\\\\\"/\\\\\\\") | last) + \\\\\\\" \\\\\\\" + ((.state._text // \\\\\\\"n/a\\\\\\\") | tostring) + \\\\\\\" \\\\\\\" + (.versionId // \\\\\\\"?\\\\\\\")]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -412,7 +559,7 @@
       "withSubagentClusterIdExpr" : false,
       "executable" : {
         "TYPE" : "ShellScriptExecutable",
-        "script" : "#!/bin/bash\nmkdir -p \"/var/sos-berlin.com/js7/agent/var_4445/files/file_order_source\" && touch \"/var/sos-berlin.com/js7/agent/var_4445/files/file_order_source/Completed_order.txt\"\n",
+        "script" : "#!/bin/bash\nmkdir -p \"/var/sos-berlin.com/js7/agent/var_4445/files/file_order_source\" && touch \"/var/sos-berlin.com/js7/agent/var_4445/files/file_order_source/Completed_order_$(date +%s).txt\" && ls -la \"/var/sos-berlin.com/js7/agent/var_4445/files/file_order_source\"\n",
         "v1Compatible" : false
       },
       "skipIfNoAdmissionForOrderDay" : false,
@@ -577,6 +724,28 @@
       "documentationName" : "JS7RESTClientJob",
       "isNotRestartable" : false
     },
+    "Check-File-Order" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": true,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Completed\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 5000\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"file_orders\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | .orderId + \\\\\\\" \\\\\\\" + .state._text]\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"file_order_count\\\",\\n    \\\"path\\\": \\\"(.orders // []) | length\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
     "Read-Order-States" : {
       "agentName" : "primaryAgent",
       "withSubagentClusterIdExpr" : false,
@@ -609,6 +778,50 @@
         "arguments" : {
           "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Blocked\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Completed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Failed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-InProgress\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Pending\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Prompting\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Running\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Scheduled\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Suspended\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Waiting\\\"\\n      }\\n    ]\\n  }\\n}\"",
           "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"counts\\\",\\n    \\\"path\\\": \\\".numOfAllOrders // {}\\\"\\n  },\\n  {\\n    \\\"name\\\": \\\"counts_ok\\\",\\n    \\\"path\\\": \\\"(.numOfAllOrders // {}) | [.pending, .scheduled, .inProgress, .running, .prompting, .suspended, .waiting, .blocked, .failed, .terminated] | all(. == 1)\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Diag-Order-Count-Raw" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/workflows/order_count\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Blocked\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Completed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Failed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-InProgress\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Pending\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Prompting\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Running\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Scheduled\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Suspended\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Waiting\\\"\\n      }\\n    ]\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"diag_order_count\\\",\\n    \\\"path\\\": \\\".\\\"\\n  }\\n]\""
+        }
+      },
+      "skipIfNoAdmissionForOrderDay" : false,
+      "killAtEndOfAdmissionPeriod" : false,
+      "parallelism" : 1,
+      "graceTimeout" : 1,
+      "failOnErrWritten" : false,
+      "warnOnErrWritten" : false,
+      "title" : "Send Request to a JOC API",
+      "documentationName" : "JS7RESTClientJob",
+      "isNotRestartable" : false
+    },
+    "Diag-Orders-Full" : {
+      "agentName" : "primaryAgent",
+      "withSubagentClusterIdExpr" : false,
+      "executable" : {
+        "TYPE" : "InternalExecutable",
+        "className" : "com.sos.jitl.jobs.rest.JS7RESTClientJob",
+        "internalType" : "JITL",
+        "arguments" : {
+          "request" : "\"{\\n  \\\"endpoint\\\": \\\"/orders\\\",\\n  \\\"method\\\": \\\"POST\\\",\\n  \\\"headers\\\": [],\\n  \\\"body\\\": {\\n    \\\"compact\\\": false,\\n    \\\"controllerId\\\": \\\"${js7ControllerId}\\\",\\n    \\\"workflowIds\\\": [\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Failed\\\"\\n      },\\n      {\\n        \\\"path\\\": \\\"${var_folder}/Orders/WFL-Completed\\\"\\n      }\\n    ],\\n    \\\"limit\\\": 50\\n  }\\n}\"",
+          "return_variable" : "\"[\\n  {\\n    \\\"name\\\": \\\"diag_orders\\\",\\n    \\\"path\\\": \\\"[(.orders // [])[] | {orderId, state, marked, isSuspended, workflowId, position, scheduledFor}]\\\"\\n  }\\n]\""
         }
       },
       "skipIfNoAdmissionForOrderDay" : false,
